@@ -1,0 +1,72 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Plane } from "lucide-react";
+import { PageHeader } from "@/components/Section";
+import { Reveal } from "@/components/Reveal";
+import { TicketForm } from "@/components/forms/TicketForm";
+
+const services = [
+  "Flight Ticket Booking",
+  "International Tickets",
+  "Domestic Tickets",
+  "Group Booking",
+  "Corporate Tickets",
+  "Return Tickets",
+  "One Way Tickets",
+  "Multi-City Travel",
+];
+
+export const Route = createFileRoute("/ticketing")({
+  head: () => ({
+    meta: [
+      { title: "Flight Ticketing & Fare Requests | eraTraveller" },
+      {
+        name: "description",
+        content:
+          "Domestic, international, group, corporate and multi-city flight ticket requests handled by experienced travel consultants. Send your route and get fare options.",
+      },
+      { property: "og:title", content: "Your Journey Starts With The Right Ticket" },
+      {
+        property: "og:description",
+        content: "Send us your route and dates — we compare live fares and reply with the best options.",
+      },
+      { property: "og:url", content: "/ticketing" },
+    ],
+    links: [{ rel: "canonical", href: "/ticketing" }],
+  }),
+  component: TicketingPage,
+});
+
+function TicketingPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="Ticketing"
+        title="Your Journey Starts With The Right Ticket"
+        intro="Tell us where and when. Our consultants compare live availability across airlines and send you the best fare options — no automated booking engine, no surprise fees."
+      />
+
+      <div className="section-y">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <h2 className="font-display text-2xl font-bold">What we handle</h2>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              {services.map((s, i) => (
+                <Reveal key={s} delay={i * 50}>
+                  <li className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+                    <Plane className="size-5 shrink-0 text-accent" />
+                    <span className="text-sm font-semibold">{s}</span>
+                  </li>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="mb-6 font-display text-2xl font-bold">Ticket enquiry</h2>
+            <TicketForm />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
