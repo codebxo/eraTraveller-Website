@@ -6,6 +6,19 @@ import type { Destination, Enquiry, GalleryImage, Review, TicketRequest, TourPac
 const useRestApi = Boolean(API_BASE_URL);
 const useSupabase = Boolean(supabase) && !useRestApi;
 
+async function notifyAdmin(type: "review" | "quote" | "ticket", payload: Record<string, unknown>) {
+  if (!useSupabase || !supabase) return;
+  try {
+    const { error } = await supabase.functions.invoke("notify-admin", {
+      body: { type, payload },
+    });
+    if (error) console.warn("Admin email notification failed:", error.message);
+  } catch (error) {
+    // Notification failure must never prevent the customer's request from being saved.
+    console.warn("Admin email notification failed:", error);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
@@ -133,6 +146,7 @@ export const reviewsService = {
       };
       const { data, error } = await supabase!.from("reviews").insert(payload).select().single();
       if (error) throw error;
+      await notifyAdmin("review", review as unknown as Record<string, unknown>);
       return { ...review, id: data.id, status: "pending", createdAt: data.created_at };
     }
     return delay({ ...review, id: `r-${Date.now()}`, status: "pending" as const, createdAt: new Date().toISOString() });
@@ -145,6 +159,7 @@ export const enquiriesService = {
     if (useSupabase) {
       const { error } = await supabase!.from("enquiries").insert({ ...enquiry, status: enquiry.status ?? "New" });
       if (error) throw error;
+      await notifyAdmin("quote", enquiry as unknown as Record<string, unknown>);
       return { ok: true as const };
     }
     return delay({ ok: true as const });
@@ -161,6 +176,7 @@ export const ticketService = {
         name: payload.name, phone: payload.phone, email: payload.email, special_request: payload.specialRequest || "", status: "New",
       });
       if (error) throw error;
+      await notifyAdmin("ticket", payload as unknown as Record<string, unknown>);
       return { ok: true as const };
     }
     return delay({ ok: true as const });
