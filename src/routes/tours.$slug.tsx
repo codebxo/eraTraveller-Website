@@ -1,0 +1,317 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, MapPin, Plane, Star, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Reveal } from "@/components/Reveal";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Skeleton } from "@/components/ui/skeleton";
+import { packagesService } from "@/services/api";
+import type { TourPackage } from "@/types";
+import { formatPrice } from "@/utils/format";
+
+export const Route = createFileRoute("/tours/$slug")({
+  loader: async ({ params }) => {
+    const pkg = await packagesService.bySlug(params.slug);
+    if (!pkg) throw notFound();
+    return { pkg };
+  },
+  head: ({ params, loaderData }) => {
+    if (!loaderData) {
+      return {
+        meta: [{ title: "Package unavailable | eraTraveller" }, { name: "robots", content: "noindex" }],
+      };
+    }
+    const { pkg } = loaderData;
+    const title = `${pkg.title} — ${pkg.days} Days / ${pkg.nights} Nights | eraTraveller`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: pkg.shortDescription },
+        { property: "og:title", content: title },
+        { property: "og:description", content: pkg.shortDescription },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: `/tours/${params.slug}` },
+      ],
+      links: [{ rel: "canonical", href: `/tours/${params.slug}` }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "TouristTrip",
+            name: pkg.title,
+            description: pkg.overview,
+            touristType: pkg.categories,
+            itinerary: pkg.itinerary.map((d) => ({ "@type": "ListItem", name: d.title })),
+          }),
+        },
+      ],
+    };
+  },
+  pendingComponent: () => (
+    <div className="mx-auto max-w-7xl px-4 pt-32 pb-20">
+      <Skeleton className="h-[420px] w-full rounded-3xl" />
+    </div>
+  ),
+  component: PackageDetail,
+});
+
+function PackageDetail() {
+  const { pkg } = Route.useLoaderData() as { pkg: TourPackage };
+  const { data } = useQuery({
+    queryKey: ["package", pkg.slug],
+    queryFn: () => packagesService.bySlug(pkg.slug),
+    initialData: pkg,
+  });
+  const tour: TourPackage = data ?? pkg;
+  const [active, setActive] = useState(0);
+  const price = tour.discountPrice ?? tour.price;
+
+  return (
+    <article>
+      <header className="relative pt-24">
+        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+          <div className="relative">
+            <div
+              className="group relative mx-auto aspect-[16/9] w-full max-w-4xl overflow-hidden rounded-[1.5rem] bg-muted shadow-lift sm:rounded-[1.75rem]"
+              tabIndex={0}
+              role="region"
+              aria-label={`${tour.title} photo gallery`}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") setActive((i) => (i - 1 + tour.images.length) % tour.images.length);
+                if (e.key === "ArrowRight") setActive((i) => (i + 1) % tour.images.length);
+              }}
+            >
+              <img
+                src={tour.images[active]}
+                alt={`${tour.title} — ${tour.destination}`}
+                width={1600}
+                height={1000}
+                className="size-full object-cover transition-opacity duration-300"
+              />
+
+              {tour.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActive((i) => (i - 1 + tour.images.length) % tour.images.length)}
+                    aria-label="Previous image"
+                    className="absolute left-3 top-1/2 grid size-9 -translate-y-1/2 sm:left-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
+                  >
+                    <ChevronLeft className="size-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActive((i) => (i + 1) % tour.images.length)}
+                    aria-label="Next image"
+                    className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 sm:right-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
+                  >
+                    <ChevronRight className="size-5" />
+                  </button>
+
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+                    {active + 1} / {tour.images.length}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {tour.images.length > 1 && (
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-thin">
+                {tour.images.map((src, i) => (
+                  <button
+                    key={src + i}
+                    type="button"
+                    onClick={() => setActive(i)}
+                    aria-label={`View image ${i + 1}`}
+                    aria-current={active === i ? "true" : undefined}
+                    className={`relative h-16 w-24 shrink-0 sm:h-20 sm:w-32 snap-start overflow-hidden rounded-xl border-2 bg-muted transition-all duration-200 sm:h-24 sm:w-36 ${
+                      active === i
+                        ? "border-accent ring-2 ring-accent/20 scale-[1.02]"
+                        : "border-transparent opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={src}
+                      alt={`${tour.title} thumbnail ${i + 1}`}
+                      loading="lazy"
+                      width={300}
+                      height={200}
+                      className="size-full object-cover"
+                    />
+                    {active === i && <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.7fr_1fr]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="size-4" /> {tour.destination}, {tour.country}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-4" /> {tour.days} Days / {tour.nights} Nights
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Star className="size-4 fill-accent text-accent" /> {tour.rating} ({tour.reviewCount}{" "}
+              reviews)
+            </span>
+          </div>
+          <h1 className="mt-4 font-display text-4xl font-extrabold sm:text-5xl">{tour.title}</h1>
+
+          <section className="mt-8">
+            <h2 className="font-display text-2xl font-bold">Overview</h2>
+            <p className="mt-3 text-base/relaxed text-muted-foreground">{tour.overview}</p>
+            <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+              {tour.highlights.map((h) => (
+                <li key={h} className="flex items-start gap-2 text-sm">
+                  <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="font-display text-2xl font-bold">Day-by-day itinerary</h2>
+            <ol className="mt-6 space-y-4">
+              {tour.itinerary.map((d) => (
+                <Reveal key={d.day}>
+                  <li className="relative rounded-2xl border border-border bg-card p-5 pl-16">
+                    <span className="absolute top-5 left-5 grid size-8 place-items-center rounded-full brand-gradient text-xs font-bold text-primary-foreground">
+                      {d.day}
+                    </span>
+                    <h3 className="font-semibold">{d.title}</h3>
+                    <p className="mt-1 text-sm/relaxed text-muted-foreground">{d.description}</p>
+                  </li>
+                </Reveal>
+              ))}
+            </ol>
+          </section>
+
+          <section className="mt-12 grid gap-6 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display text-lg font-bold">Included</h3>
+              <ul className="mt-4 space-y-2">
+                {tour.included.map((x) => (
+                  <li key={x} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <Check className="mt-0.5 size-4 shrink-0 text-accent" /> {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display text-lg font-bold">Excluded</h3>
+              <ul className="mt-4 space-y-2">
+                {tour.excluded.map((x) => (
+                  <li key={x} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section className="mt-8 grid gap-4 rounded-2xl bg-secondary/60 p-6 sm:grid-cols-2">
+            <Detail label="Hotel" value={tour.hotel} />
+            <Detail label="Transportation" value={tour.transportation} />
+            <Detail label="Flight information" value={tour.flightInfo} />
+            <Detail label="Availability" value={tour.availability} />
+          </section>
+
+          <section className="mt-12">
+            <h2 className="font-display text-2xl font-bold">Good to know</h2>
+            <Accordion type="single" collapsible className="mt-4">
+              <AccordionItem value="important">
+                <AccordionTrigger>Important information</AccordionTrigger>
+                <AccordionContent>
+                  <List items={tour.importantInfo} />
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="terms">
+                <AccordionTrigger>Terms &amp; conditions</AccordionTrigger>
+                <AccordionContent>
+                  <List items={tour.terms} />
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="cancel">
+                <AccordionTrigger>Cancellation policy</AccordionTrigger>
+                <AccordionContent>
+                  <List items={tour.cancellationPolicy} />
+                </AccordionContent>
+              </AccordionItem>
+              {tour.faq.map((f, i) => (
+                <AccordionItem key={f.question} value={`faq-${i}`}>
+                  <AccordionTrigger>{f.question}</AccordionTrigger>
+                  <AccordionContent>
+                    <p className="text-sm/relaxed text-muted-foreground">{f.answer}</p>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
+        </div>
+
+        <aside id="enquire" className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-lift">
+            <p className="text-xs tracking-widest text-muted-foreground uppercase">Starting from</p>
+            <p className="mt-1 flex items-end gap-2">
+              <span className="font-display text-4xl font-extrabold text-accent">
+                {formatPrice(price)}
+              </span>
+              {tour.discountPrice && (
+                <span className="pb-1 text-sm text-muted-foreground line-through">
+                  {formatPrice(tour.price)}
+                </span>
+              )}
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Plane className="size-4" /> per person, flights included
+            </p>
+            <div className="mt-6">
+              <EnquiryForm
+                compact
+                context={`Package enquiry: ${tour.title} (${tour.slug})`}
+                submitLabel="Request This Package"
+              />
+            </div>
+          </div>
+        </aside>
+      </div>
+    </article>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+        {label}
+      </p>
+      <p className="mt-1 text-sm">{value}</p>
+    </div>
+  );
+}
+
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-2">
+      {items.map((i) => (
+        <li key={i} className="text-sm/relaxed text-muted-foreground">
+          • {i}
+        </li>
+      ))}
+    </ul>
+  );
+}
