@@ -79,11 +79,12 @@ export function ReviewForm() {
             profilePhotoUrl = supabase.storage.from("review-photos").getPublicUrl(path).data.publicUrl;
           }
 
-          await reviewsService.submit({
-            ...v,
-            rating,
-            ...(profilePhotoUrl ? { profilePhoto: profilePhotoUrl } : {}),
-          });
+await reviewsService.submit({
+  ...v,
+  rating,
+  status: "pending",
+  ...(profilePhotoUrl ? { profilePhoto: profilePhotoUrl } : {}),
+});
 
           toast.success("Thank you! Your review is pending approval before it appears publicly.");
           setV({ name: "", email: "", phone: "", packageName: "", destination: "", text: "", travelDate: "" });
