@@ -167,18 +167,29 @@ export const enquiriesService = {
 };
 
 export const ticketService = {
-  submit: async (payload: TicketRequest) => {
-    if (useRestApi) return request<{ ok: true }>("/api/ticket-requests", { method: "POST", body: JSON.stringify(payload) });
-    if (useSupabase) {
-      const { error } = await supabase!.from("ticket_requests").insert({
-        from_city: payload.from, to_city: payload.to, departure_date: payload.departureDate, return_date: payload.returnDate || null,
-        adults: payload.adults, children: payload.children, infants: payload.infants, trip_type: payload.tripType,
-        name: payload.name, phone: payload.phone, email: payload.email, special_request: payload.specialRequest || "", status: "New",
-      });
-      if (error) throw error;
-      await notifyAdmin("ticket", payload as unknown as Record<string, unknown>);
-      return { ok: true as const };
-    }
-    return delay({ ok: true as const });
-  },
+submit: async (payload) => {
+  const { data, error } = await supabase
+    .from("reviews")
+    .insert({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone || null,
+      package_name: payload.packageName,
+      destination: payload.destination,
+      text: payload.text,
+      rating: payload.rating,
+      travel_date: payload.travelDate,
+      profile_photo: payload.profilePhoto || null,
+      status: "pending",
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Review submission error:", error);
+    throw error;
+  }
+
+  return data;
+},
 };
