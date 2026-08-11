@@ -137,20 +137,56 @@ export const reviewsService = {
     return delay(reviews.filter((r) => r.status === "approved"));
   },
   submit: async (review: Omit<Review, "id" | "status" | "createdAt">): Promise<Review> => {
-    if (useRestApi) return request("/api/reviews", { method: "POST", body: JSON.stringify(review) });
-    if (useSupabase) {
-      const payload = {
-        name: review.name, email: review.email ?? null, phone: review.phone ?? null, profile_photo_url: review.profilePhoto ?? null,
-        rating: review.rating, text: review.text, package_name: review.packageName, destination: review.destination,
-        travel_date: review.travelDate, status: "pending", featured: Boolean(review.featured),
-      };
-      const { data, error } = await supabase!.from("reviews").insert(payload).select().single();
-      if (error) throw error;
-      await notifyAdmin("review", review as unknown as Record<string, unknown>);
-      return { ...review, id: data.id, status: "pending", createdAt: data.created_at };
-    }
-    return delay({ ...review, id: `r-${Date.now()}`, status: "pending" as const, createdAt: new Date().toISOString() });
-  },
+  if (useRestApi) {
+    return request("/api/reviews", {
+      method: "POST",
+      body: JSON.stringify(review),
+    });
+  }
+
+  if (useSupabase) {
+    const payload = {
+      name: review.name,
+      email: review.email ?? null,
+      phone: review.phone ?? null,
+      profile_photo_url: review.profilePhoto ?? null,
+      rating: review.rating,
+      text: review.text,
+      package_name: review.packageName,
+      destination: review.destination,
+      travel_date: review.travelDate,
+      status: "pending",
+      featured: Boolean(review.featured),
+    };
+
+    const { data, error } = await supabase!
+      .from("reviews")
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await notifyAdmin(
+      "review",
+      review as unknown as Record<string, unknown>
+    );
+
+    return {
+      ...review,
+      id: data.id,
+      status: "pending",
+      createdAt: data.created_at,
+    };
+  }
+
+  return delay({
+    ...review,
+    id: `r-${Date.now()}`,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  });
+},
 };
 
 export const enquiriesService = {
