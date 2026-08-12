@@ -215,7 +215,7 @@ submit: async (payload) => {
       text: payload.text,
       rating: payload.rating,
       travel_date: payload.travelDate,
-      profile_photo: payload.profilePhoto || null,
+      profile_photo_url: payload.profilePhoto || null,
       status: "pending",
     })
     .select()
