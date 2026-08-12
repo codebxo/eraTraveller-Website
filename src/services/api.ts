@@ -6,19 +6,6 @@ import type { Destination, Enquiry, GalleryImage, Review, TicketRequest, TourPac
 const useRestApi = Boolean(API_BASE_URL);
 const useSupabase = Boolean(supabase) && !useRestApi;
 
-async function notifyAdmin(type: "review" | "quote" | "ticket", payload: Record<string, unknown>) {
-  if (!useSupabase || !supabase) return;
-  try {
-    const { error } = await supabase.functions.invoke("notify-admin", {
-      body: { type, payload },
-    });
-    if (error) console.warn("Admin email notification failed:", error.message);
-  } catch (error) {
-    // Notification failure must never prevent the customer's request from being saved.
-    console.warn("Admin email notification failed:", error);
-  }
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
@@ -128,116 +115,27 @@ export const galleryService = {
 
 export const reviewsService = {
   listApproved: async (): Promise<Review[]> => {
-    if (useRestApi) {
-      const data = await request<Review[]>("/api/reviews");
-
-      return data.filter(
-        (r) => r.status === "approved"
-      );
-    }
-
+    if (useRestApi) return (await request<Review[]>("/api/reviews")).filter((r) => r.status === "approved");
     if (useSupabase) {
-      const { data, error } = await supabase!
-        .from("reviews")
-        .select("*")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Reviews fetch error:", error);
-        throw error;
-      }
-
-      return (data ?? []).map((r: any) => ({
-        ...r,
-        profilePhoto:
-          r.profile_photo_url ??
-          r.profile_photo ??
-          null,
-        packageName: r.package_name,
-        travelDate: r.travel_date,
-        createdAt: r.created_at,
-      }));
+      const { data, error } = await supabase!.from("reviews").select("*").eq("status", "approved").order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((r: any) => ({ ...r, profilePhoto: r.profile_photo_url, packageName: r.package_name, travelDate: r.travel_date, createdAt: r.created_at }));
     }
-
-    return delay(
-      reviews.filter((r) => r.status === "approved")
-    );
+    return delay(reviews.filter((r) => r.status === "approved"));
   },
-
-  submit: async (
-    review: Omit<Review, "id" | "status" | "createdAt">
-  ): Promise<Review> => {
-    /* REST API */
-    if (useRestApi) {
-      return request<Review>("/api/reviews", {
-        method: "POST",
-        body: JSON.stringify(review),
-      });
-    }
-
-    /* SUPABASE */
-    if (useSupabase && supabase) {
+  submit: async (review: Omit<Review, "id" | "status" | "createdAt">): Promise<Review> => {
+    if (useRestApi) return request("/api/reviews", { method: "POST", body: JSON.stringify(review) });
+    if (useSupabase) {
       const payload = {
-        name: review.name,
-        email: review.email ?? null,
-        phone: review.phone ?? null,
-
-        // IMPORTANT: Supabase column
-        profile_photo_url: review.profilePhoto ?? null,
-
-        rating: Number(review.rating),
-        text: review.text,
-
-        package_name: review.packageName ?? null,
-        destination: review.destination ?? null,
-        travel_date: review.travelDate ?? null,
-
-        // New reviews require admin approval
-        status: "pending",
-
-        featured: Boolean(review.featured),
+        name: review.name, email: review.email ?? null, phone: review.phone ?? null, profile_photo_url: review.profilePhoto ?? null,
+        rating: review.rating, text: review.text, package_name: review.packageName, destination: review.destination,
+        travel_date: review.travelDate, status: "pending", featured: Boolean(review.featured),
       };
-
-      console.log("Submitting review:", payload);
-
-      const { data, error } = await supabase
-        .from("reviews")
-        .insert(payload)
-        .select()
-        .single();
-
-      if (error) {
-        console.error("Review submission error:", error);
-        throw new Error(
-          Review submission failed: ${error.message}
-        );
-      }
-
-      // Notify admin only after successful database insert.
-      await notifyAdmin(
-        "review",
-        {
-          ...review,
-          id: data.id,
-        } as unknown as Record<string, unknown>
-      );
-
-      return {
-        ...review,
-        id: data.id,
-        status: "pending",
-        createdAt: data.created_at,
-      };
+      const { data, error } = await supabase!.from("reviews").insert(payload).select().single();
+      if (error) throw error;
+      return { ...review, id: data.id, status: "pending", createdAt: data.created_at };
     }
-
-    /* MOCK DATA */
-    return delay({
-      ...review,
-      id: r-${Date.now()},
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    });
+    return delay({ ...review, id: `r-${Date.now()}`, status: "pending" as const, createdAt: new Date().toISOString() });
   },
 };
 
@@ -247,7 +145,6 @@ export const enquiriesService = {
     if (useSupabase) {
       const { error } = await supabase!.from("enquiries").insert({ ...enquiry, status: enquiry.status ?? "New" });
       if (error) throw error;
-      await notifyAdmin("quote", enquiry as unknown as Record<string, unknown>);
       return { ok: true as const };
     }
     return delay({ ok: true as const });
@@ -255,29 +152,17 @@ export const enquiriesService = {
 };
 
 export const ticketService = {
-submit: async (payload) => {
-  const { data, error } = await supabase
-    .from("reviews")
-    .insert({
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone || null,
-      package_name: payload.packageName,
-      destination: payload.destination,
-      text: payload.text,
-      rating: payload.rating,
-      travel_date: payload.travelDate,
-      profile_photo_url: payload.profilePhoto || null,
-      status: "pending",
-    })
-    .select()
-    .single();
-
-  if (error) {
-    console.error("Review submission error:", error);
-    throw error;
-  }
-
-  return data;
-},
+  submit: async (payload: TicketRequest) => {
+    if (useRestApi) return request<{ ok: true }>("/api/ticket-requests", { method: "POST", body: JSON.stringify(payload) });
+    if (useSupabase) {
+      const { error } = await supabase!.from("ticket_requests").insert({
+        from_city: payload.from, to_city: payload.to, departure_date: payload.departureDate, return_date: payload.returnDate || null,
+        adults: payload.adults, children: payload.children, infants: payload.infants, trip_type: payload.tripType,
+        name: payload.name, phone: payload.phone, email: payload.email, special_request: payload.specialRequest || "", status: "New",
+      });
+      if (error) throw error;
+      return { ok: true as const };
+    }
+    return delay({ ok: true as const });
+  },
 };
