@@ -26,7 +26,11 @@ async function notifyAdmin(type: NotificationType, payload: Record<string, unkno
   const { data, error } = await supabase!.functions.invoke("notify-admin", {
     body: { type, payload },
   });
-  if (error) throw error;
+  if (error) {
+    const response = (error as { context?: Response }).context;
+    const detail = response ? await response.clone().json().catch(() => null) : null;
+    throw new Error(detail?.error || "The email notification service is unavailable. Please try again shortly.");
+  }
   if (!data?.ok) throw new Error(data?.error || "Unable to send the notification email.");
 }
 
