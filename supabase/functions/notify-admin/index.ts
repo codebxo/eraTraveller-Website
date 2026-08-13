@@ -81,7 +81,7 @@ function renderHtml(type: NotificationType, payload: Record<string, unknown>) {
     )
     .join("");
 
-  return `<!doctype html><html><body style="margin:0;background:#f6f7f9;font-family:Arial,sans-serif;color:#1f2937"><div style="max-width:680px;margin:32px auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb"><div style="padding:24px;background:#111827;color:#fff"><div style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.8">eraTraveller</div><h1 style="margin:8px 0 0;font-size:25px">${esc(titleFor(type))}</h1></div><div style="padding:24px"><p style="margin-top:0">A new request has been submitted from the website.</p><table style="width:100%;border-collapse:collapse;font-size:14px">${rows}</table><p style="margin:24px 0 0;color:#6b7280;font-size:12px">Please log in to the eraTraveller admin dashboard to review and manage this request.</p></div></div></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#f6f7f9;font-family:Arial,sans-serif;color:#1f2937"><div style="max-width:680px;margin:32px auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e5e7eb"><div style="padding:24px;background:#111827;color:#fff"><div style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.8">eraTraveller</div><h1 style="margin:8px 0 0;font-size:25px">${esc(titleFor(type))}</h1></div><div style="padding:24px"><p style="margin-top:0">A new request has been submitted from the website.</p><table style="width:100%;border-collapse:collapse;font-size:14px">${rows}</table><p style="margin:24px 0 0;color:#6b7280;font-size:12px">Please contact the customer directly using the details above.</p></div></div></body></html>`;
 }
 
 serve(async (req) => {
