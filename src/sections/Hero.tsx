@@ -15,6 +15,9 @@ export function Hero() {
     date: "",
     travelers: "2",
     type: "Holiday",
+    name: "",
+    phone: "",
+    email: "",
   });
 
   return (
@@ -87,17 +90,17 @@ export function Hero() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!form.destination.trim()) {
-              toast.error("Tell us where you'd like to go.");
+            if (!form.destination.trim() || !form.name.trim() || !form.phone.trim() || !form.email.trim()) {
+              toast.error("Please add your destination and contact details.");
               return;
             }
             await enquiriesService.submit({
               type: "tour",
-              name: "",
-              phone: "",
-              email: "",
+              name: form.name,
+              phone: form.phone,
+              email: form.email,
               request: `Quick search: ${form.destination}`,
-              payload: form,
+              payload: { destination: form.destination, travelDate: form.date, travelers: form.travelers, type: form.type },
             });
             toast.success("Thanks! A travel consultant will get back to you shortly.");
           }}
@@ -141,6 +144,35 @@ export function Hero() {
                 </option>
               ))}
             </select>
+          </Field>
+          <Field label="Name" icon={Users}>
+            <Input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Your name"
+              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+              required
+            />
+          </Field>
+          <Field label="Phone" icon={Users}>
+            <Input
+              type="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="Phone number"
+              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+              required
+            />
+          </Field>
+          <Field label="Email" icon={Users}>
+            <Input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="Email address"
+              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+              required
+            />
           </Field>
           <Button
             type="submit"

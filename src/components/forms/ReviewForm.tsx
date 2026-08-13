@@ -82,7 +82,6 @@ export function ReviewForm() {
 await reviewsService.submit({
   ...v,
   rating,
-  status: "pending",
   ...(profilePhotoUrl ? { profilePhoto: profilePhotoUrl } : {}),
 });
 
