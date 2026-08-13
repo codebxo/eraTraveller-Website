@@ -123,12 +123,12 @@ serve(async (req) => {
     const result = await response.text();
     if (!response.ok) {
       console.error("Resend error:", result);
-      return new Response(JSON.stringify({ ok: false, error: "Email provider rejected the message" }), { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: false, error: "Email provider rejected the message. Check the Resend API key and verified sender address." }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     return new Response(JSON.stringify({ ok: true, provider: result }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (error) {
     console.error(error);
-    return new Response(JSON.stringify({ ok: false, error: "Unable to send notification" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ ok: false, error: "Unable to send notification. Check the Edge Function logs." }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
