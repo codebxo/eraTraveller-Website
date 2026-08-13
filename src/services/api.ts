@@ -6,22 +6,6 @@ import type { Destination, Enquiry, GalleryImage, Review, TicketRequest, TourPac
 const useRestApi = Boolean(API_BASE_URL);
 const useSupabase = Boolean(supabase) && !useRestApi;
 
-async function notifyAdmin(
-  type: "review" | "quote" | "ticket",
-  payload: Record<string, unknown>,
-) {
-  if (!useSupabase || !supabase) return;
-  try {
-    const { error } = await supabase.functions.invoke("notify-admin", {
-      body: { type, payload },
-    });
-    if (error) console.warn("Admin email notification failed:", error.message);
-  } catch (error) {
-    // Email notification must never prevent the customer's request from being saved.
-    console.warn("Admin email notification failed:", error);
-  }
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
@@ -33,6 +17,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 const delay = <T>(value: T, ms = 180) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+
+type NotificationType = "quote" | "ticket";
+
+async function notifyAdmin(type: NotificationType, payload: Record<string, unknown>) {
+  if (!useSupabase) return;
+
+  const { data, error } = await supabase!.functions.invoke("notify-admin", {
+    body: { type, payload },
+  });
+  if (error) throw error;
+  if (!data?.ok) throw new Error(data?.error || "Unable to send the notification email.");
+}
 
 function mapPackage(row: any): TourPackage {
   return {
@@ -142,28 +138,16 @@ export const reviewsService = {
   submit: async (review: Omit<Review, "id" | "status" | "createdAt">): Promise<Review> => {
     if (useRestApi) return request("/api/reviews", { method: "POST", body: JSON.stringify(review) });
     if (useSupabase) {
-      // Do not call .select() after a public insert. The public SELECT policy intentionally
-      // exposes only approved reviews, so returning a pending row would fail RLS.
-      const id = crypto.randomUUID();
-      const createdAt = new Date().toISOString();
       const payload = {
-        id,
-        name: review.name,
-        email: review.email ?? null,
-        phone: review.phone?.trim() || null,
-        profile_photo_url: review.profilePhoto ?? null,
-        rating: review.rating,
-        text: review.text,
-        package_name: review.packageName,
-        destination: review.destination,
-        travel_date: review.travelDate,
-        status: "pending",
-        featured: Boolean(review.featured),
+        name: review.name, email: review.email ?? null, phone: review.phone ?? null, profile_photo_url: review.profilePhoto ?? null,
+        rating: review.rating, text: review.text, package_name: review.packageName, destination: review.destination,
+        travel_date: review.travelDate, status: "pending", featured: Boolean(review.featured),
       };
+      // Pending reviews are deliberately not publicly readable, so do not ask
+      // Supabase to return the inserted row after this public insert.
       const { error } = await supabase!.from("reviews").insert(payload);
       if (error) throw error;
-      void notifyAdmin("review", { ...review, id, status: "pending", createdAt });
-      return { ...review, id, status: "pending", createdAt };
+      return { ...review, id: `pending-${Date.now()}`, status: "pending", createdAt: new Date().toISOString() };
     }
     return delay({ ...review, id: `r-${Date.now()}`, status: "pending" as const, createdAt: new Date().toISOString() });
   },
@@ -173,9 +157,7 @@ export const enquiriesService = {
   submit: async (enquiry: Enquiry) => {
     if (useRestApi) return request<{ ok: true }>("/api/enquiries", { method: "POST", body: JSON.stringify(enquiry) });
     if (useSupabase) {
-      const { error } = await supabase!.from("enquiries").insert({ ...enquiry, status: enquiry.status ?? "New" });
-      if (error) throw error;
-      void notifyAdmin("quote", enquiry as unknown as Record<string, unknown>);
+      await notifyAdmin("quote", enquiry as unknown as Record<string, unknown>);
       return { ok: true as const };
     }
     return delay({ ok: true as const });
@@ -186,13 +168,7 @@ export const ticketService = {
   submit: async (payload: TicketRequest) => {
     if (useRestApi) return request<{ ok: true }>("/api/ticket-requests", { method: "POST", body: JSON.stringify(payload) });
     if (useSupabase) {
-      const { error } = await supabase!.from("ticket_requests").insert({
-        from_city: payload.from, to_city: payload.to, departure_date: payload.departureDate, return_date: payload.returnDate || null,
-        adults: payload.adults, children: payload.children, infants: payload.infants, trip_type: payload.tripType,
-        name: payload.name, phone: payload.phone, email: payload.email, special_request: payload.specialRequest || "", status: "New",
-      });
-      if (error) throw error;
-      void notifyAdmin("ticket", payload as unknown as Record<string, unknown>);
+      await notifyAdmin("ticket", payload as unknown as Record<string, unknown>);
       return { ok: true as const };
     }
     return delay({ ok: true as const });
