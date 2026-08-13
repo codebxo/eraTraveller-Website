@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ClipboardList, ImagePlus, LogOut, MessageCircle, Package, Pencil, Plus, RefreshCw, Star, Trash2, Upload, Users, X } from "lucide-react";
+import { Check, ImagePlus, LogOut, Package, Pencil, Plus, RefreshCw, Star, Trash2, Upload, Users, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,22 +36,18 @@ function AdminPage() {
     <div className="min-h-screen bg-secondary/30 px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">eraTraveller</p><h1 className="font-display text-3xl font-extrabold">Admin Dashboard</h1><p className="text-sm text-muted-foreground">Manage packages, destinations, enquiries, tickets, reviews and gallery.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">eraTraveller</p><h1 className="font-display text-3xl font-extrabold">Admin Dashboard</h1><p className="text-sm text-muted-foreground">Manage packages, destinations, reviews and gallery.</p></div>
           <div className="flex gap-2"><Button variant="outline" asChild><Link to="/">View website</Link></Button><Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut className="mr-2 size-4"/>Sign out</Button></div>
         </div>
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex h-auto flex-wrap justify-start gap-1">
             <TabsTrigger value="packages"><Package className="mr-2 size-4"/>Packages</TabsTrigger>
             <TabsTrigger value="destinations"><MapPinIcon/>Destinations</TabsTrigger>
-            <TabsTrigger value="quotes"><MessageCircle className="mr-2 size-4"/>Quotes</TabsTrigger>
-            <TabsTrigger value="tickets"><ClipboardList className="mr-2 size-4"/>Tickets</TabsTrigger>
             <TabsTrigger value="reviews"><Star className="mr-2 size-4"/>Reviews</TabsTrigger>
             <TabsTrigger value="gallery"><ImagePlus className="mr-2 size-4"/>Gallery</TabsTrigger>
           </TabsList>
           <TabsContent value="packages" className="mt-6"><PackagesManager /></TabsContent>
           <TabsContent value="destinations" className="mt-6"><DestinationsManager /></TabsContent>
-          <TabsContent value="quotes" className="mt-6"><QuotesManager /></TabsContent>
-          <TabsContent value="tickets" className="mt-6"><TicketsManager /></TabsContent>
           <TabsContent value="reviews" className="mt-6"><ReviewsManager /></TabsContent>
           <TabsContent value="gallery" className="mt-6"><GalleryManager /></TabsContent>
         </Tabs>
@@ -74,18 +70,6 @@ function DestinationsManager(){
   return <div className="grid gap-6 lg:grid-cols-[1fr_360px]"><Card><CardHeader className="flex flex-row items-center justify-between"><CardTitle>Destinations</CardTitle><Button onClick={()=>setEditing({name:"",slug:"",country:"",image:"",package_count:0,blurb:""})}><Plus className="mr-2 size-4"/>Add destination</Button></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{rows.map(r=><div key={r.id} className="overflow-hidden rounded-2xl border bg-card"><img src={r.image} className="h-40 w-full object-cover"/><div className="p-4"><div className="font-semibold">{r.name}</div><div className="text-sm text-muted-foreground">{r.country} · {r.package_count||0} packages</div><div className="mt-3 flex gap-2"><Button size="sm" variant="outline" onClick={()=>setEditing(r)}><Pencil className="mr-1 size-3"/>Edit</Button><Button size="sm" variant="outline" onClick={()=>del(r.id)}><Trash2 className="mr-1 size-3"/>Delete</Button></div></div></div>)}{rows.length===0&&<p className="text-sm text-muted-foreground">No manually-created destinations. Homepage destinations are also generated automatically from published packages.</p>}</CardContent></Card>{editing&&<Card><CardHeader><CardTitle>{editing.id?"Edit destination":"New destination"}</CardTitle></CardHeader><CardContent className="space-y-3"><Input placeholder="Destination name" value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/><Input placeholder="Slug" value={editing.slug} onChange={e=>setEditing({...editing,slug:e.target.value})}/><Input placeholder="Country" value={editing.country} onChange={e=>setEditing({...editing,country:e.target.value})}/><Input placeholder="Image URL" value={editing.image} onChange={e=>setEditing({...editing,image:e.target.value})}/><Input type="number" placeholder="Package count" value={editing.package_count} onChange={e=>setEditing({...editing,package_count:Number(e.target.value)})}/><Textarea placeholder="Short description" value={editing.blurb} onChange={e=>setEditing({...editing,blurb:e.target.value})}/><div className="flex gap-2"><Button onClick={save}>Save</Button><Button variant="outline" onClick={()=>setEditing(null)}>Cancel</Button></div></CardContent></Card>}</div>;
 }
 
-function QuotesManager(){
-  const [rows,setRows]=useState<any[]>([]); const load=async()=>{const {data,error}=await supabase!.from("enquiries").select("*").order("created_at",{ascending:false});if(error)toast.error(error.message);else setRows(data??[])}; useEffect(()=>{load()},[]);
-  const status=async(id:string,value:string)=>{const {error}=await supabase!.from("enquiries").update({status:value}).eq("id",id);if(error)toast.error(error.message);else load()};
-  const del=async(id:string)=>{if(!confirm("Delete this enquiry?"))return;const {error}=await supabase!.from("enquiries").delete().eq("id",id);if(error)toast.error(error.message);else load()};
-  return <RequestTable title="Quote & Enquiry Requests" rows={rows} onStatus={status} onDelete={del} type="quote"/>;
-}
-function TicketsManager(){
-  const [rows,setRows]=useState<any[]>([]); const load=async()=>{const {data,error}=await supabase!.from("ticket_requests").select("*").order("created_at",{ascending:false});if(error)toast.error(error.message);else setRows(data??[])}; useEffect(()=>{load()},[]);
-  const status=async(id:string,value:string)=>{const {error}=await supabase!.from("ticket_requests").update({status:value}).eq("id",id);if(error)toast.error(error.message);else load()};
-  const del=async(id:string)=>{if(!confirm("Delete this ticket request?"))return;const {error}=await supabase!.from("ticket_requests").delete().eq("id",id);if(error)toast.error(error.message);else load()};
-  return <RequestTable title="Ticket Requests" rows={rows} onStatus={status} onDelete={del} type="ticket"/>;
-}
 function RequestTable({title,rows,onStatus,onDelete,type}:{title:string;rows:any[];onStatus:(id:string,s:string)=>void;onDelete:(id:string)=>void;type:"quote"|"ticket"}){
   const statuses=type==="ticket"?["New","Contacted","Processing","Confirmed","Completed","Cancelled"]:["New","Contacted","Processing","Completed","Cancelled"];
   return <Card><CardHeader className="flex flex-row items-center justify-between"><CardTitle>{title}</CardTitle><Button variant="outline" size="sm" onClick={()=>location.reload()}><RefreshCw className="mr-2 size-4"/>Refresh</Button></CardHeader><CardContent className="space-y-3">{rows.map(r=><div key={r.id} className="rounded-2xl border bg-card p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="font-semibold">{r.name||"Customer"}</div><div className="text-sm text-muted-foreground">{r.phone} · {r.email}</div><div className="mt-2 text-sm">{type==="ticket"?<>{r.from_city} → {r.to_city} · {r.departure_date}{r.return_date?` to ${r.return_date}`:""} · {r.adults||0} adults</>:<>{r.request||"General enquiry"} · {r.payload?.travelers||2} travelers {r.payload?.travelDate?`· ${r.payload.travelDate}`:""}</>}</div>{r.special_request&&<p className="mt-2 text-sm text-muted-foreground">{r.special_request}</p>}{r.payload?.message&&<p className="mt-2 text-sm text-muted-foreground">{r.payload.message}</p>}</div><div className="flex items-center gap-2"><select value={r.status||"New"} onChange={e=>onStatus(r.id,e.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-sm">{statuses.map(s=><option key={s}>{s}</option>)}</select><Button size="icon" variant="ghost" onClick={()=>onDelete(r.id)}><Trash2 className="size-4"/></Button></div></div></div>)}{rows.length===0&&<p className="py-10 text-center text-sm text-muted-foreground">No requests yet.</p>}</CardContent></Card>;
