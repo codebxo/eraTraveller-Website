@@ -19,6 +19,25 @@ const schema = z.object({
 
 const tripTypes = ["One Way", "Return", "Multi-City"] as const;
 
+const airports = [
+  "Riyadh (RUH)",
+  "Calicut (CCJ)",
+  "Muscat (MCT)",
+  "Dammam (DMM)",
+  "Jeddah (JED)",
+  "Dubai (DXB)",
+  "Abu Dhabi (AUH)",
+  "Doha (DOH)",
+  "Kuwait City (KWI)",
+  "Bahrain (BAH)",
+  "Istanbul (IST)",
+  "Kochi (COK)",
+  "Kannur (CNN)",
+  "Delhi (DEL)",
+  "Mumbai (BOM)",
+  "Chennai (MAA)",
+] as const;
+
 export function TicketForm() {
   const [v, setV] = useState({
     from: "",
@@ -68,10 +87,10 @@ export function TicketForm() {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="tk-from" label="From">
-          <Input id="tk-from" value={v.from} onChange={set("from")} placeholder="Riyadh (RUH)" required />
+          <AirportInput id="tk-from" value={v.from} onChange={set("from")} placeholder="Riyadh (RUH)" />
         </Field>
         <Field id="tk-to" label="To">
-          <Input id="tk-to" value={v.to} onChange={set("to")} placeholder="Istanbul (IST)" required />
+          <AirportInput id="tk-to" value={v.to} onChange={set("to")} placeholder="Calicut (CCJ)" />
         </Field>
         <Field id="tk-dep" label="Departure date">
           <Input id="tk-dep" type="date" value={v.departureDate} onChange={set("departureDate")} required />
@@ -142,6 +161,31 @@ export function TicketForm() {
         best options — no automated booking engine, no hidden charges.
       </p>
     </form>
+  );
+}
+
+function AirportInput({
+  id,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  value: string;
+  onChange: (e: { target: { value: string } }) => void;
+  placeholder: string;
+}) {
+  const listId = `${id}-airports`;
+
+  return (
+    <>
+      <Input id={id} list={listId} value={value} onChange={onChange} placeholder={placeholder} required />
+      <datalist id={listId}>
+        {airports.map((airport) => (
+          <option key={airport} value={airport} />
+        ))}
+      </datalist>
+    </>
   );
 }
 
