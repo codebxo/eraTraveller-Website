@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { Check, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command";
-import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { ticketService } from "@/services/api";
 
 const schema = z.object({
@@ -90,20 +87,10 @@ export function TicketForm() {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="tk-from" label="From">
-          <AirportInput
-            id="tk-from"
-            value={v.from}
-            onValueChange={(value) => setV((prev) => ({ ...prev, from: value }))}
-            placeholder="Riyadh (RUH)"
-          />
+          <AirportInput id="tk-from" value={v.from} onChange={set("from")} placeholder="Riyadh (RUH)" />
         </Field>
         <Field id="tk-to" label="To">
-          <AirportInput
-            id="tk-to"
-            value={v.to}
-            onValueChange={(value) => setV((prev) => ({ ...prev, to: value }))}
-            placeholder="Calicut (CCJ)"
-          />
+          <AirportInput id="tk-to" value={v.to} onChange={set("to")} placeholder="Calicut (CCJ)" />
         </Field>
         <Field id="tk-dep" label="Departure date">
           <Input id="tk-dep" type="date" value={v.departureDate} onChange={set("departureDate")} required />
@@ -180,57 +167,25 @@ export function TicketForm() {
 function AirportInput({
   id,
   value,
-  onValueChange,
+  onChange,
   placeholder,
 }: {
   id: string;
   value: string;
-  onValueChange: (value: string) => void;
+  onChange: (e: { target: { value: string } }) => void;
   placeholder: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const matches = airports.filter((airport) => airport.toLowerCase().includes(value.toLowerCase()));
+  const listId = `${id}-airports`;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>
-        <Input
-          id={id}
-          value={value}
-          onChange={(event) => {
-            onValueChange(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          placeholder={placeholder}
-          autoComplete="off"
-          required
-        />
-      </PopoverAnchor>
-      <PopoverContent align="start" className="w-(--radix-popover-anchor-width) p-1">
-        <Command shouldFilter={false}>
-          <CommandList>
-            <CommandEmpty>No airport found.</CommandEmpty>
-            <CommandGroup heading="Select an airport">
-              {matches.map((airport) => (
-                <CommandItem
-                  key={airport}
-                  value={airport}
-                  onSelect={() => {
-                    onValueChange(airport);
-                    setOpen(false);
-                  }}
-                >
-                  <MapPin className="text-muted-foreground" />
-                  {airport}
-                  {value === airport && <Check className="ml-auto text-accent" />}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <>
+      <Input id={id} list={listId} value={value} onChange={onChange} placeholder={placeholder} required />
+      <datalist id={listId}>
+        {airports.map((airport) => (
+          <option key={airport} value={airport} />
+        ))}
+      </datalist>
+    </>
   );
 }
 
