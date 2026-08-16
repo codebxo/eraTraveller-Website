@@ -104,7 +104,7 @@ export function Hero() {
             });
             toast.success("Thanks! A travel consultant will get back to you shortly.");
           }}
-          className="mt-12 grid gap-3 rounded-3xl glass p-4 shadow-lift sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr_1fr_auto] lg:items-end"
+          className="mt-12 grid gap-3 rounded-3xl glass p-4 shadow-lift sm:grid-cols-2 xl:grid-cols-[1.25fr_1fr_0.75fr_1fr_1fr_1fr_1fr_auto] xl:items-end"
         >
           <Field label="Destination" icon={MapPin}>
             <Input
@@ -176,7 +176,7 @@ export function Hero() {
           </Field>
           <Button
             type="submit"
-            className="h-13 rounded-2xl brand-gradient px-6 text-primary-foreground transition-transform hover:scale-[1.02] sm:col-span-2 lg:col-span-1"
+            className="h-13 rounded-2xl brand-gradient px-5 text-primary-foreground transition-transform hover:scale-[1.02] sm:col-span-2 xl:col-span-1"
           >
             <Search className="mr-1 size-4" /> Search
           </Button>
