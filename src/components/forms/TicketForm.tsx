@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { getAutocompleteSuggestions, type Airport } from "airport-data-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +21,25 @@ const schema = z.object({
 });
 
 const tripTypes = ["One Way", "Return", "Multi-City"] as const;
+
+const airports = [
+  "Riyadh (RUH)",
+  "Calicut (CCJ)",
+  "Muscat (MCT)",
+  "Dammam (DMM)",
+  "Jeddah (JED)",
+  "Dubai (DXB)",
+  "Abu Dhabi (AUH)",
+  "Doha (DOH)",
+  "Kuwait City (KWI)",
+  "Bahrain (BAH)",
+  "Istanbul (IST)",
+  "Kochi (COK)",
+  "Kannur (CNN)",
+  "Delhi (DEL)",
+  "Mumbai (BOM)",
+  "Chennai (MAA)",
+] as const;
 
 export function TicketForm() {
   const [v, setV] = useState({
@@ -171,37 +189,7 @@ function AirportInput({
   placeholder: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [matches, setMatches] = useState<Airport[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-
-  useEffect(() => {
-    const query = value.trim();
-    if (query.length < 2) {
-      setMatches([]);
-      setIsSearching(false);
-      return;
-    }
-
-    let cancelled = false;
-    const searchTimer = window.setTimeout(() => {
-      setIsSearching(true);
-      getAutocompleteSuggestions(query)
-        .then((airports) => {
-          if (!cancelled) setMatches(airports.filter((airport) => airport.iata));
-        })
-        .catch(() => {
-          if (!cancelled) setMatches([]);
-        })
-        .finally(() => {
-          if (!cancelled) setIsSearching(false);
-        });
-    }, 150);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(searchTimer);
-    };
-  }, [value]);
+  const matches = airports.filter((airport) => airport.toLowerCase().includes(value.toLowerCase()));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -222,32 +210,22 @@ function AirportInput({
       <PopoverContent align="start" className="w-(--radix-popover-anchor-width) p-1">
         <Command shouldFilter={false}>
           <CommandList>
-            <CommandEmpty>
-              {value.trim().length < 2
-                ? "Type at least two letters to search all airports."
-                : isSearching
-                  ? "Searching airports…"
-                  : "No airport found."}
-            </CommandEmpty>
+            <CommandEmpty>No airport found.</CommandEmpty>
             <CommandGroup heading="Select an airport">
-              {matches.map((airport) => {
-                const airportLabel = `${airport.airport} (${airport.iata})`;
-
-                return (
-                  <CommandItem
-                    key={`${airport.icao}-${airport.iata}`}
-                    value={airportLabel}
-                    onSelect={() => {
-                      onValueChange(airportLabel);
-                      setOpen(false);
-                    }}
-                  >
-                    <MapPin className="text-muted-foreground" />
-                    {airportLabel}
-                    {value === airportLabel && <Check className="ml-auto text-accent" />}
-                  </CommandItem>
-                );
-              })}
+              {matches.map((airport) => (
+                <CommandItem
+                  key={airport}
+                  value={airport}
+                  onSelect={() => {
+                    onValueChange(airport);
+                    setOpen(false);
+                  }}
+                >
+                  <MapPin className="text-muted-foreground" />
+                  {airport}
+                  {value === airport && <Check className="ml-auto text-accent" />}
+                </CommandItem>
+              ))}
             </CommandGroup>
           </CommandList>
         </Command>
