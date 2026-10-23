@@ -77,7 +77,14 @@ create table if not exists public.reviews (
 
 -- Align older installations with the profile-photo-only review model.
 alter table public.reviews add column if not exists profile_photo_url text;
-update public.reviews set profile_photo_url = photo where profile_photo_url is null and photo is not null;
+
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='reviews' and column_name='photo') then
+    execute 'update public.reviews set profile_photo_url = photo where profile_photo_url is null and photo is not null';
+  end if;
+end $$;
+
 alter table public.reviews drop column if exists travel_photo;
 alter table public.reviews drop column if exists photo;
 
@@ -148,6 +155,26 @@ create policy "authenticated review updates" on public.reviews
   for update to authenticated
   using (true) with check (true);
 
+drop policy if exists "authenticated review reads" on public.reviews;
+create policy "authenticated review reads" on public.reviews
+  for select to authenticated
+  using (true);
+
+drop policy if exists "authenticated review inserts" on public.reviews;
+create policy "authenticated review inserts" on public.reviews
+  for insert to authenticated
+  with check (true);
+
+create table if not exists public.cms_seed_state (
+  id text primary key check (id in ('packages', 'destinations', 'gallery', 'reviews')),
+  initialized_at timestamptz not null default now()
+);
+alter table public.cms_seed_state enable row level security;
+drop policy if exists "authenticated manage CMS seed state" on public.cms_seed_state;
+create policy "authenticated manage CMS seed state" on public.cms_seed_state
+  for all to authenticated using (true) with check (true);
+grant select, insert, update on public.cms_seed_state to authenticated;
+
 drop policy if exists "authenticated review deletes" on public.reviews;
 create policy "authenticated review deletes" on public.reviews
   for delete to authenticated
@@ -216,3 +243,33 @@ drop policy if exists "public upload review photos" on storage.objects;
 create policy "public upload review photos" on storage.objects for insert to anon, authenticated with check (bucket_id = 'review-photos');
 drop policy if exists "authenticated delete review photos" on storage.objects;
 create policy "authenticated delete review photos" on storage.objects for delete to authenticated using (bucket_id = 'review-photos');
+
+-- Private CMS working copies for package, destination, gallery and review lists.
+create table if not exists public.cms_collection_drafts (
+  collection text primary key check (
+    collection in ('packages', 'destinations', 'gallery', 'reviews')
+  ),
+  body jsonb not null check (jsonb_typeof(body) = 'array'),
+  updated_at timestamptz not null default now()
+);
+
+create or replace function public.touch_cms_collection_draft()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists cms_collection_drafts_updated_at on public.cms_collection_drafts;
+create trigger cms_collection_drafts_updated_at
+before update on public.cms_collection_drafts
+for each row execute function public.touch_cms_collection_draft();
+
+alter table public.cms_collection_drafts enable row level security;
+drop policy if exists "authenticated manage CMS collection drafts" on public.cms_collection_drafts;
+create policy "authenticated manage CMS collection drafts"
+  on public.cms_collection_drafts
+  for all to authenticated
+  using (true) with check (true);
+grant select, insert, update, delete on public.cms_collection_drafts to authenticated;

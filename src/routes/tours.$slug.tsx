@@ -1,7 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, MapPin, Plane, Star, X } from "lucide-react";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  ShieldCheck,
+  Star,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import { PackageCard } from "@/components/PackageCard";
+import { img } from "@/data/images";
 import { Reveal } from "@/components/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import {
@@ -24,7 +36,10 @@ export const Route = createFileRoute("/tours/$slug")({
   head: ({ params, loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Package unavailable | eraTraveller" }, { name: "robots", content: "noindex" }],
+        meta: [
+          { title: "Package unavailable | eraTraveller" },
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
     const { pkg } = loaderData;
@@ -36,9 +51,9 @@ export const Route = createFileRoute("/tours/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: pkg.shortDescription },
         { property: "og:type", content: "product" },
-        { property: "og:url", content: `/tours/${params.slug}` },
+        { property: "og:url", content: `https://www.eratraveller.com/tours/${params.slug}` },
       ],
-      links: [{ rel: "canonical", href: `/tours/${params.slug}` }],
+      links: [{ rel: "canonical", href: `https://www.eratraveller.com/tours/${params.slug}` }],
       scripts: [
         {
           type: "application/ld+json",
@@ -48,7 +63,10 @@ export const Route = createFileRoute("/tours/$slug")({
             name: pkg.title,
             description: pkg.overview,
             touristType: pkg.categories,
-            itinerary: pkg.itinerary.map((d) => ({ "@type": "ListItem", name: d.title })),
+            itinerary: pkg.itinerary.map((d) => ({
+              "@type": "ListItem",
+              name: d.title,
+            })),
           }),
         },
       ],
@@ -72,24 +90,55 @@ function PackageDetail() {
   const tour: TourPackage = data ?? pkg;
   const [active, setActive] = useState(0);
   const price = tour.discountPrice ?? tour.price;
+  const { data: allPackages } = useQuery({
+    queryKey: ["packages"],
+    queryFn: packagesService.list,
+  });
+  const related = (allPackages ?? [])
+    .filter((item) => item.id !== tour.id && item.country === tour.country)
+    .slice(0, 3);
+  useEffect(() => setActive(0), [tour.id]);
 
   return (
     <article>
-      <header className="relative pt-24">
-        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+      <header className="relative border-b border-border/60 bg-secondary/35 py-10 sm:py-14">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-6 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground"
+          >
+            <Link to="/">Home</Link>
+            <ChevronRight className="size-3" />
+            <Link to="/tours">Journeys</Link>
+            <ChevronRight className="size-3" />
+            <span className="text-primary">{tour.destination}</span>
+          </nav>
+          <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+            Your next chapter
+          </p>
+          <h1 className="mt-3 max-w-4xl font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep sm:text-5xl">
+            {tour.title}
+          </h1>
+          <p className="mt-4 mb-8 max-w-2xl text-sm/relaxed text-muted-foreground">
+            {tour.shortDescription}
+          </p>
           <div className="relative">
             <div
-              className="group relative mx-auto aspect-[16/9] w-full max-w-4xl overflow-hidden rounded-[1.5rem] bg-muted shadow-lift sm:rounded-[1.75rem]"
+              className="group relative mx-auto aspect-[4/3] sm:aspect-[16/8] w-full overflow-hidden rounded-[1.5rem] bg-muted shadow-lift sm:rounded-[1.75rem]"
               tabIndex={0}
               role="region"
               aria-label={`${tour.title} photo gallery`}
               onKeyDown={(e) => {
-                if (e.key === "ArrowLeft") setActive((i) => (i - 1 + tour.images.length) % tour.images.length);
-                if (e.key === "ArrowRight") setActive((i) => (i + 1) % tour.images.length);
+                if (tour.images.length && e.key === "ArrowLeft")
+                  setActive(
+                    (i) => (i - 1 + tour.images.length) % tour.images.length,
+                  );
+                if (tour.images.length && e.key === "ArrowRight")
+                  setActive((i) => (i + 1) % tour.images.length);
               }}
             >
               <img
-                src={tour.images[active]}
+                src={tour.images[active] || img.parallax}
                 alt={`${tour.title} — ${tour.destination}`}
                 width={1600}
                 height={1000}
@@ -100,7 +149,12 @@ function PackageDetail() {
                 <>
                   <button
                     type="button"
-                    onClick={() => setActive((i) => (i - 1 + tour.images.length) % tour.images.length)}
+                    onClick={() =>
+                      setActive(
+                        (i) =>
+                          (i - 1 + tour.images.length) % tour.images.length,
+                      )
+                    }
                     aria-label="Previous image"
                     className="absolute left-3 top-1/2 grid size-9 -translate-y-1/2 sm:left-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
                   >
@@ -108,7 +162,9 @@ function PackageDetail() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActive((i) => (i + 1) % tour.images.length)}
+                    onClick={() =>
+                      setActive((i) => (i + 1) % tour.images.length)
+                    }
                     aria-label="Next image"
                     className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 sm:right-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
                   >
@@ -145,7 +201,9 @@ function PackageDetail() {
                       height={200}
                       className="size-full object-cover"
                     />
-                    {active === i && <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" />}
+                    {active === i && (
+                      <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" />
+                    )}
                   </button>
                 ))}
               </div>
@@ -154,25 +212,40 @@ function PackageDetail() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.7fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.7fr_1fr]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-4" /> {tour.destination}, {tour.country}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="size-4" /> {tour.days} Days / {tour.nights} Nights
+              <CalendarDays className="size-4" /> {tour.days} Days /{" "}
+              {tour.nights} Nights
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Star className="size-4 fill-accent text-accent" /> {tour.rating} ({tour.reviewCount}{" "}
-              reviews)
-            </span>
+            {tour.rating > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Star className="size-4 fill-accent text-accent" />{" "}
+                {tour.rating}{" "}
+                {tour.reviewCount > 0 ? `(${tour.reviewCount} reviews)` : ""}
+              </span>
+            )}
           </div>
-          <h1 className="mt-4 font-display text-4xl font-extrabold sm:text-5xl">{tour.title}</h1>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {tour.categories.map((category) => (
+              <span
+                key={category}
+                className="rounded-full bg-secondary px-3 py-1.5 text-[10px] font-semibold text-primary"
+              >
+                {category}
+              </span>
+            ))}
+          </div>
 
           <section className="mt-8">
             <h2 className="font-display text-2xl font-bold">Overview</h2>
-            <p className="mt-3 text-base/relaxed text-muted-foreground">{tour.overview}</p>
+            <p className="mt-3 text-base/relaxed text-muted-foreground">
+              {tour.overview}
+            </p>
             <ul className="mt-6 grid gap-2 sm:grid-cols-2">
               {tour.highlights.map((h) => (
                 <li key={h} className="flex items-start gap-2 text-sm">
@@ -184,7 +257,15 @@ function PackageDetail() {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-display text-2xl font-bold">Day-by-day itinerary</h2>
+            <h2 className="font-display text-2xl font-bold">
+              Day-by-day itinerary
+            </h2>
+            {tour.itinerary.length === 0 && (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Your travel consultant will share a personalised day-by-day
+                itinerary with your quotation.
+              </p>
+            )}
             <ol className="mt-6 space-y-4">
               {tour.itinerary.map((d) => (
                 <Reveal key={d.day}>
@@ -193,7 +274,9 @@ function PackageDetail() {
                       {d.day}
                     </span>
                     <h3 className="font-semibold">{d.title}</h3>
-                    <p className="mt-1 text-sm/relaxed text-muted-foreground">{d.description}</p>
+                    <p className="mt-1 text-sm/relaxed text-muted-foreground">
+                      {d.description}
+                    </p>
                   </li>
                 </Reveal>
               ))}
@@ -205,7 +288,10 @@ function PackageDetail() {
               <h3 className="font-display text-lg font-bold">Included</h3>
               <ul className="mt-4 space-y-2">
                 {tour.included.map((x) => (
-                  <li key={x} className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <li
+                    key={x}
+                    className="flex items-start gap-2 text-sm text-muted-foreground"
+                  >
                     <Check className="mt-0.5 size-4 shrink-0 text-accent" /> {x}
                   </li>
                 ))}
@@ -215,8 +301,12 @@ function PackageDetail() {
               <h3 className="font-display text-lg font-bold">Excluded</h3>
               <ul className="mt-4 space-y-2">
                 {tour.excluded.map((x) => (
-                  <li key={x} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> {x}
+                  <li
+                    key={x}
+                    className="flex items-start gap-2 text-sm text-muted-foreground"
+                  >
+                    <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{" "}
+                    {x}
                   </li>
                 ))}
               </ul>
@@ -255,7 +345,9 @@ function PackageDetail() {
                 <AccordionItem key={f.question} value={`faq-${i}`}>
                   <AccordionTrigger>{f.question}</AccordionTrigger>
                   <AccordionContent>
-                    <p className="text-sm/relaxed text-muted-foreground">{f.answer}</p>
+                    <p className="text-sm/relaxed text-muted-foreground">
+                      {f.answer}
+                    </p>
                   </AccordionContent>
                 </AccordionItem>
               ))}
@@ -263,11 +355,13 @@ function PackageDetail() {
           </section>
         </div>
 
-        <aside id="enquire" className="lg:sticky lg:top-24 lg:self-start">
+        <aside id="enquire" className="lg:sticky lg:top-28 lg:self-start">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-lift">
-            <p className="text-xs tracking-widest text-muted-foreground uppercase">Starting from</p>
+            <p className="text-xs tracking-widest text-muted-foreground uppercase">
+              Starting from
+            </p>
             <p className="mt-1 flex items-end gap-2">
-              <span className="font-display text-4xl font-extrabold text-accent">
+              <span className="font-display text-4xl font-bold tracking-tight text-primary">
                 {formatPrice(price)}
               </span>
               {tour.discountPrice && (
@@ -277,7 +371,8 @@ function PackageDetail() {
               )}
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Plane className="size-4" /> per person, flights included
+              <ShieldCheck className="size-4 text-accent" /> Final inclusions
+              confirmed in your quote
             </p>
             <div className="mt-6">
               <EnquiryForm
@@ -289,6 +384,33 @@ function PackageDetail() {
           </div>
         </aside>
       </div>
+      {related.length > 0 && (
+        <section className="section-y border-t border-border bg-secondary/25">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+                  Keep exploring
+                </p>
+                <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-primary-deep">
+                  More journeys, more possibilities.
+                </h2>
+              </div>
+              <Link
+                to="/tours"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-primary"
+              >
+                All journeys <ArrowUpRight className="size-4" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <PackageCard key={item.id} pkg={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </article>
   );
 }
@@ -299,7 +421,9 @@ function Detail({ label, value }: { label: string; value: string }) {
       <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
         {label}
       </p>
-      <p className="mt-1 text-sm">{value}</p>
+      <p className="mt-1 text-sm">
+        {value || "Confirm with your travel consultant"}
+      </p>
     </div>
   );
 }

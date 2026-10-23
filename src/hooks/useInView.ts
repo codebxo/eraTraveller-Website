@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Adds `.is-visible` once the element scrolls into view. Cheap, one observer per node. */
-export function useInView<T extends HTMLElement>(options?: IntersectionObserverInit) {
+export function useInView<T extends HTMLElement>(
+  options?: IntersectionObserverInit,
+) {
   const ref = useRef<T | null>(null);
   const [inView, setInView] = useState(false);
 
@@ -18,7 +20,7 @@ export function useInView<T extends HTMLElement>(options?: IntersectionObserverI
           observer.disconnect();
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -60px 0px", ...options },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px", ...options },
     );
     observer.observe(node);
     return () => observer.disconnect();

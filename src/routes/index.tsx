@@ -1,17 +1,23 @@
+import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Plane } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
-import { Section } from "@/components/Section";
-import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
-import { DestinationsCarousel } from "@/sections/DestinationsCarousel";
-import { GalleryGrid } from "@/sections/GalleryGrid";
+import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/sections/Hero";
-import { PackagesExplorer } from "@/sections/PackagesExplorer";
-import { ParallaxBanner } from "@/sections/ParallaxBanner";
+import { GalleryGrid } from "@/sections/GalleryGrid";
 import { ReviewsCarousel } from "@/sections/ReviewsCarousel";
-import { WhyChooseUs } from "@/sections/WhyChooseUs";
+import { AboutPreview } from "@/sections/home/AboutPreview";
+import { DestinationShowcase } from "@/sections/home/DestinationShowcase";
+import { DiscoveryBar } from "@/sections/home/DiscoveryBar";
+import { HomeSection } from "@/sections/home/HomeSection";
+import { PackageCollection } from "@/sections/home/PackageCollection";
+import { InternationalJourneys } from "@/sections/home/InternationalJourneys";
+import {
+  JourneyCTA,
+  ServiceShowcase,
+  UmrahShowcase,
+} from "@/sections/home/ServiceShowcase";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import type { ContentSection } from "@/config/content";
 import {
   destinationsService,
   galleryService,
@@ -22,155 +28,284 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "eraTraveller — Turn Miles Into Memories" },
+      { title: "eraTraveller — Journeys Worth Remembering" },
       {
         name: "description",
         content:
-          "Handcrafted tour packages, holiday deals and reliable flight ticketing to Dubai, Maldives, Turkey, Europe and beyond. Get a free quote today.",
+          "Explore Saudi Arabia, international holidays, Kerala escapes and memorable day tours with eraTraveller. Personal itineraries, flight assistance and comfortable journeys from Riyadh.",
       },
-      { property: "og:title", content: "eraTraveller — Turn Miles Into Memories." },
+      {
+        property: "og:title",
+        content: "eraTraveller — Journeys Worth Remembering",
+      },
       {
         property: "og:description",
         content:
-          "Discover unforgettable destinations, carefully designed tour packages, and seamless travel experiences.",
+          "Discover a new favourite place. Thoughtful holidays and personal travel planning with eraTraveller.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://www.eratraveller.com/" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://www.eratraveller.com/" }],
   }),
   component: Home,
 });
 
 function Home() {
-  const packages = useQuery({ queryKey: ["packages"], queryFn: packagesService.list });
-  const destinations = useQuery({ queryKey: ["destinations"], queryFn: destinationsService.list });
-  const gallery = useQuery({ queryKey: ["gallery"], queryFn: galleryService.list });
-  const reviews = useQuery({ queryKey: ["reviews"], queryFn: reviewsService.listApproved });
-
-  // Show featured packages when available; otherwise show published packages so the homepage never appears empty.
-  const publishedPackages = packages.data ?? [];
-  const featured = publishedPackages.filter((p) => p.featured);
-  const homePackages = featured.length > 0 ? featured : publishedPackages;
-
+  const { content } = useSiteContent();
+  const packages = useQuery({
+    queryKey: ["packages"],
+    queryFn: packagesService.list,
+  });
+  const destinations = useQuery({
+    queryKey: ["destinations"],
+    queryFn: destinationsService.list,
+  });
+  const gallery = useQuery({
+    queryKey: ["gallery"],
+    queryFn: galleryService.list,
+  });
+  const reviews = useQuery({
+    queryKey: ["reviews"],
+    queryFn: reviewsService.listApproved,
+  });
+  const published = (packages.data ?? []).filter((pkg) => pkg.published);
+  const saudi = published.filter((pkg) => /saudi/i.test(pkg.country));
+  const kerala = published.filter((pkg) =>
+    /kerala|munnar|wayanad|kumarakom|varkala|alleppey/i.test(
+      `${pkg.destination} ${pkg.title}`,
+    ),
+  );
+  const international = published.filter(
+    (pkg) => !/saudi|india/i.test(pkg.country) && pkg.days > 1,
+  );
+  const dayTours = published.filter((pkg) => pkg.days <= 1);
+  const umrah = content.services.find((service) => service.kind === "umrah");
+  const wellness = content.services.filter(
+    (service) => service.kind === "wellness",
+  );
+  const transport = content.services.filter(
+    (service) => service.kind === "transport",
+  );
+  const whatsapp = `https://wa.me/${content.contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hello eraTraveller, I'd like some help planning a trip.")}`;
+  const queryProps = {
+    loading: packages.isLoading,
+    error: packages.isError,
+    onRetry: () => {
+      void packages.refetch();
+    },
+  };
+  const sectionText = (section: ContentSection) => ({
+    eyebrow: section.eyebrow,
+    title: section.title,
+    description: section.description,
+  });
+  const renderSection = (section: ContentSection) => {
+    switch (section.id) {
+      case "saudi":
+        return (
+          <PackageCollection
+            id="saudi-packages"
+            {...sectionText(section)}
+            packages={saudi}
+            region="saudi"
+            {...queryProps}
+          />
+        );
+      case "umrah":
+        return umrah ? (
+          <UmrahShowcase service={umrah} {...sectionText(section)} />
+        ) : null;
+      case "international":
+        return (
+          <InternationalJourneys
+            {...sectionText(section)}
+            packages={international}
+            {...queryProps}
+          />
+        );
+      case "kerala":
+        return (
+          <InternationalJourneys
+            {...sectionText(section)}
+            packages={kerala}
+            region="kerala"
+            {...queryProps}
+          />
+        );
+      case "destinations":
+        return (
+          <HomeSection
+            id="destinations"
+            {...sectionText(section)}
+            actions={
+              <Link
+                to="/destinations"
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                All destinations{" "}
+                <ArrowUpRight size={15} className="ml-1 inline" />
+              </Link>
+            }
+          >
+            <DestinationShowcase
+              destinations={destinations.data ?? []}
+              loading={destinations.isLoading}
+              error={destinations.isError}
+              onRetry={() => {
+                void destinations.refetch();
+              }}
+            />
+          </HomeSection>
+        );
+      case "day-tours":
+        return (
+          <PackageCollection
+            id="day-tours"
+            {...sectionText(section)}
+            packages={dayTours}
+            region="day-tours"
+            {...queryProps}
+          />
+        );
+      case "wellness":
+        return wellness.length ? (
+          <HomeSection
+            id="wellness"
+            {...sectionText(section)}
+            className="bg-secondary/45"
+            actions={
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                Find your retreat{" "}
+                <ArrowUpRight size={15} className="ml-1 inline" />
+              </a>
+            }
+          >
+            <ServiceShowcase services={wellness} />
+          </HomeSection>
+        ) : null;
+      case "transport":
+        return transport.length ? (
+          <HomeSection id="transport" {...sectionText(section)}>
+            <ServiceShowcase services={transport} transport />
+          </HomeSection>
+        ) : null;
+      case "about":
+        return <AboutPreview section={section} />;
+      case "gallery":
+        return (
+          <HomeSection
+            id="gallery"
+            {...sectionText(section)}
+            className="bg-secondary/45"
+            actions={
+              <Link
+                to="/gallery"
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                Explore the gallery{" "}
+                <ArrowUpRight size={15} className="ml-1 inline" />
+              </Link>
+            }
+          >
+            {gallery.isError ? (
+              <QueryError
+                message="We couldn't load the gallery."
+                onRetry={() => {
+                  void gallery.refetch();
+                }}
+              />
+            ) : gallery.isLoading ? (
+              <div
+                className="grid grid-cols-2 gap-5 sm:grid-cols-3"
+                aria-busy="true"
+                aria-label="Loading gallery"
+              >
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={i}
+                    className="aspect-[4/3] animate-pulse rounded-3xl bg-secondary"
+                  />
+                ))}
+              </div>
+            ) : (
+              <GalleryGrid images={(gallery.data ?? []).slice(0, 6)} />
+            )}
+          </HomeSection>
+        );
+      case "reviews":
+        return (
+          <HomeSection
+            id="reviews"
+            {...sectionText(section)}
+            actions={
+              <Link
+                to="/reviews"
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                Read all stories{" "}
+                <ArrowUpRight size={15} className="ml-1 inline" />
+              </Link>
+            }
+          >
+            {reviews.isError ? (
+              <QueryError
+                message="We couldn't load the travel stories."
+                onRetry={() => {
+                  void reviews.refetch();
+                }}
+              />
+            ) : reviews.isLoading ? (
+              <div
+                className="h-60 animate-pulse rounded-3xl bg-secondary"
+                aria-busy="true"
+                aria-label="Loading reviews"
+              />
+            ) : (
+              <ReviewsCarousel reviews={reviews.data ?? []} />
+            )}
+          </HomeSection>
+        );
+      default:
+        return null;
+    }
+  };
   return (
     <>
+      <h1 className="sr-only">eraTraveller — journeys worth remembering</h1>
       <Hero />
-
-      <Section
-        eyebrow="Featured Packages"
-        title="Trips our travellers book again and again"
-        intro="Every package is priced per person, includes flights and transfers, and can be reshaped around your dates."
-      >
-        <PackagesExplorer packages={homePackages} loading={packages.isLoading} />
-        <Reveal className="mt-10 flex justify-center">
-          <Button asChild size="lg" variant="outline" className="rounded-full border-primary/25 px-7">
-            <Link to="/tours">
-              View all tour packages <ArrowRight className="ml-1 size-4" />
-            </Link>
-          </Button>
-        </Reveal>
-      </Section>
-
-      <Section
-        eyebrow="Destinations"
-        title="Where would you like to wake up?"
-        className="bg-secondary/40"
-      >
-        <DestinationsCarousel destinations={destinations.data ?? []} />
-      </Section>
-
-      <Section eyebrow="Why Choose Us" title="A travel partner, not a booking form">
-        <WhyChooseUs />
-      </Section>
-
-      <ParallaxBanner />
-
-      <Section
-        eyebrow="Ticketing"
-        title="Your journey starts with the right ticket"
-        intro="Domestic, international, group and multi-city fares handled by consultants who compare live availability for you."
-        className="bg-secondary/40"
-      >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            "Flight Ticket Booking",
-            "International Tickets",
-            "Domestic Tickets",
-            "Group Booking",
-            "Corporate Tickets",
-            "Return Tickets",
-            "One Way Tickets",
-            "Multi-City Travel",
-          ].map((s, i) => (
-            <Reveal key={s} delay={(i % 4) * 70}>
-              <div className="flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:shadow-soft">
-                <Plane className="size-5 shrink-0 text-accent" />
-                <span className="text-sm font-semibold">{s}</span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <Reveal className="mt-8">
-          <Button asChild className="h-12 brand-gradient px-7 text-primary-foreground">
-            <Link to="/ticketing">Request a ticket</Link>
-          </Button>
-        </Reveal>
-      </Section>
-
-      <Section eyebrow="Gallery" title="Moments from the road">
-        <GalleryGrid images={(gallery.data ?? []).slice(0, 6)} showFilters={false} />
-        <Reveal className="mt-8">
-          <Button asChild variant="outline" className="rounded-full border-primary/25">
-            <Link to="/gallery">Open full gallery</Link>
-          </Button>
-        </Reveal>
-      </Section>
-
-      <Section
-        eyebrow="Happy Clients"
-        title="What our happy travelers say"
-        className="bg-secondary/40"
-      >
-        <ReviewsCarousel reviews={reviews.data ?? []} />
-        <Reveal className="mt-8">
-          <Button asChild className="h-12 brand-gradient px-7 text-primary-foreground">
-            <Link to="/reviews" hash="share">
-              Share Your Experience
-            </Link>
-          </Button>
-        </Reveal>
-      </Section>
-
-      <section className="section-y">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <Reveal className="overflow-hidden rounded-[2rem] brand-gradient px-6 py-14 text-center text-primary-foreground sm:px-12">
-            <h2 className="font-display text-3xl font-extrabold sm:text-5xl">
-              Tell us where you want to go
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl opacity-85">
-              Send us your dates and budget — we'll come back with a tailored itinerary and a clear
-              quotation within 24 hours.
-            </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button
-                asChild
-                size="lg"
-                className="h-13 rounded-full bg-accent px-7 text-accent-foreground hover:bg-accent"
-              >
-                <Link to="/contact">Get a Quote</Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-13 rounded-full border-current/40 bg-transparent px-7 text-primary-foreground hover:bg-primary-foreground/12 hover:text-primary-foreground"
-              >
-                <a href={`tel:${siteConfig.contact.phone}`}>Call {siteConfig.contact.phone}</a>
-              </Button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <DiscoveryBar />
+      {content.sections
+        .filter((section) => section.enabled)
+        .map((section) => (
+          <Fragment key={section.id}>{renderSection(section)}</Fragment>
+        ))}
+      <JourneyCTA />
     </>
+  );
+}
+
+function QueryError({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-border bg-white p-8 text-center">
+      <p className="text-sm text-muted-foreground">{message}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-4 text-sm font-semibold text-primary underline"
+      >
+        Try again
+      </button>
+    </div>
   );
 }

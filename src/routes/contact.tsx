@@ -1,76 +1,159 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Sparkles,
+} from "lucide-react";
 import { PageHeader } from "@/components/Section";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { Reveal } from "@/components/Reveal";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
+type ContactSearch = { service?: string | undefined };
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): ContactSearch => ({
+    service:
+      typeof search["service"] === "string"
+        ? search["service"].slice(0, 200)
+        : undefined,
+  }),
   head: () => ({
     meta: [
-      { title: "Contact Us & Request a Quotation | eraTraveller" },
+      { title: "Contact Us & Plan Your Trip | eraTraveller" },
       {
         name: "description",
         content:
-          "Talk to a travel consultant. Request a tailored quotation for tour packages, flight tickets, hotels or group travel — we reply within 24 hours.",
+          "Talk to eraTraveller about holiday packages, flight tickets, private transfers or your next tailor-made journey.",
       },
-      { property: "og:title", content: "Get a Quote | eraTraveller" },
-      { property: "og:description", content: "Send your dates and budget, get a tailored itinerary." },
-      { property: "og:url", content: "/contact" },
+      {
+        property: "og:title",
+        content: "Let's Plan Your Journey | eraTraveller",
+      },
+      { property: "og:url", content: "https://www.eratraveller.com/contact" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: "https://www.eratraveller.com/contact" }],
   }),
   component: ContactPage,
 });
 
 function ContactPage() {
+  const { content } = useSiteContent();
+  const { service } = Route.useSearch();
+  const { contact } = content;
+  const whatsapp = `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(service ? `Hello! I'd like to enquire about ${service}.` : "Hello! I'd like to plan a trip with eraTraveller.")}`;
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
-        title="Request a quotation"
-        intro="Send us your dates, destination and budget. A consultant replies with a tailored itinerary and clear pricing within one business day."
+        eyebrow="Let's talk travel"
+        title="Your next journey starts with hello."
+        intro="A destination in mind or just a feeling? Tell us a little about your plans. We'll help you find your way."
       />
-
-      <div className="section-y">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
-          <div className="space-y-4">
-            {[
-              { icon: Phone, label: "Phone", value: siteConfig.contact.phone, href: `tel:${siteConfig.contact.phone}` },
-              { icon: MessageCircle, label: "WhatsApp", value: siteConfig.contact.whatsapp, href: whatsappLink() },
-              { icon: Mail, label: "Email", value: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}` },
-              { icon: MapPin, label: "Office", value: siteConfig.contact.address },
-            ].map(({ icon: Icon, label, value, href }) => (
-              <div key={label} className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-                  <Icon className="size-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-                    {label}
-                  </p>
-                  {href ? (
-                    <a href={href} className="text-sm font-medium break-words hover:text-accent">
-                      {value}
-                    </a>
-                  ) : (
-                    <p className="text-sm font-medium">{value}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8">
-            <h2 className="font-display text-2xl font-bold">Tell us about your trip</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              The more detail you share, the sharper the quotation.
+      <section className="section-y">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.25fr]">
+          <Reveal>
+            <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+              A real team, a personal touch
             </p>
-            <div className="mt-6">
-              <EnquiryForm type="contact" context="Quotation request" submitLabel="Request a Quote" />
+            <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-primary-deep">
+              A little help.
+              <br />A world of possibilities.
+            </h2>
+            <p className="mt-4 max-w-sm text-sm/relaxed text-muted-foreground">
+              Reach out in the way that suits you. Our travel team can help with
+              packages, flights and the details in between.
+            </p>
+            <div className="mt-8 space-y-3">
+              {[
+                {
+                  icon: Phone,
+                  label: "Call our travel team",
+                  value: contact.phone,
+                  href: `tel:${contact.phone}`,
+                },
+                {
+                  icon: MessageCircle,
+                  label: "Chat on WhatsApp",
+                  value: "Let's start a conversation",
+                  href: whatsapp,
+                },
+                {
+                  icon: Mail,
+                  label: "Send us an email",
+                  value: contact.email,
+                  href: `mailto:${contact.email}`,
+                },
+                {
+                  icon: MapPin,
+                  label: "Visit our office",
+                  value: contact.address,
+                  href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`,
+                },
+              ].map(({ icon: Icon, label, value, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("https") ? "_blank" : undefined}
+                  rel={
+                    href.startsWith("https") ? "noopener noreferrer" : undefined
+                  }
+                  className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/25 hover:shadow-soft"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      {label}
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold break-words text-primary-deep">
+                      {value}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              ))}
             </div>
-          </div>
+            <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/50 p-5">
+              <Sparkles className="mt-0.5 size-5 shrink-0 text-accent" />
+              <p className="text-xs/relaxed text-muted-foreground">
+                Every good journey starts with understanding you. Share your
+                travel style, dates and budget, and we'll take it from there.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal
+            delay={80}
+            className="rounded-[2rem] border border-border bg-card p-6 shadow-soft sm:p-9"
+          >
+            <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+              Made around you
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-primary-deep sm:text-3xl">
+              Tell us about your plans
+            </h2>
+            {service && (
+              <p className="mt-4 rounded-xl bg-secondary px-4 py-3 text-sm text-primary">
+                You're enquiring about <strong>{service}</strong>
+              </p>
+            )}
+            <p className="mt-3 mb-7 text-sm/relaxed text-muted-foreground">
+              A few details now. The beginning of something wonderful.
+            </p>
+            <EnquiryForm
+              type="contact"
+              context={
+                service
+                  ? `Service enquiry: ${service}`
+                  : "Trip planning and quotation request"
+              }
+              submitLabel="Send my enquiry"
+            />
+          </Reveal>
         </div>
-      </div>
+      </section>
     </>
   );
 }

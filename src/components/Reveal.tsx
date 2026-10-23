@@ -7,17 +7,33 @@ interface RevealProps {
   className?: string;
   delay?: number;
   as?: ElementType;
+  variant?: "up" | "left" | "right" | "scale" | "fade" | "image";
 }
 
-export function Reveal({ children, className, delay = 0, as: Tag = "div" }: RevealProps) {
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  as: Tag = "div",
+  variant = "up",
+}: RevealProps) {
   const { ref, inView } = useInView<HTMLDivElement>();
   return (
     <Tag
       ref={ref}
-      className={cn("reveal", inView && "is-visible", className)}
+      className={cn(
+        "reveal",
+        `reveal--${variant}`,
+        inView && "is-visible",
+        className,
+      )}
       style={{ transitionDelay: `${delay}ms` }}
     >
-      {children}
+      {variant === "image" ? (
+        <div className="reveal-image-clip">{children}</div>
+      ) : (
+        children
+      )}
     </Tag>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface CounterProps {
   value: number;
@@ -10,13 +11,11 @@ interface CounterProps {
 export function Counter({ value, suffix = "", duration = 1400 }: CounterProps) {
   const { ref, inView } = useInView<HTMLSpanElement>();
   const [display, setDisplay] = useState(0);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!inView) return;
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    if (reducedMotion) {
       setDisplay(value);
       return;
     }
@@ -29,12 +28,18 @@ export function Counter({ value, suffix = "", duration = 1400 }: CounterProps) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, value, duration]);
+  }, [inView, value, duration, reducedMotion]);
 
   return (
     <span ref={ref}>
-      {display.toLocaleString("en-US")}
-      {suffix}
+      <span className="sr-only">
+        {value.toLocaleString("en-US")}
+        {suffix}
+      </span>
+      <span aria-hidden="true">
+        {(reducedMotion ? value : display).toLocaleString("en-US")}
+        {suffix}
+      </span>
     </span>
   );
 }

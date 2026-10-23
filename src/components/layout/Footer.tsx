@@ -1,141 +1,247 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, Mail, MapPin, Phone, Youtube, Music2, MessageCircle } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Plane,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { Reveal } from "@/components/Reveal";
+import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { siteConfig } from "@/config/site";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
-const quickLinks = [
-  { label: "Home", to: "/" },
-  { label: "Tour Packages", to: "/tours" },
-  { label: "Ticketing", to: "/ticketing" },
-  { label: "Destinations", to: "/destinations" },
-  { label: "Gallery", to: "/gallery" },
-  { label: "Reviews", to: "/reviews" },
-  { label: "Contact", to: "/contact" },
+const exploreLinks = [
+  { label: "All holiday packages", to: "/tours" },
+  { label: "Our destinations", to: "/destinations" },
+  { label: "Travel gallery", to: "/gallery" },
+  { label: "Traveller stories", to: "/reviews" },
+  { label: "About eraTraveller", to: "/about" },
 ] as const;
 
-const services = [
-  "Tour Packages",
-  "Flight Tickets",
-  "Hotel Booking",
-  "Customized Tours",
-  "Corporate Travel",
-];
+const packageLinks = [
+  { label: "Saudi Arabia packages", region: "saudi" },
+  { label: "International holidays", region: "international" },
+  { label: "Kerala escapes", region: "kerala" },
+] as const;
+
+const serviceLinks = [
+  { label: "Umrah journeys", hash: "umrah" },
+  { label: "Wellness tourism", hash: "wellness" },
+  { label: "Transport services", hash: "transport" },
+] as const;
 
 export function Footer() {
-  const [email, setEmail] = useState("");
+  const { content } = useSiteContent();
+  const visibleServiceLinks = serviceLinks.filter(
+    (link) =>
+      content.sections.some(
+        (section) => section.id === link.hash && section.enabled,
+      ) && content.services.some((service) => service.kind === link.hash),
+  );
+  const whatsapp = `https://wa.me/${content.contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hello eraTraveller! I'd like to plan a trip.")}`;
 
   return (
-    <footer className="mt-24 bg-primary-deep text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
-        <div>
-          <Logo invert />
-          <p className="mt-5 max-w-sm text-sm/relaxed opacity-75">
-            A travel company built for people who want the trip handled properly — thoughtful
-            itineraries, honest pricing and someone who answers the phone.
-          </p>
-          <div className="mt-6 flex gap-3">
-            {[
-              { icon: Instagram, href: siteConfig.social.instagram, label: "Instagram" },
-              { icon: Facebook, href: siteConfig.social.facebook, label: "Facebook" },
-              { icon: Music2, href: siteConfig.social.tiktok, label: "TikTok" },
-              { icon: Youtube, href: siteConfig.social.youtube, label: "YouTube" },
-            ].map(({ icon: Icon, href, label }) => (
+    <footer className="relative overflow-hidden bg-primary-deep text-primary-foreground">
+      <div
+        className="pointer-events-none absolute -top-44 -right-44 size-[440px] rounded-full border border-white/5"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -top-32 -right-32 size-[344px] rounded-full border border-white/5"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-7 border-b border-white/12 py-12 sm:py-16 lg:flex-row lg:items-center">
+          <div>
+            <p className="mb-4 flex items-center gap-2 text-[10px] font-semibold tracking-[0.24em] text-white/55 uppercase">
+              <Sparkles className="size-3.5 text-accent" />A world of
+              possibilities
+            </p>
+            <AnimatedHeading
+              text="Your next story starts somewhere."
+              className="footer-heading font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[42px]"
+            />
+            <p className="mt-4 max-w-xl text-sm/7 text-white/60">
+              Tell us what you've been dreaming of. We'll take care of the
+              journey.
+            </p>
+          </div>
+          <Button
+            asChild
+            className="h-13 w-fit shrink-0 rounded-full bg-white px-7 font-semibold text-primary shadow-none transition-transform hover:-translate-y-1 hover:bg-secondary hover:text-primary"
+          >
+            <Link to="/contact">
+              Let's make it happen
+              <ArrowUpRight className="ml-3 size-4" />
+            </Link>
+          </Button>
+        </div>
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.9fr_1fr_1.2fr] lg:gap-12 lg:py-16">
+          <Reveal variant="up">
+            <Logo invert className="mb-5" />
+            <p className="max-w-xs text-sm/7 text-white/60">
+              {content.tagline} Thoughtful itineraries, personal service, and
+              experiences that stay with you long after you return.
+            </p>
+            <div className="mt-6 flex gap-2.5">
+              {[
+                {
+                  icon: Instagram,
+                  href: content.social.instagram,
+                  label: "Instagram",
+                },
+                {
+                  icon: Facebook,
+                  href: content.social.facebook,
+                  label: "Facebook",
+                },
+              ]
+                .filter((item) => item.href)
+                .map(({ icon: Icon, href, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={`Follow eraTraveller on ${label}`}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="grid size-10 place-items-center rounded-full border border-white/15 text-white/70 transition-all hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Icon className="size-4" />
+                  </a>
+                ))}
               <a
-                key={label}
-                href={href}
-                aria-label={label}
+                href={whatsapp}
+                aria-label="Chat with eraTraveller on WhatsApp"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="grid size-10 place-items-center rounded-full border border-current/25 opacity-80 transition-all hover:bg-accent hover:opacity-100"
+                className="grid size-10 place-items-center rounded-full border border-white/15 text-white/70 transition-all hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <Icon className="size-4" />
+                <MessageCircle className="size-4" />
               </a>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold tracking-widest uppercase opacity-60">
-            Quick Links
-          </h3>
-          <ul className="mt-5 space-y-3 text-sm">
-            {quickLinks.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="opacity-80 transition-opacity hover:opacity-100">
-                  {l.label}
+            </div>
+          </Reveal>
+          <Reveal variant="up" delay={80}>
+            <h3 className="text-xs font-semibold tracking-[0.15em] text-white uppercase">
+              Explore
+            </h3>
+            <ul className="mt-6 space-y-3.5 text-[13px] text-white/60">
+              {exploreLinks.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  to="/ticketing"
+                  className="transition-colors hover:text-white"
+                >
+                  Flight ticketing
                 </Link>
               </li>
-            ))}
-          </ul>
+            </ul>
+          </Reveal>
+          <Reveal variant="up" delay={160}>
+            <h3 className="text-xs font-semibold tracking-[0.15em] text-white uppercase">
+              Journeys & services
+            </h3>
+            <ul className="mt-6 space-y-3.5 text-[13px] text-white/60">
+              {packageLinks.map((item) => (
+                <li key={item.region}>
+                  <Link
+                    to="/tours"
+                    search={{ region: item.region }}
+                    className="transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              {visibleServiceLinks.map((item) => (
+                <li key={item.hash}>
+                  <Link
+                    to="/"
+                    hash={item.hash}
+                    className="transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal variant="up" delay={240}>
+            <h3 className="text-xs font-semibold tracking-[0.15em] text-white uppercase">
+              Stay connected
+            </h3>
+            <ul className="mt-6 space-y-4 text-[13px] text-white/65">
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-accent" />
+                <span className="max-w-[220px] leading-6">
+                  {content.contact.address}
+                </span>
+              </li>
+              <li>
+                <a
+                  href={`tel:${content.contact.phone}`}
+                  className="inline-flex items-center gap-3 transition-colors hover:text-white"
+                >
+                  <Phone className="size-4 text-accent" />
+                  {content.contact.phone}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${content.contact.email}`}
+                  className="inline-flex items-center gap-3 break-all transition-colors hover:text-white"
+                >
+                  <Mail className="size-4 shrink-0 text-accent" />
+                  {content.contact.email}
+                </a>
+              </li>
+            </ul>
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="mt-6 inline-flex items-center gap-3 border-b border-white/30 pb-2 text-sm font-medium text-white transition-colors hover:border-accent hover:text-accent"
+            >
+              Chat on WhatsApp
+              <ArrowRight className="size-4" />
+            </a>
+          </Reveal>
         </div>
-
-        <div>
-          <h3 className="text-sm font-semibold tracking-widest uppercase opacity-60">Services</h3>
-          <ul className="mt-5 space-y-3 text-sm opacity-80">
-            {services.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold tracking-widest uppercase opacity-60">Contact</h3>
-          <ul className="mt-5 space-y-3 text-sm opacity-85">
-            <li className="flex items-center gap-3">
-              <Phone className="size-4 shrink-0" />
-              <a href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phone}</a>
-            </li>
-            <li className="flex items-center gap-3">
-              <MessageCircle className="size-4 shrink-0 text-[#25D366]" />
-              <a href={whatsappLink()} target="_blank" rel="noreferrer noopener">
-                WhatsApp
-              </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <Mail className="size-4 shrink-0" />
-              <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
-            </li>
-            <li className="flex items-start gap-3">
-              <MapPin className="mt-0.5 size-4 shrink-0" />
-              <span>{siteConfig.contact.address}</span>
-            </li>
-          </ul>
-
-          <form
-            className="mt-6 flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!/^\S+@\S+\.\S+$/.test(email)) {
-                toast.error("Please enter a valid email address.");
-                return;
-              }
-              setEmail("");
-              toast.success("Subscribed. Look out for our next travel deals.");
-            }}
-          >
-            <Input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email"
-              aria-label="Newsletter email"
-              className="h-11 border-current/25 bg-transparent placeholder:text-current/50"
-            />
-            <Button type="submit" className="h-11 bg-accent text-accent-foreground hover:opacity-90">
-              Join
-            </Button>
-          </form>
-        </div>
-      </div>
-
-      <div className="border-t border-current/15">
-        <div className="mx-auto max-w-7xl px-4 py-6 text-center text-xs opacity-65 sm:px-6">
-          © 2026 {siteConfig.legalName}. All Rights Reserved.
+        <div className="flex flex-col justify-between gap-5 border-t border-white/12 py-6 text-[11px] text-white/45 sm:flex-row sm:items-center">
+          <p>
+            © {new Date().getFullYear()} {siteConfig.legalName}. All rights
+            reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="size-3.5 text-white/65" />
+              Personal travel guidance
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Plane className="size-3.5 text-white/65" />
+              Made for your journey
+            </span>
+            <Link to="/contact" className="transition-colors hover:text-white">
+              Need a hand?
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

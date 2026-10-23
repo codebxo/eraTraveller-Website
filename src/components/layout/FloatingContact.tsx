@@ -1,48 +1,131 @@
-import { Mail, MessageCircle, Phone, Plus } from "lucide-react";
-import { useState } from "react";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { ArrowUp, Mail, MessageCircle, Phone, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useSiteContent } from "@/hooks/useSiteContent";
 import { cn } from "@/lib/utils";
 
 export function FloatingContact() {
+  const { content } = useSiteContent();
   const [open, setOpen] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const firstLink = container.current?.querySelector<HTMLAnchorElement>("a");
+    firstLink?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
 
   const actions = [
-    { icon: MessageCircle, label: "WhatsApp", href: whatsappLink() },
-    { icon: Phone, label: "Call us", href: `tel:${siteConfig.contact.phone}` },
-    { icon: Mail, label: "Email us", href: `mailto:${siteConfig.contact.email}` },
+    {
+      icon: MessageCircle,
+      label: "Chat on WhatsApp",
+      href: `https://wa.me/${content.contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hello eraTraveller! I'd like to plan a trip.")}`,
+      external: true,
+    },
+    {
+      icon: Phone,
+      label: "Call a travel expert",
+      href: `tel:${content.contact.phone}`,
+      external: false,
+    },
+    {
+      icon: Mail,
+      label: "Send us an email",
+      href: `mailto:${content.contact.email}`,
+      external: false,
+    },
   ];
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
-      {actions.map(({ icon: Icon, label, href }, i) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noreferrer noopener"
-          aria-label={label}
-          className={cn(
-            "group flex items-center gap-2 rounded-full bg-card py-2 pr-4 pl-2 shadow-lift transition-all duration-300",
-            open
-              ? "pointer-events-auto translate-y-0 opacity-100"
-              : "pointer-events-none translate-y-3 opacity-0",
-          )}
-          style={{ transitionDelay: `${open ? i * 50 : 0}ms` }}
+    <div
+      ref={container}
+      className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6"
+    >
+      {showTop && !open && (
+        <button
+          type="button"
+          aria-label="Back to top"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "instant"
+                : "smooth",
+            })
+          }
+          className="grid size-11 place-items-center rounded-full bg-primary-deep text-white shadow-lift transition-transform hover:-translate-y-1 animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
         >
-          <span className="grid size-9 place-items-center rounded-full brand-gradient text-primary-foreground">
-            <Icon className="size-4" />
-          </span>
-          <span className="text-sm font-medium">{label}</span>
-        </a>
-      ))}
-
+          <ArrowUp className="size-5" />
+        </button>
+      )}
+      {open && (
+        <div
+          id="floating-contact-options"
+          className="mb-1 w-[min(290px,calc(100vw-32px))] rounded-2xl border border-border bg-card p-3 shadow-lift animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
+        >
+          <p className="px-3 pt-2 text-xs font-semibold text-primary">
+            A little help planning?
+          </p>
+          <p className="px-3 pt-1 pb-3 text-[11px] text-muted-foreground">
+            Your next adventure starts with a hello.
+          </p>
+          {actions.map(({ icon: Icon, label, href, external }) => (
+            <a
+              key={label}
+              href={href}
+              target={external ? "_blank" : undefined}
+              rel={external ? "noreferrer noopener" : undefined}
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 rounded-xl p-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="grid size-8 place-items-center rounded-full bg-secondary text-primary">
+                <Icon className="size-4" />
+              </span>
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
       <button
+        ref={trigger}
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close contact options" : "Open contact options"}
-        className="grid size-14 place-items-center rounded-full brand-gradient text-primary-foreground shadow-lift transition-transform hover:scale-105 active:scale-95"
+        onClick={() => setOpen((value) => !value)}
+        aria-label={open ? "Close contact options" : "Contact eraTraveller"}
+        aria-expanded={open}
+        aria-controls={open ? "floating-contact-options" : undefined}
+        className={cn(
+          "group flex h-13 items-center gap-2.5 rounded-full bg-primary px-4 text-primary-foreground shadow-lift transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:h-14 sm:px-5",
+          open && "bg-primary-deep",
+        )}
       >
-        <Plus className={cn("size-6 transition-transform duration-300", open && "rotate-45")} />
+        {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
+        <span className="hidden text-xs font-semibold sm:inline">
+          {open ? "Close" : "Let's talk travel"}
+        </span>
       </button>
     </div>
   );

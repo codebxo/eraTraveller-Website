@@ -10,56 +10,114 @@ import { formatDate } from "@/utils/format";
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
-      { title: "Customer Reviews — What Our Travelers Say | eraTraveller" },
+      { title: "Traveller Stories & Reviews | eraTraveller" },
       {
         name: "description",
         content:
-          "Read verified reviews from travellers who booked Dubai, Maldives, Turkey and AlUla packages with us — and share your own experience.",
+          "Read experiences shared by eraTraveller guests and tell us about your own journey.",
       },
       { property: "og:title", content: "What Our Happy Travelers Say" },
-      { property: "og:description", content: "Verified reviews from real eraTraveller departures." },
-      { property: "og:url", content: "/reviews" },
+      {
+        property: "og:description",
+        content: "Experiences shared by eraTraveller travellers.",
+      },
+      { property: "og:url", content: "https://www.eratraveller.com/reviews" },
     ],
-    links: [{ rel: "canonical", href: "/reviews" }],
+    links: [{ rel: "canonical", href: "https://www.eratraveller.com/reviews" }],
   }),
   component: ReviewsPage,
 });
 
 function ReviewsPage() {
-  const { data } = useQuery({ queryKey: ["reviews"], queryFn: reviewsService.listApproved });
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["reviews"],
+    queryFn: reviewsService.listApproved,
+  });
 
   return (
     <>
       <PageHeader
-        eyebrow="Happy Clients"
-        title="What our happy travelers say"
-        intro="Every review below was submitted by a traveller and approved by our team before publishing."
+        eyebrow="Traveller stories"
+        title="The best stories are yours."
+        intro="The little details, the unexpected moments, the places that stay with you. Read experiences shared by our travellers."
       />
 
       <div className="section-y">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+          {isLoading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-72 animate-pulse rounded-3xl bg-secondary"
+              />
+            ))}
+          {isError && (
+            <div className="col-span-full rounded-3xl border border-border p-10 text-center">
+              <p className="text-muted-foreground">
+                Traveller stories couldn't load at the moment.
+              </p>
+              <button
+                onClick={() => refetch()}
+                className="mt-4 text-sm font-semibold text-accent"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+          {!isLoading && !isError && !data?.length && (
+            <div className="col-span-full rounded-3xl border border-dashed border-border bg-secondary/25 px-6 py-12 text-center">
+              <Star className="mx-auto size-8 text-accent" />
+              <h2 className="mt-4 font-display text-xl font-bold text-primary">
+                Every journey has a story
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Travelled with us? We'd love to hear about your experience.
+              </p>
+              <a
+                href="#share"
+                className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground"
+              >
+                Share your story
+              </a>
+            </div>
+          )}
           {(data ?? []).map((r, i) => (
             <Reveal key={r.id} delay={(i % 3) * 80}>
-              <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+              <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/70 bg-card transition duration-500 hover:-translate-y-1 hover:shadow-soft">
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex gap-0.5">
                     {Array.from({ length: 5 }).map((_, n) => (
                       <Star
                         key={n}
-                        className={n < r.rating ? "size-4 fill-accent text-accent" : "size-4 text-muted"}
+                        className={
+                          n < r.rating
+                            ? "size-4 fill-accent text-accent"
+                            : "size-4 text-muted"
+                        }
                       />
                     ))}
                   </div>
-                  <p className="mt-3 flex-1 text-sm/relaxed text-muted-foreground">"{r.text}"</p>
+                  <p className="mt-3 flex-1 text-sm/relaxed text-muted-foreground">
+                    "{r.text}"
+                  </p>
                   <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
                     {r.profilePhoto ? (
-                      <img src={r.profilePhoto} alt={`${r.name} profile`} loading="lazy" className="size-12 shrink-0 rounded-full object-cover ring-2 ring-secondary" />
+                      <img
+                        src={r.profilePhoto}
+                        alt={`${r.name} profile`}
+                        loading="lazy"
+                        className="size-12 shrink-0 rounded-full object-cover ring-2 ring-secondary"
+                      />
                     ) : (
-                      <div className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-primary">{r.name.charAt(0).toUpperCase()}</div>
+                      <div className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-primary">
+                        {r.name.charAt(0).toUpperCase()}
+                      </div>
                     )}
                     <div className="min-w-0">
                       <p className="font-semibold">{r.name}</p>
-                      <p className="text-xs text-muted-foreground">{r.destination} • {formatDate(r.travelDate)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {r.destination} • {formatDate(r.travelDate)}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -71,10 +129,12 @@ function ReviewsPage() {
 
       <section id="share" className="section-y bg-secondary/40">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">Share Your Experience</h2>
+          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
+            Share Your Experience
+          </h2>
           <p className="mt-3 text-muted-foreground">
-            Travelled with us? Tell others how it went. Submitted reviews are held for approval and
-            published once our team verifies them.
+            Travelled with us? Tell others how it went. Submitted reviews are
+            held for approval and published once our team verifies them.
           </p>
           <div className="mt-8">
             <ReviewForm />

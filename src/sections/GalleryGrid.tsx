@@ -1,18 +1,47 @@
-import { X } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Camera,
+  Pause,
+  Play,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Reveal } from "@/components/Reveal";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import type { GalleryCategory, GalleryImage } from "@/types";
+import type { GalleryImage } from "@/types";
 
-const categories: (GalleryCategory | "All")[] = [
+const galleryRegions = [
   "All",
-  "Tours",
-  "Destinations",
-  "Hotels",
-  "Groups",
-  "Events",
-  "Customer Moments",
-];
+  "Saudi Arabia",
+  "Kerala",
+  "International",
+] as const;
+function matchesRegion(image: GalleryImage, region: string) {
+  const place = `${image.destination} ${image.title} ${image.category}`;
+  const saudi =
+    /saudi|alula|riyadh|jeddah|taif|abha|jizan|farasan|baha|hegra/i.test(place);
+  const kerala = /kerala|munnar|wayanad|kumarakom|varkala|alleppey|kochi/i.test(
+    place,
+  );
+  return (
+    region === "All" ||
+    (region === "Saudi Arabia"
+      ? saudi
+      : region === "Kerala"
+        ? kerala
+        : !saudi && !kerala)
+  );
+}
 
 export function GalleryGrid({
   images,
@@ -21,94 +50,288 @@ export function GalleryGrid({
   images: GalleryImage[];
   showFilters?: boolean;
 }) {
-  const [category, setCategory] = useState<GalleryCategory | "All">("All");
+  const [region, setRegion] = useState("All");
   const [active, setActive] = useState<GalleryImage | null>(null);
-
-  const visible = category === "All" ? images : images.filter((i) => i.category === category);
-
+  const [zoomed, setZoomed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const visible = useMemo(
+    () => images.filter((image) => matchesRegion(image, region)),
+    [images, region],
+  );
+  const changeImage = (step: number) => {
+    if (!active || !visible.length) return;
+    const index = visible.findIndex((image) => image.id === active.id);
+    setActive(
+      visible[(index + step + visible.length) % visible.length] ?? null,
+    );
+    setZoomed(false);
+  };
+  useEffect(() => {
+    if (!active || !playing || zoomed || reducedMotion || visible.length < 2)
+      return;
+    const timer = setTimeout(() => {
+      const index = visible.findIndex((image) => image.id === active.id);
+      setActive(visible[(index + 1) % visible.length] ?? null);
+    }, 5500);
+    const pauseWhenHidden = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+    };
+  }, [active, playing, zoomed, reducedMotion, visible]);
   return (
     <div>
       {showFilters && (
-        <div className="no-scrollbar mb-8 -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          {categories.map((c) => (
+        <div
+          className="mb-8 flex flex-wrap justify-center gap-2"
+          aria-label="Filter gallery"
+        >
+          {galleryRegions.map((r) => (
             <button
-              key={c}
+              key={r}
               type="button"
-              onClick={() => setCategory(c)}
+              onClick={() => setRegion(r)}
+              aria-pressed={region === r}
               className={cn(
-                "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-all",
-                category === c
-                  ? "border-transparent brand-gradient text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:text-primary",
+                "rounded-full border px-5 py-2.5 text-xs font-semibold transition",
+                region === r
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-primary",
               )}
             >
-              {c}
+              {r}
             </button>
           ))}
         </div>
       )}
-
-      <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
-        {visible.map((image, i) => (
-          <Reveal key={image.id} delay={(i % 3) * 70} className="break-inside-avoid">
-            <button
-              type="button"
-              onClick={() => setActive(image)}
-              className={cn(
-                "group relative block w-full overflow-hidden rounded-3xl shadow-soft",
-                i % 5 === 0 ? "aspect-[4/5]" : i % 3 === 0 ? "aspect-square" : "aspect-[4/3]",
-              )}
+      {visible.length ? (
+        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
+          {visible.map((image, i) => (
+            <Reveal
+              key={`${region}-${image.id}`}
+              delay={(i % 3) * 60}
+              variant="image"
+              className="break-inside-avoid"
             >
-              <img
-                src={image.image}
-                alt={`${image.title} — ${image.destination}`}
-                loading="lazy"
-                width={1024}
-                height={1024}
-                className="size-full object-cover transition-transform duration-[900ms] group-hover:scale-110"
-              />
-              <span className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-primary-deep/85 to-transparent p-5 text-left text-primary-foreground opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                <span className="font-display text-lg font-bold">{image.title}</span>
-                <span className="text-sm opacity-80">
-                  {image.destination} • {image.category}
+              <button
+                type="button"
+                aria-label={`Open ${image.title}`}
+                onClick={() => {
+                  setZoomed(false);
+                  setPlaying(false);
+                  setActive(image);
+                }}
+                className={cn(
+                  "gallery-tile group relative block w-full overflow-hidden rounded-[1.3rem] bg-secondary text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
+                  i % 5 === 0
+                    ? "aspect-[4/5]"
+                    : i % 3 === 0
+                      ? "aspect-square"
+                      : "aspect-[4/3]",
+                )}
+              >
+                <img
+                  src={image.image}
+                  alt={
+                    image.description || `${image.title}, ${image.destination}`
+                  }
+                  loading="lazy"
+                  width={1000}
+                  height={1000}
+                  className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <span className="absolute inset-0 bg-linear-to-t from-primary-deep/75 via-transparent to-transparent" />
+                <span className="gallery-caption absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+                  <span>
+                    <span className="block text-[9px] font-semibold tracking-[0.18em] uppercase opacity-80">
+                      {image.destination}
+                    </span>
+                    <span className="mt-1 block font-display text-base font-semibold">
+                      {image.title}
+                    </span>
+                  </span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/50 transition group-hover:bg-white group-hover:text-primary">
+                    <ArrowUpRight className="size-4" />
+                  </span>
                 </span>
-              </span>
+              </button>
+            </Reveal>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-3xl border border-dashed border-border bg-secondary/30 p-12 text-center">
+          <Camera className="mx-auto size-9 text-accent" />
+          <h3 className="mt-4 font-display text-xl font-bold text-primary">
+            More moments to come
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            There are no photos in this collection yet. Explore another
+            destination.
+          </p>
+          {region !== "All" && (
+            <button
+              onClick={() => setRegion("All")}
+              className="mt-5 text-sm font-semibold text-accent"
+            >
+              View all photos
             </button>
-          </Reveal>
-        ))}
-      </div>
-
-      {active && (
-        <div
-          className="fixed inset-0 z-100 flex items-center justify-center bg-primary-deep/90 p-4 backdrop-blur-sm"
-          onClick={() => setActive(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={active.title}
-        >
-          <button
-            type="button"
-            aria-label="Close image"
-            className="absolute top-5 right-5 grid size-11 place-items-center rounded-full glass-dark text-primary-foreground"
-            onClick={() => setActive(null)}
-          >
-            <X className="size-5" />
-          </button>
-          <figure className="max-h-full w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={active.image}
-              alt={active.title}
-              className="max-h-[75vh] w-full rounded-3xl object-contain"
-            />
-            <figcaption className="mt-4 text-center text-primary-foreground">
-              <p className="font-display text-xl font-bold">{active.title}</p>
-              <p className="mt-1 text-sm opacity-75">
-                {active.destination} • {active.category} — {active.description}
-              </p>
-            </figcaption>
-          </figure>
+          )}
         </div>
       )}
+      <Dialog
+        open={Boolean(active)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActive(null);
+            setZoomed(false);
+            setPlaying(false);
+          }
+        }}
+      >
+        <DialogContent
+          className="max-h-[92svh] w-[calc(100%_-_2rem)] max-w-5xl! overflow-y-auto border-0 bg-card p-3 sm:p-4"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") changeImage(-1);
+            if (e.key === "ArrowRight") changeImage(1);
+          }}
+        >
+          {active && (
+            <>
+              <div className="gallery-lightbox-toolbar flex items-center justify-between gap-3 pb-3 pr-9 text-xs text-muted-foreground">
+                <span>
+                  {visible.findIndex((image) => image.id === active.id) + 1} /{" "}
+                  {visible.length}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    aria-label={
+                      zoomed ? "Zoom out of photo" : "Zoom into photo"
+                    }
+                    aria-pressed={zoomed}
+                    onClick={() => {
+                      setZoomed(!zoomed);
+                      setPlaying(false);
+                    }}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 font-semibold text-primary"
+                  >
+                    {zoomed ? <ZoomOut size={15} /> : <ZoomIn size={15} />}
+                    {zoomed ? "Zoom out" : "Zoom in"}
+                  </button>
+                  {visible.length > 1 && !reducedMotion && (
+                    <button
+                      type="button"
+                      aria-label={
+                        playing
+                          ? "Pause photo slideshow"
+                          : "Play photo slideshow"
+                      }
+                      aria-pressed={playing}
+                      onClick={() => {
+                        setPlaying(!playing);
+                        setZoomed(false);
+                      }}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 font-semibold text-primary"
+                    >
+                      {playing ? <Pause size={15} /> : <Play size={15} />}
+                      {playing ? "Pause" : "Play"}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="relative overflow-hidden rounded-xl bg-secondary/40">
+                {playing && !reducedMotion && (
+                  <span
+                    key={active.id}
+                    aria-hidden="true"
+                    className="gallery-slideshow-progress"
+                  />
+                )}
+                <button
+                  type="button"
+                  aria-label={zoomed ? "Zoom out of photo" : "Zoom into photo"}
+                  onClick={() => {
+                    setZoomed(!zoomed);
+                    setPlaying(false);
+                  }}
+                  className={`gallery-zoom-trigger block w-full ${zoomed ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+                >
+                  <img
+                    key={active.id}
+                    src={active.image}
+                    alt={active.description || active.title}
+                    className={`gallery-lightbox-image max-h-[60svh] w-full object-contain ${zoomed ? "is-zoomed" : ""}`}
+                  />
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-4 px-2 py-3">
+                <div>
+                  <DialogTitle className="font-display text-lg font-bold text-primary">
+                    {active.title}
+                  </DialogTitle>
+                  <DialogDescription className="mt-1 text-xs text-muted-foreground">
+                    {active.destination}
+                    {active.description ? ` · ${active.description}` : ""}
+                  </DialogDescription>
+                </div>
+                {visible.length > 1 && (
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      aria-label="Previous photo"
+                      onClick={() => changeImage(-1)}
+                      className="grid size-10 place-items-center rounded-full border border-border text-primary hover:bg-secondary"
+                    >
+                      <ArrowLeft className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next photo"
+                      onClick={() => changeImage(1)}
+                      className="grid size-10 place-items-center rounded-full border border-border text-primary hover:bg-secondary"
+                    >
+                      <ArrowRight className="size-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              {visible.length > 1 && (
+                <div
+                  className="no-scrollbar flex gap-2 overflow-x-auto px-1 pb-1"
+                  aria-label="Choose gallery photo"
+                >
+                  {visible.map((image) => (
+                    <button
+                      key={image.id}
+                      type="button"
+                      aria-label={`Show ${image.title}`}
+                      aria-pressed={image.id === active.id}
+                      onClick={() => {
+                        setZoomed(false);
+                        setActive(image);
+                      }}
+                      className={`gallery-thumbnail shrink-0 overflow-hidden rounded-lg border-2 ${image.id === active.id ? "border-accent" : "border-transparent opacity-60 hover:opacity-100"}`}
+                    >
+                      <img
+                        src={image.image}
+                        alt=""
+                        loading="lazy"
+                        width={72}
+                        height={54}
+                        className="h-12 w-16 object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
