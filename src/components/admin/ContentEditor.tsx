@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { sectionSources } from "@/config/homepageSections";
 
 export type ContentView = "homepage" | "about" | "services" | "settings";
 
@@ -152,9 +153,15 @@ const titles: Record<ContentView, { title: string; description: string }> = {
 export function ContentEditor({
   view,
   onDirtyChange,
+  initialSection = "saudi",
+  initialServiceKind,
+  onManageContent,
 }: {
   view: ContentView;
   onDirtyChange?: (dirty: boolean) => void;
+  initialSection?: string;
+  initialServiceKind?: string;
+  onManageContent?: (module: string, section?: string) => void;
 }) {
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -166,8 +173,16 @@ export function ContentEditor({
   const [draft, setDraft] = useState<SiteContent | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
-  const [activeSection, setActiveSection] = useState("saudi");
+  const [activeSection, setActiveSection] = useState(initialSection);
+  useEffect(() => setActiveSection(initialSection), [initialSection]);
   const [activeService, setActiveService] = useState("umrah-journey");
+  useEffect(() => {
+    if (!initialServiceKind || !query.data) return;
+    const selected = query.data.content.services.find(
+      (item) => item.kind === initialServiceKind,
+    );
+    if (selected) setActiveService(selected.id);
+  }, [initialServiceKind, query.data]);
   useEffect(() => {
     if (query.data && !dirty) setDraft(structuredClone(query.data.content));
   }, [query.data, dirty]);
@@ -255,7 +270,9 @@ export function ContentEditor({
           disabled={query.isFetching}
           onClick={() => void query.refetch()}
         >
-          <RefreshCw className={`mr-2 size-4 ${query.isFetching ? "animate-spin" : ""}`} />
+          <RefreshCw
+            className={`mr-2 size-4 ${query.isFetching ? "animate-spin" : ""}`}
+          />
           Refresh content
         </Button>
       </div>
@@ -319,12 +336,18 @@ export function ContentEditor({
             variant="outline"
             disabled={saving !== null || query.isFetching}
             onClick={() => {
-              if (dirty && !confirm("Discard unsaved changes and reload the saved draft?")) return;
+              if (
+                dirty &&
+                !confirm("Discard unsaved changes and reload the saved draft?")
+              )
+                return;
               setDirty(false);
               void query.refetch();
             }}
           >
-            <RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`size-4 ${query.isFetching ? "animate-spin" : ""}`}
+            />
             Refresh
           </Button>
           <Button
@@ -366,8 +389,18 @@ export function ContentEditor({
                 <span className="text-[10px] opacity-50">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="flex-1 capitalize">
-                  {item.id.replace(/-/g, " ")}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">
+                    {sectionSources[item.id]?.label ?? item.id}
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 opacity-75">
+                    {item.title}
+                  </span>
+                  {!item.enabled && (
+                    <span className="mt-1 block text-[10px]">
+                      Hidden on website
+                    </span>
+                  )}
                 </span>
                 <span
                   className={`size-1.5 rounded-full ${item.enabled ? "bg-accent" : "bg-muted-foreground/30"}`}
@@ -379,10 +412,11 @@ export function ContentEditor({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold capitalize">
-                  {section.id.replace(/-/g, " ")} section
+                  {sectionSources[section.id]?.label ?? section.id}
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  This text appears above the section on your homepage.
+                  Edit the heading below. Use the content button to choose the
+                  cards or photos in this section.
                 </p>
               </div>
               <Switch
@@ -398,6 +432,41 @@ export function ContentEditor({
                 }
               />
             </div>
+            {sectionSources[section.id] && (
+              <div className="space-y-3 rounded-xl border bg-secondary/30 p-4">
+                <p className="text-xs font-semibold">
+                  Cards and content in this section
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {sectionSources[section.id]!.description}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {onManageContent && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() =>
+                        onManageContent(
+                          sectionSources[section.id]!.module,
+                          section.id,
+                        )
+                      }
+                    >
+                      {sectionSources[section.id]!.action}
+                    </Button>
+                  )}
+                  <Button asChild variant="outline" size="sm">
+                    <a
+                      href={`/#${sectionSources[section.id]!.anchor}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View section on website
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            )}
             {(
               [
                 ["eyebrow", "Small heading"],

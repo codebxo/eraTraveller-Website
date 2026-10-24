@@ -36,6 +36,7 @@ create table if not exists public.packages (
   cancellation_policy text[] not null default '{}',
   faq jsonb not null default '[]'::jsonb,
   featured boolean not null default false,
+  homepage_placements jsonb not null default '{}'::jsonb,
   published boolean not null default true
 );
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   deleteCollectionDraft,
   readCollectionDraft,
@@ -19,9 +19,19 @@ export function useCmsCollectionDraft<T>(
   publishRef.current = publishRows;
   const [rows, setRows] = useState<T[]>([]);
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   dirtyRef.current = dirty;
+  useEffect(() => {
+    if (!dirty) return;
+    const protect = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  }, [dirty]);
 
   const refresh = useCallback(async () => {
     if (
@@ -30,10 +40,12 @@ export function useCmsCollectionDraft<T>(
     )
       return;
     setLoading(true);
+    setReady(false);
     try {
       const liveRows = await loadLiveRef.current();
       const savedDraft = await readCollectionDraft<T[]>(collection);
       setRows(savedDraft ?? liveRows);
+      setReady(true);
       setDirty(false);
       dirtyRef.current = false;
     } catch (error) {
@@ -53,24 +65,38 @@ export function useCmsCollectionDraft<T>(
     dirtyRef.current = true;
   }, []);
 
-  const saveDraft = useCallback(async () => {
-    setSaving("draft");
-    try {
-      await saveCollectionDraft(collection, rows);
-      setDirty(false);
-      dirtyRef.current = false;
-      toast.success("Draft saved. The live website has not changed.");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not save this draft.",
-      );
-    } finally {
-      setSaving(null);
-    }
-  }, [collection, rows]);
+  const saveDraft = useCallback(
+    async (rowsToSave: T[] = rows) => {
+      if (!ready) {
+        toast.error("Load this collection successfully before saving.");
+        return false;
+      }
+      setSaving("draft");
+      try {
+        await saveCollectionDraft(collection, rowsToSave);
+        setRows(rowsToSave);
+        setDirty(false);
+        dirtyRef.current = false;
+        toast.success("Draft saved. The live website has not changed.");
+        return true;
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Could not save this draft.",
+        );
+        return false;
+      } finally {
+        setSaving(null);
+      }
+    },
+    [collection, rows, ready],
+  );
 
   const publish = useCallback(
     async (rowsToPublish: T[] = rows) => {
+      if (!ready) {
+        toast.error("Load this collection successfully before publishing.");
+        return false;
+      }
       setSaving("publish");
       try {
         await publishRef.current(rowsToPublish);
@@ -91,7 +117,7 @@ export function useCmsCollectionDraft<T>(
         setSaving(null);
       }
     },
-    [collection, rows],
+    [collection, rows, ready],
   );
 
   return {

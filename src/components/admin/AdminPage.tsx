@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defaultSiteContent } from "@/config/content";
+import { packageSections, applyPackagePlacementOrder, legacyPackagePlacements, starterPackagePlacements, PACKAGE_PLACEMENT_MIGRATION } from "@/config/homepageSections";
+import type { HomepagePlacements, HomepagePackageSection } from "@/types";
+import { contentService } from "@/services/content";
+import { PackagePlacementFields } from "@/components/admin/PackagePlacementFields";
 import {
   ArrowUpRight,
+  ArrowUp,
+  ArrowDown,
   Building2,
   Check,
   Compass,
@@ -51,6 +59,7 @@ import {
 } from "@/services/cmsSeedState";
 
 type PackageRow = {
+  homepage_placements: HomepagePlacements;
   id: string;
   created_at?: string;
   slug: string;
@@ -85,6 +94,7 @@ type PackageRow = {
 };
 
 const emptyPackage: Partial<PackageRow> = {
+  homepage_placements: {},
   slug: "",
   title: "",
   destination: "",
@@ -143,11 +153,20 @@ export function AdminPage() {
   const [signingIn, setSigningIn] = useState(false);
   const [tab, setTab] = useState("homepage");
   const [contentDirty, setContentDirty] = useState(false);
+  const [packageSection, setPackageSection] = useState("all");
+  const [homepageSection, setHomepageSection] = useState("saudi");
+  const [serviceKind, setServiceKind] = useState("umrah");
+  useEffect(() => {
+    if (!contentDirty) return;
+    const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  }, [contentDirty]);
   function navigate(next: string) {
     const contentTabs = ["homepage", "about", "services", "settings"];
     if (
       contentDirty &&
-      !contentTabs.includes(next) &&
+      !(contentTabs.includes(tab) && contentTabs.includes(next)) &&
       !confirm(
         "You have unsaved website changes. Leave this editor without saving?",
       )
@@ -398,6 +417,13 @@ export function AdminPage() {
             <ContentEditor
               view={tab as ContentView}
               onDirtyChange={setContentDirty}
+              initialSection={homepageSection}
+              initialServiceKind={serviceKind}
+              onManageContent={(module, section) => {
+                if (module === "packages") setPackageSection(section ?? "all");
+                if (module === "services" && section) setServiceKind(section);
+                navigate(module);
+              }}
             />
           ) : (
             <>
@@ -414,7 +440,7 @@ export function AdminPage() {
                     : "Keep your collection fresh, thoughtful and ready to explore."}
                 </p>
               </div>
-              {tab === "packages" && <PackagesManager />}
+              {tab === "packages" && <PackagesManager initialSection={packageSection} onDirtyChange={setContentDirty} onEditSection={(section) => { setHomepageSection(section); navigate("homepage"); }} />}
               {tab === "destinations" && <DestinationsManager />}
               {tab === "reviews" && <ReviewsManager />}
               {tab === "gallery" && <GalleryManager />}
@@ -1225,69 +1251,134 @@ function ReviewAvatarField({
   );
 }
 
-function PackagesManager() {
+const starterPlacements = starterPackagePlacements(starterPackages);
+
+function PackagesManager({
+  initialSection,
+  onDirtyChange,
+  onEditSection,
+}: {
+  initialSection: string;
+  onDirtyChange: (dirty: boolean) => void;
+  onEditSection: (section: string) => void;
+}) {
+  const queryClient = useQueryClient();
+  const sectionContent = useQuery({
+    queryKey: ["admin-site-content"],
+    queryFn: contentService.draft,
+    retry: false,
+  });
+  const sections =
+    sectionContent.data?.content.sections ?? defaultSiteContent.sections;
+  const [sectionFilter, setSectionFilter] = useState(initialSection);
+  const [search, setSearch] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [livePublishedIds, setLivePublishedIds] = useState<Set<string>>(
+    new Set(),
+  );
   const [editing, setEditing] = useState<Partial<PackageRow> | null>(null);
   const [importing, setImporting] = useState(false);
   const loadLiveRows = async () => {
     const { data, error } = await supabase!
-        .from("packages")
-        .select("*")
-        .order("created_at", { ascending: false });
-    if (error) throw error;
+      .from("packages")
+      .select("*,homepage_placements")
+      .order("created_at", { ascending: false });
+    if (error) {
+      const message = error.message.includes("homepage_placements")
+        ? `Homepage card controls need the database update in ${PACKAGE_PLACEMENT_MIGRATION}. Apply it in Supabase SQL Editor, then refresh this page.`
+        : error.message;
+      setLoadError(message);
+      throw new Error(message);
+    }
+    setLoadError("");
+    setLivePublishedIds(
+      new Set((data ?? []).filter((row) => row.published).map((row) => row.id)),
+    );
     const alreadySeeded = await hasCmsSeededDefaults("packages");
     if (!alreadySeeded && !data?.length) {
-        const uniqueStarters = [
-          ...new Map(starterPackages.map((item) => [item.slug, item])).values(),
-        ];
-        const entries = uniqueStarters.map((item) => ({
-          slug: item.slug,
-          title: item.title,
-          destination: item.destination,
-          country: item.country,
-          categories: item.categories,
-          days: item.days,
-          nights: item.nights,
-          price: item.price,
-          discount_price: item.discountPrice ?? null,
-          rating: 0,
-          review_count: 0,
-          popularity: 0,
-          short_description: item.shortDescription,
-          overview: item.overview,
-          highlights: item.highlights,
-          images: item.images,
-          itinerary: item.itinerary,
-          hotel: item.hotel,
-          transportation: item.transportation,
-          flight_info: item.flightInfo,
-          availability: item.availability,
-          included: item.included,
-          excluded: item.excluded,
-          important_info: item.importantInfo,
-          terms: item.terms,
-          cancellation_policy: item.cancellationPolicy,
-          faq: item.faq,
-          featured: item.featured,
-          published: false,
-        }));
-        const { error: seedError } = await supabase!
-          .from("packages")
-          .upsert(entries, { onConflict: "slug", ignoreDuplicates: true });
-        if (seedError) throw seedError;
-        await markCmsDefaultsSeeded("packages");
-        const { data: seeded, error: reloadError } = await supabase!
-          .from("packages")
-          .select("*")
-          .order("created_at", { ascending: false });
-        if (reloadError) throw reloadError;
-        return (seeded ?? []) as PackageRow[];
-      }
+      const uniqueStarters = [
+        ...new Map(starterPackages.map((item) => [item.slug, item])).values(),
+      ];
+      const entries = uniqueStarters.map((item) => ({
+        homepage_placements: starterPlacements.get(item.slug) ?? {},
+        slug: item.slug,
+        title: item.title,
+        destination: item.destination,
+        country: item.country,
+        categories: item.categories,
+        days: item.days,
+        nights: item.nights,
+        price: item.price,
+        discount_price: item.discountPrice ?? null,
+        rating: 0,
+        review_count: 0,
+        popularity: 0,
+        short_description: item.shortDescription,
+        overview: item.overview,
+        highlights: item.highlights,
+        images: item.images,
+        itinerary: item.itinerary,
+        hotel: item.hotel,
+        transportation: item.transportation,
+        flight_info: item.flightInfo,
+        availability: item.availability,
+        included: item.included,
+        excluded: item.excluded,
+        important_info: item.importantInfo,
+        terms: item.terms,
+        cancellation_policy: item.cancellationPolicy,
+        faq: item.faq,
+        featured: item.featured,
+        published: false,
+      }));
+      const { error: seedError } = await supabase!
+        .from("packages")
+        .upsert(entries, { onConflict: "slug", ignoreDuplicates: true });
+      if (seedError) throw seedError;
+      await markCmsDefaultsSeeded("packages");
+      const { data: seeded, error: reloadError } = await supabase!
+        .from("packages")
+        .select("*,homepage_placements")
+        .order("created_at", { ascending: false });
+      if (reloadError) throw reloadError;
+      return (seeded ?? []) as PackageRow[];
+    }
     if (!alreadySeeded) await markCmsDefaultsSeeded("packages");
     return (data ?? []) as PackageRow[];
   };
   const publishRows = async (nextRows: PackageRow[]) => {
+    nextRows = nextRows.map((row) => ({
+      ...row,
+      homepage_placements:
+        row.homepage_placements ?? legacyPackagePlacements(row),
+    }));
+    for (const section of packageSections) {
+      const assigned = nextRows.filter(
+        (row) =>
+          row.published && row.homepage_placements[section.id] !== undefined,
+      );
+      if (section.limit && assigned.length > section.limit) {
+        throw new Error(
+          `${section.label} has space for ${section.limit} photo cards. ${assigned.length} are assigned. Remove a card from that section before publishing.`,
+        );
+      }
+    }
+    for (const row of nextRows) {
+      for (const [section, position] of Object.entries(
+        row.homepage_placements,
+      )) {
+        if (
+          !packageSections.some((item) => item.id === section) ||
+          !Number.isInteger(position) ||
+          position < 1
+        ) {
+          throw new Error(`Choose a valid card position for “${row.title}”.`);
+        }
+      }
+    }
     const { data: live, error: loadError } = await supabase!
-      .from("packages").select("id,slug");
+      .from("packages")
+      .select("id,slug");
     if (loadError) throw loadError;
     if (nextRows.length) {
       const { error } = await supabase!
@@ -1296,33 +1387,123 @@ function PackagesManager() {
       if (error) throw error;
       const { data: savedRows, error: verifyError } = await supabase!
         .from("packages")
-        .select("slug,published,country")
-        .in("slug", nextRows.map((row) => row.slug));
+        .select("slug,published,country,homepage_placements")
+        .in(
+          "slug",
+          nextRows.map((row) => row.slug),
+        );
       if (verifyError) throw verifyError;
-      const persisted = new Map((savedRows ?? []).map((row) => [row.slug, row]));
+      const persisted = new Map(
+        (savedRows ?? []).map((row) => [row.slug, row]),
+      );
       const failed = nextRows.find((row) => {
         const saved = persisted.get(row.slug);
-        return !saved || Boolean(saved.published) !== Boolean(row.published);
+        return (
+          !saved ||
+          Boolean(saved.published) !== Boolean(row.published) ||
+          packageSections.some(
+            (section) =>
+              saved.homepage_placements?.[section.id] !==
+              row.homepage_placements[section.id],
+          )
+        );
       });
       if (failed) {
         throw new Error(
-          `Supabase did not save the Published status for “${failed.title}”. Check the package table permissions, then refresh and try again.`,
+          `Supabase did not save the visibility or homepage placement for “${failed.title}”. Check the package table permissions, then refresh and try again.`,
         );
       }
     }
     const kept = new Set(nextRows.map((row) => row.slug));
     for (const row of live ?? []) {
       if (!kept.has(row.slug)) {
-        const { error } = await supabase!.from("packages").delete().eq("id", row.id);
+        const { error } = await supabase!
+          .from("packages")
+          .delete()
+          .eq("id", row.id);
         if (error) throw error;
       }
     }
+    await queryClient.invalidateQueries({ queryKey: ["packages"] });
   };
-  const collectionDraft = useCmsCollectionDraft<PackageRow>("packages", loadLiveRows, publishRows);
-  const { rows, changeRows, refresh, dirty, saving, saveDraft, publish, loading } = collectionDraft;
+  const collectionDraft = useCmsCollectionDraft<PackageRow>(
+    "packages",
+    loadLiveRows,
+    publishRows,
+  );
+  const {
+    rows,
+    changeRows,
+    refresh,
+    dirty,
+    saving,
+    saveDraft,
+    publish,
+    loading,
+  } = collectionDraft;
   useEffect(() => {
     void refresh();
   }, [refresh]);
+  const editorDirty =
+    editing !== null &&
+    JSON.stringify(editing) !==
+      JSON.stringify(rows.find((row) => row.id === editing.id));
+  useEffect(() => {
+    onDirtyChange(dirty || editorDirty);
+    return () => onDirtyChange(false);
+  }, [dirty, editorDirty, onDirtyChange]);
+  const openEditor = (value: Partial<PackageRow>) => {
+    if (editorDirty && !confirm("Discard the unsaved package edit and open another package?")) return;
+    setEditing(value);
+  };
+  const placementOf = (row: Partial<PackageRow>) =>
+    row.homepage_placements ??
+    (row.country && row.destination && row.title && row.days !== undefined
+      ? legacyPackagePlacements(row as PackageRow)
+      : {});
+  const visibleRows = rows
+    .filter((row) => {
+      const placements = placementOf(row);
+      return (
+        (sectionFilter === "all" ||
+          (sectionFilter === "catalogue"
+            ? Object.keys(placements).length === 0
+            : placements[sectionFilter as HomepagePackageSection] !==
+              undefined)) &&
+        `${row.title} ${row.destination} ${row.country}`
+          .toLowerCase()
+          .includes(search.toLowerCase())
+      );
+    })
+    .sort((a, b) =>
+      sectionFilter === "all" || sectionFilter === "catalogue"
+        ? 0
+        : (placementOf(a)[sectionFilter as HomepagePackageSection] ?? 0) -
+          (placementOf(b)[sectionFilter as HomepagePackageSection] ?? 0),
+    );
+  const moveCard = (id: string, direction: number) => {
+    const index = visibleRows.findIndex((row) => row.id === id);
+    const next = index + direction;
+    if (index < 0 || next < 0 || next >= visibleRows.length) return;
+    const ordered = [...visibleRows];
+    [ordered[index], ordered[next]] = [ordered[next]!, ordered[index]!];
+    const positions = new Map(
+      ordered.map((row, position) => [row.id, position + 1]),
+    );
+    changeRows((current) =>
+      current.map((row) =>
+        positions.has(row.id)
+          ? {
+              ...row,
+              homepage_placements: {
+                ...placementOf(row),
+                [sectionFilter]: positions.get(row.id)!,
+              },
+            }
+          : row,
+      ),
+    );
+  };
   const importCatalogue = async () => {
     if (!supabase || importing) return;
     setImporting(true);
@@ -1355,6 +1536,7 @@ function PackagesManager() {
       )
         return;
       const entries = missing.map((item): PackageRow => ({
+        homepage_placements: starterPlacements.get(item.slug) ?? {},
         id: crypto.randomUUID(),
         created_at: new Date().toISOString(),
         slug: item.slug,
@@ -1411,29 +1593,35 @@ function PackagesManager() {
     }
     const payload = {
       ...current,
+      homepage_placements: placementOf(current),
       id: current.id ?? crypto.randomUUID(),
       created_at: current.created_at ?? new Date().toISOString(),
     } as PackageRow;
-    changeRows((existing) => current.id
-      ? existing.map((row) => row.id === current.id ? payload : row)
-      : [payload, ...existing]);
-    toast.success("Package added to the draft. Publish to make it live.");
-    setEditing(null);
+    const nextRows = applyPackagePlacementOrder(
+      rows.map((row) => ({ ...row, homepage_placements: placementOf(row) })),
+      payload,
+    );
+    if (await saveDraft(nextRows)) setEditing(null);
   };
-  const publishEditedPackage = async (valueOverride?: Partial<PackageRow>) => {
+  const publishEditedPackage = async (
+    valueOverride?: Partial<PackageRow>,
+    visible = true,
+  ) => {
     const current = valueOverride ?? editing;
     if (!current?.title?.trim() || !current.slug?.trim()) {
       throw new Error("Title and slug are required.");
     }
     const payload = {
       ...current,
+      homepage_placements: placementOf(current),
       id: current.id ?? crypto.randomUUID(),
       created_at: current.created_at ?? new Date().toISOString(),
-      published: true,
+      published: visible,
     } as PackageRow;
-    const nextRows = current.id
-      ? rows.map((row) => (row.id === current.id ? payload : row))
-      : [payload, ...rows];
+    const nextRows = applyPackagePlacementOrder(
+      rows.map((row) => ({ ...row, homepage_placements: placementOf(row) })),
+      payload,
+    );
     if (await publish(nextRows)) setEditing(null);
   };
   const del = async (id: string) => {
@@ -1443,81 +1631,248 @@ function PackagesManager() {
   };
   return (
     <div className="space-y-5">
-      <CmsCollectionActions dirty={dirty} saving={saving} onSaveDraft={() => void saveDraft()} onPublish={() => void publish()} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
-      <Card>
-        <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-3">
-          <CardTitle>Packages</CardTitle>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="icon" aria-label="Refresh packages" disabled={loading} onClick={() => void refresh()}>
-              <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-            </Button>
+      <div className="rounded-2xl border bg-card p-5 space-y-4">
+        <h2 className="font-semibold">Choose where your tour cards appear</h2>
+        <p className="text-sm text-muted-foreground">
+          Add a package, select its homepage sections, then publish. Packages
+          with no section selected stay on the All tour packages page.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-xs font-semibold">
+            Homepage section
+            <select
+              aria-label="Filter packages by homepage section"
+              className="mt-2 w-full rounded-lg border bg-background p-2.5 text-sm"
+              value={sectionFilter}
+              onChange={(event) => setSectionFilter(event.target.value)}
+            >
+              <option value="all">All packages</option>
+              {packageSections.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label} —{" "}
+                  {sections.find((section) => section.id === option.id)?.title}
+                </option>
+              ))}
+              <option value="catalogue">Only on All tour packages page</option>
+            </select>
+          </label>
+          <label className="text-xs font-semibold">
+            Find a package
+            <Input
+              className="mt-2"
+              placeholder="Search by title, destination or country"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+        </div>
+        {packageSections.some((option) => option.id === sectionFilter) && (
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span>
+              Use the arrows beside each card to change its position, then
+              publish.
+            </span>
             <Button
               variant="outline"
-              disabled={importing}
-              onClick={() => void importCatalogue()}
+              size="sm"
+              onClick={() => onEditSection(sectionFilter)}
             >
-              {importing ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Upload className="size-4" />
-              )}
-              {importing ? "Importing…" : "Import starter catalogue"}
-            </Button>
-            <Button onClick={() => setEditing({ ...emptyPackage })}>
-              <Plus className="mr-2 size-4" />
-              Add package
+              Edit this section’s heading
             </Button>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {rows.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              No database packages yet. Add your first package.
-            </p>
-          )}
-          {rows.map((r) => (
-            <div
-              key={r.id}
-              className="flex items-center gap-3 rounded-xl border p-3"
-            >
-              <img
-                src={r.images?.[0]}
-                className="size-16 rounded-lg object-cover bg-muted"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold truncate">{r.title}</div>
-                <div className="text-xs text-muted-foreground">
-                  {r.destination} · {r.country} · {r.price} SAR ·{" "}
-                  {r.published ? "Published" : "Hidden"}
-                </div>
-              </div>
-              <Button size="icon" variant="ghost" onClick={() => setEditing(r)}>
-                <Pencil className="size-4" />
+        )}
+      </div>
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm"
+        >
+          {loadError}
+        </div>
+      )}
+      {editing ? (
+        <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">You’re editing a package. Use Save draft or Publish at the top of its editor to include your latest changes.</p>
+      ) : (
+        <CmsCollectionActions dirty={dirty} saving={saving} onSaveDraft={() => void saveDraft()} onPublish={() => void publish()} />
+      )}
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-3">
+            <CardTitle>Packages</CardTitle>
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Refresh packages"
+                disabled={loading}
+                onClick={() => void refresh()}
+              >
+                <RefreshCw
+                  className={`size-4 ${loading ? "animate-spin" : ""}`}
+                />
               </Button>
-              <Button size="icon" variant="ghost" onClick={() => del(r.id)}>
-                <Trash2 className="size-4" />
+              <Button
+                variant="outline"
+                disabled={importing}
+                onClick={() => void importCatalogue()}
+              >
+                {importing ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
+                {importing ? "Importing…" : "Import starter catalogue"}
+              </Button>
+              <Button
+                disabled={Boolean(loadError) || loading}
+                onClick={() =>
+                  openEditor({
+                    ...emptyPackage,
+                    homepage_placements: packageSections.some(
+                      (section) => section.id === sectionFilter,
+                    )
+                      ? { [sectionFilter]: visibleRows.length + 1 }
+                      : {},
+                  })
+                }
+              >
+                <Plus className="mr-2 size-4" />
+                Add package
               </Button>
             </div>
-          ))}
-        </CardContent>
-      </Card>
-      {editing && (
-        <PackageEditor
-          value={editing}
-          setValue={setEditing}
-          onSave={save}
-          onPublish={publishEditedPackage}
-          onCancel={() => setEditing(null)}
-        />
-      )}
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {!loading && visibleRows.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No packages match this view. Add a package and choose its
+                homepage sections.
+              </p>
+            )}
+            {visibleRows.map((r, index) => (
+              <div
+                key={r.id}
+                className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 rounded-xl border p-3 sm:flex sm:items-center"
+              >
+                <img
+                  src={r.images?.[0]}
+                  className="size-12 rounded-lg object-cover bg-muted sm:size-16"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold truncate">{r.title}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {r.destination} · {r.country} · {r.price} SAR ·{" "}
+                    {livePublishedIds.has(r.id)
+                      ? "Currently live"
+                      : "Not live yet"}{" "}
+                    · Draft visibility: {r.published ? "Visible" : "Hidden"}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {packageSections
+                      .filter(
+                        (section) => placementOf(r)[section.id] !== undefined,
+                      )
+                      .map((section) => (
+                        <span
+                          key={section.id}
+                          className="rounded-full bg-secondary px-2 py-1 text-[10px] text-primary"
+                        >
+                          {section.label} · #{placementOf(r)[section.id]}
+                        </span>
+                      ))}
+                    {Object.keys(placementOf(r)).length === 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        All tour packages page only
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="col-span-2 flex items-center justify-end gap-1 sm:contents">
+                  {packageSections.some(
+                    (section) => section.id === sectionFilter,
+                  ) && (
+                    <div className="flex shrink-0 flex-col">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Move ${r.title} earlier`}
+                        disabled={index === 0 || Boolean(search)}
+                        onClick={() => moveCard(r.id, -1)}
+                      >
+                        <ArrowUp className="size-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Move ${r.title} later`}
+                        disabled={
+                          index === visibleRows.length - 1 || Boolean(search)
+                        }
+                        onClick={() => moveCard(r.id, 1)}
+                      >
+                        <ArrowDown className="size-4" />
+                      </Button>
+                    </div>
+                  )}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Edit ${r.title}`}
+                    onClick={() =>
+                      openEditor({ ...r, homepage_placements: placementOf(r) })
+                    }
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Delete ${r.title}`}
+                    onClick={() => del(r.id)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+        {editing && (
+          <PackageEditor
+            sections={sections}
+            isLive={livePublishedIds.has(editing.id ?? "")}
+            value={editing}
+            setValue={setEditing}
+            onSave={save}
+            onPublish={publishEditedPackage}
+            onCancel={() => setEditing(null)}
+          />
+        )}
       </div>
     </div>
   );
 }
 
-function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
+function PackageEditor({
+  value,
+  setValue,
+  onSave,
+  onPublish,
+  onCancel,
+  sections,
+  isLive,
+}: any) {
   const v = value;
+  const editorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    editorRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, []);
+  const linkName = (title: string) =>
+    title
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [uploadingImages, setUploadingImages] = useState(false);
   const set = (k: string, val: any) =>
@@ -1550,20 +1905,20 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
     return uploaded;
   };
 
-  const handleSave = async (publishNow = false) => {
+  const handleSave = async (publishNow = false, hide = false) => {
     try {
       setUploadingImages(true);
       const uploaded = await uploadSelectedImages();
       const nextValue = {
         ...v,
         images: [...(v.images ?? []), ...uploaded],
-        ...(publishNow ? { published: true } : {}),
+        ...(publishNow ? { published: !hide } : {}),
       };
       if (uploaded.length) {
         setValue(nextValue);
         setImageFiles([]);
       }
-      if (publishNow) await onPublish(nextValue);
+      if (publishNow) await onPublish(nextValue, !hide);
       else await onSave(nextValue);
     } catch (e: any) {
       toast.error(e.message || "Image upload failed");
@@ -1573,174 +1928,261 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+    <Card ref={editorRef} data-package-editor className="min-w-0 scroll-mt-24">
+      <CardHeader className="sticky top-20 z-10 flex flex-wrap flex-row items-center justify-between gap-3 rounded-t-xl bg-card">
         <CardTitle>{v.id ? "Edit package" : "New package"}</CardTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void handleSave(false)}
+            disabled={uploadingImages}
+          >
+            Save draft
+          </Button>
           <Button
             size="sm"
             onClick={() => void handleSave(true)}
             disabled={uploadingImages}
           >
             <Globe className="mr-2 size-4" />
-            {uploadingImages ? "Publishing…" : "Publish"}
+            {uploadingImages ? "Saving…" : "Publish"}
           </Button>
-          <Button size="icon" variant="ghost" onClick={onCancel}>
+          {isLive && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void handleSave(true, true)}
+              disabled={uploadingImages}
+            >
+              Hide from website
+            </Button>
+          )}
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Close package editor"
+            onClick={onCancel}
+          >
             <X className="size-4" />
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Input
-          placeholder="Package title"
-          value={v.title ?? ""}
-          onChange={(e) => set("title", e.target.value)}
+        <PackagePlacementFields
+          value={v.homepage_placements ?? {}}
+          sections={sections}
+          onChange={(placements) => set("homepage_placements", placements)}
         />
-        <Input
-          placeholder="URL slug (e.g. dubai-4-days)"
-          value={v.slug ?? ""}
-          onChange={(e) => set("slug", e.target.value)}
-        />
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Package name
+          <Input
+            placeholder="Package title"
+            value={v.title ?? ""}
+            onChange={(e) => {
+              const title = e.target.value;
+              setValue((previous: Partial<PackageRow>) => ({
+                ...previous,
+                title,
+                ...(!previous.id &&
+                (!previous.slug ||
+                  previous.slug === linkName(previous.title ?? ""))
+                  ? { slug: linkName(title) }
+                  : {}),
+              }));
+            }}
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Website link name (created automatically)
+          <Input
+            placeholder="URL slug (e.g. dubai-4-days)"
+            value={v.slug ?? ""}
+            onChange={(e) => set("slug", e.target.value)}
+          />
+        </label>
         <div className="grid grid-cols-2 gap-3">
-          <Input
-            placeholder="Destination"
-            value={v.destination ?? ""}
-            onChange={(e) => set("destination", e.target.value)}
-          />
-          <Input
-            placeholder="Country"
-            value={v.country ?? ""}
-            onChange={(e) => set("country", e.target.value)}
-          />
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Destination / city
+            <Input
+              placeholder="Destination"
+              value={v.destination ?? ""}
+              onChange={(e) => set("destination", e.target.value)}
+            />
+          </label>
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Country
+            <Input
+              placeholder="Country"
+              value={v.country ?? ""}
+              onChange={(e) => set("country", e.target.value)}
+            />
+          </label>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <Input
-            type="number"
-            placeholder="Days"
-            value={v.days ?? 1}
-            onChange={(e) => set("days", Number(e.target.value))}
-          />
-          <Input
-            type="number"
-            placeholder="Nights"
-            value={v.nights ?? 0}
-            onChange={(e) => set("nights", Number(e.target.value))}
-          />
-          <Input
-            type="number"
-            placeholder="Price SAR"
-            value={v.price ?? 0}
-            onChange={(e) => set("price", Number(e.target.value))}
-          />
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Number of days
+            <Input
+              type="number"
+              placeholder="Days"
+              value={v.days ?? 1}
+              onChange={(e) => set("days", Number(e.target.value))}
+            />
+          </label>
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Number of nights
+            <Input
+              type="number"
+              placeholder="Nights"
+              value={v.nights ?? 0}
+              onChange={(e) => set("nights", Number(e.target.value))}
+            />
+          </label>
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Price per person (SAR)
+            <Input
+              type="number"
+              placeholder="Price SAR"
+              value={v.price ?? 0}
+              onChange={(e) => set("price", Number(e.target.value))}
+            />
+          </label>
         </div>
-        <Input
-          type="number"
-          placeholder="Discount price (optional)"
-          value={v.discount_price ?? ""}
-          onChange={(e) =>
-            set(
-              "discount_price",
-              e.target.value === "" ? null : Number(e.target.value),
-            )
-          }
-        />
-        <Textarea
-          placeholder="Short description"
-          value={v.short_description ?? ""}
-          onChange={(e) => set("short_description", e.target.value)}
-        />
-        <Textarea
-          className="min-h-28"
-          placeholder="Overview"
-          value={v.overview ?? ""}
-          onChange={(e) => set("overview", e.target.value)}
-        />
-        <Textarea
-          placeholder="Highlights — one per line"
-          value={(v.highlights ?? []).join("\n")}
-          onChange={(e) =>
-            set(
-              "highlights",
-              e.target.value
-                .split("\n")
-                .map((x: string) => x.trim())
-                .filter(Boolean),
-            )
-          }
-        />
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Discounted price (optional)
+          <Input
+            type="number"
+            placeholder="Discount price (optional)"
+            value={v.discount_price ?? ""}
+            onChange={(e) =>
+              set(
+                "discount_price",
+                e.target.value === "" ? null : Number(e.target.value),
+              )
+            }
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Short card description
+          <Textarea
+            placeholder="Short description"
+            value={v.short_description ?? ""}
+            onChange={(e) => set("short_description", e.target.value)}
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Full trip overview
+          <Textarea
+            className="min-h-28"
+            placeholder="Overview"
+            value={v.overview ?? ""}
+            onChange={(e) => set("overview", e.target.value)}
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Trip highlights (one per line)
+          <Textarea
+            placeholder="Highlights — one per line"
+            value={(v.highlights ?? []).join("\n")}
+            onChange={(e) =>
+              set(
+                "highlights",
+                e.target.value
+                  .split("\n")
+                  .map((x: string) => x.trim())
+                  .filter(Boolean),
+              )
+            }
+          />
+        </label>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Textarea
-            className="min-h-32"
-            placeholder="Included — one item per line"
-            value={(v.included ?? []).join("\n")}
-            onChange={(e) =>
-              set(
-                "included",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
-            }
-          />
-          <Textarea
-            className="min-h-32"
-            placeholder="Excluded — one item per line"
-            value={(v.excluded ?? []).join("\n")}
-            onChange={(e) =>
-              set(
-                "excluded",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
-            }
-          />
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Included in the price (one per line)
+            <Textarea
+              className="min-h-32"
+              placeholder="Included — one item per line"
+              value={(v.included ?? []).join("\n")}
+              onChange={(e) =>
+                set(
+                  "included",
+                  e.target.value
+                    .split("\n")
+                    .map((x: string) => x.trim())
+                    .filter(Boolean),
+                )
+              }
+            />
+          </label>
+          <label className="block space-y-1.5 text-xs font-semibold">
+            Not included (one per line)
+            <Textarea
+              className="min-h-32"
+              placeholder="Excluded — one item per line"
+              value={(v.excluded ?? []).join("\n")}
+              onChange={(e) =>
+                set(
+                  "excluded",
+                  e.target.value
+                    .split("\n")
+                    .map((x: string) => x.trim())
+                    .filter(Boolean),
+                )
+              }
+            />
+          </label>
         </div>
-        <Textarea
-          className="min-h-28"
-          placeholder="Important information — one item per line"
-          value={(v.important_info ?? []).join("\n")}
-          onChange={(e) =>
-            set(
-              "important_info",
-              e.target.value
-                .split("\n")
-                .map((x: string) => x.trim())
-                .filter(Boolean),
-            )
-          }
-        />
-        <Textarea
-          className="min-h-28"
-          placeholder="Terms & conditions — one item per line"
-          value={(v.terms ?? []).join("\n")}
-          onChange={(e) =>
-            set(
-              "terms",
-              e.target.value
-                .split("\n")
-                .map((x: string) => x.trim())
-                .filter(Boolean),
-            )
-          }
-        />
-        <Textarea
-          className="min-h-28"
-          placeholder="Cancellation policy — one item per line"
-          value={(v.cancellation_policy ?? []).join("\n")}
-          onChange={(e) =>
-            set(
-              "cancellation_policy",
-              e.target.value
-                .split("\n")
-                .map((x: string) => x.trim())
-                .filter(Boolean),
-            )
-          }
-        />
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Important travel information (one per line)
+          <Textarea
+            className="min-h-28"
+            placeholder="Important information — one item per line"
+            value={(v.important_info ?? []).join("\n")}
+            onChange={(e) =>
+              set(
+                "important_info",
+                e.target.value
+                  .split("\n")
+                  .map((x: string) => x.trim())
+                  .filter(Boolean),
+              )
+            }
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Terms & conditions
+          <Textarea
+            className="min-h-28"
+            placeholder="Terms & conditions — one item per line"
+            value={(v.terms ?? []).join("\n")}
+            onChange={(e) =>
+              set(
+                "terms",
+                e.target.value
+                  .split("\n")
+                  .map((x: string) => x.trim())
+                  .filter(Boolean),
+              )
+            }
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Cancellation policy
+          <Textarea
+            className="min-h-28"
+            placeholder="Cancellation policy — one item per line"
+            value={(v.cancellation_policy ?? []).join("\n")}
+            onChange={(e) =>
+              set(
+                "cancellation_policy",
+                e.target.value
+                  .split("\n")
+                  .map((x: string) => x.trim())
+                  .filter(Boolean),
+              )
+            }
+          />
+        </label>
 
         <div className="space-y-4 rounded-xl border p-4">
           <div className="flex items-center justify-between">
@@ -1795,34 +2237,42 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
                     <X className="size-3.5" />
                   </button>
                 </div>
-                <Input
-                  aria-label={`Day ${index + 1} title`}
-                  placeholder="Day title"
-                  value={day.title}
-                  onChange={(e) =>
-                    set(
-                      "itinerary",
-                      v.itinerary.map((item: any, i: number) =>
-                        i === index ? { ...item, title: e.target.value } : item,
-                      ),
-                    )
-                  }
-                />
-                <Textarea
-                  aria-label={`Day ${index + 1} description`}
-                  placeholder="What will travellers experience?"
-                  value={day.description}
-                  onChange={(e) =>
-                    set(
-                      "itinerary",
-                      v.itinerary.map((item: any, i: number) =>
-                        i === index
-                          ? { ...item, description: e.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                />
+                <label className="block space-y-1.5 text-xs font-semibold">
+                  Day title
+                  <Input
+                    aria-label={`Day ${index + 1} title`}
+                    placeholder="Day title"
+                    value={day.title}
+                    onChange={(e) =>
+                      set(
+                        "itinerary",
+                        v.itinerary.map((item: any, i: number) =>
+                          i === index
+                            ? { ...item, title: e.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label className="block space-y-1.5 text-xs font-semibold">
+                  What will travellers experience?
+                  <Textarea
+                    aria-label={`Day ${index + 1} description`}
+                    placeholder="What will travellers experience?"
+                    value={day.description}
+                    onChange={(e) =>
+                      set(
+                        "itinerary",
+                        v.itinerary.map((item: any, i: number) =>
+                          i === index
+                            ? { ...item, description: e.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </label>
               </div>
             ),
           )}
@@ -1871,21 +2321,24 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
                 className="space-y-2 rounded-xl bg-secondary/30 p-3"
               >
                 <div className="flex items-center gap-2">
-                  <Input
-                    aria-label={`FAQ ${index + 1} question`}
-                    placeholder="Question"
-                    value={faq.question}
-                    onChange={(e) =>
-                      set(
-                        "faq",
-                        v.faq.map((item: any, i: number) =>
-                          i === index
-                            ? { ...item, question: e.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
+                  <label className="block space-y-1.5 text-xs font-semibold">
+                    Question
+                    <Input
+                      aria-label={`FAQ ${index + 1} question`}
+                      placeholder="Question"
+                      value={faq.question}
+                      onChange={(e) =>
+                        set(
+                          "faq",
+                          v.faq.map((item: any, i: number) =>
+                            i === index
+                              ? { ...item, question: e.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
                   <button
                     type="button"
                     aria-label={`Remove FAQ ${index + 1}`}
@@ -1899,21 +2352,24 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
                     <X className="size-3.5" />
                   </button>
                 </div>
-                <Textarea
-                  aria-label={`FAQ ${index + 1} answer`}
-                  placeholder="Answer"
-                  value={faq.answer}
-                  onChange={(e) =>
-                    set(
-                      "faq",
-                      v.faq.map((item: any, i: number) =>
-                        i === index
-                          ? { ...item, answer: e.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                />
+                <label className="block space-y-1.5 text-xs font-semibold">
+                  Answer
+                  <Textarea
+                    aria-label={`FAQ ${index + 1} answer`}
+                    placeholder="Answer"
+                    value={faq.answer}
+                    onChange={(e) =>
+                      set(
+                        "faq",
+                        v.faq.map((item: any, i: number) =>
+                          i === index
+                            ? { ...item, answer: e.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </label>
               </div>
             ),
           )}
@@ -2003,32 +2459,38 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
           )}
         </div>
 
-        <Textarea
-          placeholder="Image URLs — one per line (optional)"
-          value={(v.images ?? []).join("\n")}
-          onChange={(e) =>
-            set(
-              "images",
-              e.target.value
-                .split("\n")
-                .map((x: string) => x.trim())
-                .filter(Boolean),
-            )
-          }
-        />
-        <Textarea
-          placeholder="Categories — one per line"
-          value={(v.categories ?? []).join("\n")}
-          onChange={(e) =>
-            set(
-              "categories",
-              e.target.value
-                .split("\n")
-                .map((x: string) => x.trim())
-                .filter(Boolean),
-            )
-          }
-        />
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Image links (one per line, optional)
+          <Textarea
+            placeholder="Image URLs — one per line (optional)"
+            value={(v.images ?? []).join("\n")}
+            onChange={(e) =>
+              set(
+                "images",
+                e.target.value
+                  .split("\n")
+                  .map((x: string) => x.trim())
+                  .filter(Boolean),
+              )
+            }
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs font-semibold">
+          Categories (one per line)
+          <Textarea
+            placeholder="Categories — one per line"
+            value={(v.categories ?? []).join("\n")}
+            onChange={(e) =>
+              set(
+                "categories",
+                e.target.value
+                  .split("\n")
+                  .map((x: string) => x.trim())
+                  .filter(Boolean),
+              )
+            }
+          />
+        </label>
         <div className="flex gap-4 text-sm">
           <label>
             <input
@@ -2038,19 +2500,18 @@ function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
             />{" "}
             Featured
           </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={v.published !== false}
-              onChange={(e) => set("published", e.target.checked)}
-            />{" "}
-            Published
-          </label>
+          <p className="text-xs text-muted-foreground">
+            Save draft keeps edits private. Publish makes the package and its
+            section assignments visible on the website.
+          </p>
         </div>
         <div className="flex gap-2 pt-2">
-          <Button onClick={handleSave} disabled={uploadingImages}>
+          <Button
+            onClick={() => void handleSave(false)}
+            disabled={uploadingImages}
+          >
             <Check className="mr-2 size-4" />
-            {uploadingImages ? "Uploading..." : "Save"}
+            {uploadingImages ? "Saving..." : "Save draft"}
           </Button>
           <Button
             variant="outline"

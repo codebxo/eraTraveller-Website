@@ -29,6 +29,21 @@ Set them in the existing Render environment and in an uncommitted `.env.local` f
 
 The public website remains usable with its built-in content when Supabase is absent or the new content table has not been added. The admin portal shows a connection or database setup message rather than pretending to save changes. Package, gallery, destination and review records still use the existing Supabase tables.
 
+## Homepage card placement update
+
+Apply `supabase/migrations/20261026_package_homepage_placements.sql` once after the earlier migrations. It adds explicit section assignments and card positions to packages, carries existing assignments into the new field, and updates any saved package draft. It does not publish hidden packages or recreate deleted ones. The International and Kerala photo boards keep their first four cards; other packages remain available in the full catalogue.
+
+Until this update is applied, existing public packages keep their former placement. Tour packages in the CMS displays a setup message and blocks publishing if the new column is unavailable. This migration has not been applied to your live Supabase project by this source change.
+
+1. In **Homepage**, each section shows its familiar name and the actual website heading. **Manage tour cards** opens Tour packages filtered to that section. Other sections link to their own content module.
+2. In **Tour packages → Add package / Edit**, use **Where should this card appear?** to choose one or more homepage sections. Country, destination and duration describe the trip; they no longer decide its section.
+3. Set the card position, or filter the package list to a section and use the up/down arrows. Moving a card shifts its neighbours into the correct positions.
+4. Leave all sections unchecked to keep a package on **All tour packages** only. Removing or deleting a card does not bring a starter card back.
+5. **Save draft** in the package editor stores the edit privately. **Publish** makes the package visible and applies the current tour package collection draft, including its section assignments. **Hide from website** removes its public visibility. The list distinguishes the current live state from draft visibility.
+6. International holidays and Kerala holidays each have four photo-card slots. Publishing explains how to fix an overfilled board rather than silently hiding extra cards. A hidden homepage section remains hidden even if its packages are published.
+
+The section title/visibility draft and the tour package draft are independent: publish section heading changes in Homepage, and package/card changes in Tour packages.
+
 ## Editing and publishing
 
 Visit `/admin` and sign in using an existing administrator account.
@@ -51,7 +66,7 @@ The hero video is a static public asset at `public/hero.mp4`, so it is not edita
 
 In **Tour packages**, choose **Import starter catalogue** to copy missing starter packages into the existing database. The action fetches current slugs first, asks for confirmation and imports only missing records. Existing packages are never overwritten, and repeated clicks do not create duplicates.
 
-Imported packages are **hidden drafts** (`published: false`). Review each package's prices, availability, itinerary, inclusions and images before checking **Published** and saving it. The importer resets rating and review counts to zero; starter content does not establish real customer reviews. Public regional sections will show these packages only after they are published.
+Imported packages are **hidden drafts** (`published: false`). Review each package's prices, availability, itinerary, inclusions and images, choose its homepage sections, and click **Publish**. The importer resets rating and review counts to zero; starter content does not establish real customer reviews. Public regional sections will show these packages only after they are published.
 
 Run the import from your deployed website so any bundled image references belong to the production build. Replace starter images with your approved uploaded media during review. This action does not run automatically during deployment or migration, and no packages have been inserted into the live database by this source change.
 

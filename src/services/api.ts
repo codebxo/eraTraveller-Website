@@ -36,6 +36,7 @@ async function notifyAdmin(type: NotificationType, payload: Record<string, unkno
 
 function mapPackage(row: any): TourPackage {
   return {
+    ...(row.homepage_placements == null ? {} : { homepagePlacements: row.homepage_placements }),
     id: row.id, slug: row.slug, title: row.title, destination: row.destination, country: row.country,
     categories: row.categories ?? [], days: row.days, nights: row.nights, price: Number(row.price),
     ...(row.discount_price == null ? {} : { discountPrice: Number(row.discount_price) }), rating: Number(row.rating ?? 0),

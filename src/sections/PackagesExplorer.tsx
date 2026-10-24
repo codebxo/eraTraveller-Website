@@ -4,7 +4,8 @@ import { PackageCard } from "@/components/PackageCard";
 import { Reveal } from "@/components/Reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import type { TourPackage } from "@/types";
+import type { TourPackage, HomepagePackageSection } from "@/types";
+import { packagePlacements, packageSections } from "@/config/homepageSections";
 
 const regions = [
   { key: "all", label: "All journeys" },
@@ -21,20 +22,10 @@ const sorts = {
 } as const;
 type SortKey = keyof typeof sorts;
 const keralaPlaces = /kerala|munnar|wayanad|kumarakom|varkala|alleppey|kochi/i;
-
 export function packageMatchesRegion(pkg: TourPackage, region: string) {
-  if (region === "saudi") return pkg.country === "Saudi Arabia";
-  if (region === "kerala")
-    return (
-      pkg.country === "India" &&
-      keralaPlaces.test(pkg.destination + " " + pkg.title)
-    );
-  if (region === "day-tours") return pkg.days <= 1;
-  if (region === "international")
-    return (
-      pkg.country !== "Saudi Arabia" && pkg.country !== "India" && pkg.days > 1
-    );
-  return true;
+  return packageSections.some((section) => section.id === region)
+    ? packagePlacements(pkg)[region as HomepagePackageSection] !== undefined
+    : true;
 }
 
 export function PackagesExplorer({

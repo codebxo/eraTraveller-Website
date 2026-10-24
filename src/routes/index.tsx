@@ -19,6 +19,7 @@ import {
 } from "@/sections/home/ServiceShowcase";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import type { ContentSection } from "@/config/content";
+import { packagesForSection } from "@/config/homepageSections";
 import {
   destinationsService,
   galleryService,
@@ -69,17 +70,13 @@ function Home() {
     queryKey: ["reviews"],
     queryFn: reviewsService.listApproved,
   });
-  const published = (packages.data ?? []).filter((pkg) => pkg.published);
-  const saudi = published.filter((pkg) => /saudi/i.test(pkg.country));
-  const kerala = published.filter((pkg) =>
-    /kerala|munnar|wayanad|kumarakom|varkala|alleppey/i.test(
-      `${pkg.destination} ${pkg.title}`,
-    ),
+  const saudi = packagesForSection(packages.data ?? [], "saudi");
+  const kerala = packagesForSection(packages.data ?? [], "kerala");
+  const international = packagesForSection(
+    packages.data ?? [],
+    "international",
   );
-  const international = published.filter(
-    (pkg) => !/saudi|india/i.test(pkg.country) && pkg.days > 1,
-  );
-  const dayTours = published.filter((pkg) => pkg.days <= 1);
+  const dayTours = packagesForSection(packages.data ?? [], "day-tours");
   const umrah = content.services.find((service) => service.kind === "umrah");
   const wellness = content.services.filter(
     (service) => service.kind === "wellness",

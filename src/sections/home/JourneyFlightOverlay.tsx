@@ -112,7 +112,7 @@ export function JourneyFlightOverlay() {
       const distance = endDocumentY - startDocumentY;
 
       if (distance < 160 || viewportWidth < 120) {
-        root.dataset.active = "false";
+        root.dataset["active"] = "false";
         return;
       }
 
@@ -196,11 +196,11 @@ export function JourneyFlightOverlay() {
       plane.style.setProperty("--plane-x", `${x}px`);
       plane.style.setProperty("--plane-y", `${y + startScreenY}px`);
       plane.style.setProperty("--plane-angle", `${angle}deg`);
-      root.dataset.progress = progress.toFixed(4);
-      root.dataset.scrollProgress = scrollProgress.toFixed(4);
-      root.dataset.active = String(rawProgress >= 0 && rawProgress <= 1);
-      root.dataset.startY = String(startDocumentY);
-      root.dataset.endY = String(endDocumentY);
+      root.dataset["progress"] = progress.toFixed(4);
+      root.dataset["scrollProgress"] = scrollProgress.toFixed(4);
+      root.dataset["active"] = String(rawProgress >= 0 && rawProgress <= 1);
+      root.dataset["startY"] = String(startDocumentY);
+      root.dataset["endY"] = String(endDocumentY);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);

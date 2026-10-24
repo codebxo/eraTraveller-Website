@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "verify:motion": "node --experimental-strip-types scripts/journey-motion.test.mjs",
     "verify:motion:browser": "node scripts/verify-journey-browser.mjs",
+    "verify:placements": "node --experimental-strip-types scripts/homepage-placements.test.mjs",
+    "verify:cms:browser": "node scripts/verify-cms-placement-browser.mjs",
     "format": "prettier --write .",
     "start": "vite preview"
   },
