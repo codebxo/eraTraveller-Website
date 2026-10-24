@@ -21,9 +21,14 @@ export const Route = createFileRoute("/destinations")({
         content:
           "Explore destinations and find the right eraTraveller package for your next trip.",
       },
-      { property: "og:url", content: "https://www.eratraveller.com/destinations" },
+      {
+        property: "og:url",
+        content: "https://www.eratraveller.com/destinations",
+      },
     ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/destinations" }],
+    links: [
+      { rel: "canonical", href: "https://www.eratraveller.com/destinations" },
+    ],
   }),
   component: DestinationsPage,
 });
@@ -124,7 +129,7 @@ function DestinationsPage() {
                   destinationsQuery.refetch();
                   packagesQuery.refetch();
                 }}
-                className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground"
+                className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-sm text-primary-foreground"
               >
                 Try again
               </button>

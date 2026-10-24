@@ -64,7 +64,7 @@ export function Hero() {
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <Link
             to="/tours"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-deep/25 transition duration-300 hover:-translate-y-0.5 hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-deep sm:px-7"
+            className="brand-gradient inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-deep/25 transition duration-300 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-deep sm:px-7"
           >
             Explore holidays
             <ArrowUpRight className="size-4" />

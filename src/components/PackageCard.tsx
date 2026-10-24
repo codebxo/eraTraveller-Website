@@ -84,7 +84,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
           <Link
             to="/tours/$slug"
             params={{ slug: pkg.slug }}
-            className="travel-button inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 py-2.5 text-[11px] font-semibold text-primary-foreground transition hover:bg-accent"
+            className="travel-button brand-gradient inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2.5 text-[11px] font-semibold text-primary-foreground transition hover:brightness-110"
           >
             View trip <ArrowUpRight className="size-3.5" />
           </Link>

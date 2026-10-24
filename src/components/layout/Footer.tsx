@@ -77,7 +77,7 @@ export function Footer() {
           </div>
           <Button
             asChild
-            className="h-13 w-fit shrink-0 rounded-full bg-white px-7 font-semibold text-primary shadow-none transition-transform hover:-translate-y-1 hover:bg-secondary hover:text-primary"
+            className="brand-gradient h-13 w-fit shrink-0 rounded-full border border-white/20 px-7 font-semibold text-white shadow-none transition hover:-translate-y-1 hover:brightness-110"
           >
             <Link to="/contact">
               Let's make it happen

@@ -95,7 +95,7 @@ export function UmrahShowcase({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="travel-button inline-flex h-12 items-center justify-center gap-3 rounded-full bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent/85"
+                className="travel-button brand-gradient inline-flex h-12 items-center justify-center gap-3 rounded-full px-6 text-sm font-semibold text-white transition hover:brightness-110"
               >
                 Plan my Umrah <ArrowUpRight size={17} />
               </a>
@@ -229,7 +229,7 @@ export function JourneyCTA() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="travel-button inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-primary px-7 text-sm font-semibold text-white transition-colors hover:bg-accent"
+              className="travel-button brand-gradient inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-full px-7 text-sm font-semibold text-white transition hover:brightness-110"
             >
               <MessageCircle size={18} />
               Let's plan your trip <ArrowRight size={16} />

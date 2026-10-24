@@ -127,7 +127,7 @@ export function PackagesExplorer({
                 className={cn(
                   "shrink-0 rounded-full border px-5 py-2.5 text-xs font-semibold transition",
                   region === r.key
-                    ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                    ? "brand-gradient border-transparent text-primary-foreground shadow-soft"
                     : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-primary",
                 )}
               >
@@ -232,7 +232,7 @@ export function PackagesExplorer({
           <button
             type="button"
             onClick={reset}
-            className="mt-5 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground"
+            className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-xs font-semibold text-primary-foreground"
           >
             Explore all journeys
           </button>

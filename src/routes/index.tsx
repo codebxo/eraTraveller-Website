@@ -11,6 +11,7 @@ import { DiscoveryBar } from "@/sections/home/DiscoveryBar";
 import { HomeSection } from "@/sections/home/HomeSection";
 import { PackageCollection } from "@/sections/home/PackageCollection";
 import { InternationalJourneys } from "@/sections/home/InternationalJourneys";
+import { JourneyFlightOverlay } from "@/sections/home/JourneyFlightOverlay";
 import {
   JourneyCTA,
   ServiceShowcase,
@@ -278,6 +279,7 @@ function Home() {
     <>
       <Hero />
       <DiscoveryBar />
+      <JourneyFlightOverlay />
       {content.sections
         .filter((section) => section.enabled)
         .map((section) => (

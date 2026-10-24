@@ -76,7 +76,7 @@ function ToursPage() {
               </p>
               <button
                 onClick={() => refetch()}
-                className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+                className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground"
               >
                 Try again
               </button>

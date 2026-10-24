@@ -136,7 +136,7 @@ export function JourneyPhotoCard({
             <Link
               to="/tours/$slug"
               params={{ slug: pkg.slug }}
-              className="journey-details-link travel-button mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-xs font-semibold text-white"
+              className="journey-details-link travel-button brand-gradient mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-white"
             >
               View details <ArrowUpRight size={16} />
             </Link>

@@ -83,7 +83,7 @@ function AboutPage() {
             </div>
             <Link
               to="/contact"
-              className="mt-8 inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3.5 text-xs font-semibold text-primary-foreground transition hover:bg-accent"
+              className="brand-gradient mt-8 inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-xs font-semibold text-primary-foreground transition hover:brightness-110"
             >
               Let's plan your next chapter <ArrowUpRight className="size-4" />
             </Link>

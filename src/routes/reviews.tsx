@@ -75,7 +75,7 @@ function ReviewsPage() {
               </p>
               <a
                 href="#share"
-                className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground"
+                className="brand-gradient mt-5 inline-flex rounded-full px-5 py-2.5 text-xs font-semibold text-primary-foreground"
               >
                 Share your story
               </a>

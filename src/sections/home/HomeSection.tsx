@@ -32,7 +32,7 @@ export function HomeSection({
             </Reveal>
             <AnimatedHeading
               text={title}
-              className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-[2.65rem]"
+              className="brand-heading-mark mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-[2.65rem]"
             />
             {description && (
               <Reveal

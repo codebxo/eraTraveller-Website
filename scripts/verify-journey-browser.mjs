@@ -46,7 +46,9 @@ async function checkScrollSection(page, id, label) {
             ),
           );
           return (
-            Math.abs(Number(node.dataset.journeyProgress) - expected) < 0.001
+            Math.abs(Number(node.dataset.journeyProgress) - expected) < 0.001 &&
+            document.querySelector("[data-global-journey-flight]")?.dataset
+              .active === "true"
           );
         },
         id,
@@ -87,6 +89,14 @@ async function checkScrollSection(page, id, label) {
         });
         throw error;
       });
+    await page.waitForFunction(
+      () =>
+        Number(
+          getComputedStyle(
+            document.querySelector("[data-global-journey-flight]"),
+          ).opacity,
+        ) > 0.9,
+    );
     if (index === 0) {
       await page.waitForFunction((id) => {
         const heading = document.querySelector(`#${id} .motion-heading`);
@@ -106,25 +116,57 @@ async function checkScrollSection(page, id, label) {
       );
     }
     const sample = await section.evaluate((node) => {
-      const plane = node.querySelector("[data-journey-plane]");
+      const overlay = document.querySelector("[data-global-journey-flight]");
+      const plane = overlay.querySelector("[data-global-journey-plane]");
       const card = node.querySelector(".journey-card-motion");
       const shell = node.querySelector("[data-journey-card]");
-      const curve = node.querySelector(".journey-route > path");
-      const rect = node.getBoundingClientRect();
-      const flightRect = curve.ownerSVGElement.getBoundingClientRect();
+      const curve = overlay.querySelector("[data-global-journey-route]");
+      const dots = overlay.querySelector("[data-global-journey-dots]");
+      const firstRect = document
+        .querySelector("#international-packages")
+        .getBoundingClientRect();
+      const lastRect = document
+        .querySelector("#kerala-packages")
+        .getBoundingClientRect();
       const progress = Number(node.dataset.journeyProgress);
-      const point = curve.getPointAtLength(curve.getTotalLength() * progress);
+      const routeProgress = Number(overlay.dataset.progress);
+      const point = curve.getPointAtLength(
+        curve.getTotalLength() * routeProgress,
+      );
+      const dotsLength = dots.getTotalLength();
+      const dotsEnd = dots.getPointAtLength(dotsLength);
+      const routeOffsetY = Number(
+        overlay
+          .querySelector("[data-global-flight-geometry]")
+          .getAttribute("transform")
+          .match(/translate\(0 ([^)]+)\)/)?.[1],
+      );
+      const planeBounds = plane.getBoundingClientRect();
       return {
         progress,
+        routeProgress,
+        visible:
+          overlay.dataset.active === "true" &&
+          getComputedStyle(overlay).visibility === "visible" &&
+          Number(getComputedStyle(overlay).opacity) > 0.9,
         x: parseFloat(plane.style.getPropertyValue("--plane-x")),
         y: parseFloat(plane.style.getPropertyValue("--plane-y")),
-        expectedX: (point.x * flightRect.width) / 1200,
-        expectedY: (point.y * flightRect.height) / 1700,
+        angle: parseFloat(plane.style.getPropertyValue("--plane-angle")),
+        expectedX: point.x,
+        expectedY: point.y + routeOffsetY,
+        planeWithinSections:
+          planeBounds.left >= 0 &&
+          planeBounds.right <= innerWidth &&
+          planeBounds.top >= Math.min(firstRect.top, lastRect.top) - 2 &&
+          planeBounds.bottom <= Math.max(firstRect.bottom, lastRect.bottom) + 2,
+        detailedPlane: plane.querySelectorAll("path").length >= 5,
         turn: parseFloat(shell.style.getPropertyValue("--card-turn")),
         cardTransform: getComputedStyle(card).transform,
-        trail: Number(
-          node.querySelector("[data-journey-trail]").style.strokeDashoffset,
-        ),
+        trail: dotsLength > 0,
+        trailEndsAtPlane:
+          dotsLength > 0 &&
+          Math.hypot(dotsEnd.x - point.x, dotsEnd.y - point.y) < 1,
+        trailIsDotted: getComputedStyle(dots).strokeDasharray !== "none",
         overflow:
           document.documentElement.scrollWidth >
           document.documentElement.clientWidth + 1,
@@ -133,11 +175,29 @@ async function checkScrollSection(page, id, label) {
     assert.ok(
       Math.abs(sample.x - sample.expectedX) < 1 &&
         Math.abs(sample.y - sample.expectedY) < 1,
-      "Plane must follow its actual SVG route on every viewport",
+      "The single airplane must follow its continuous SVG route on every viewport",
     );
-    assert.ok(
-      Math.abs(sample.trail - (1 - sample.progress)) < 0.001,
-      "Trail must end at the plane",
+    assert.equal(
+      sample.visible,
+      true,
+      "The continuous airplane and route should be visible while either section is in view",
+    );
+    assert.equal(sample.trail, true, "The dotted flight trail should be drawn");
+    assert.equal(
+      sample.trailEndsAtPlane,
+      true,
+      "The dotted trail must stop at the airplane, with no route ahead",
+    );
+    assert.equal(sample.trailIsDotted, true, "The flight trail must be dotted");
+    assert.equal(
+      sample.planeWithinSections,
+      true,
+      "Detailed airplane must remain inside the two journey sections throughout the flight",
+    );
+    assert.equal(
+      sample.detailedPlane,
+      true,
+      "Airplane should show fuselage and wing detail",
     );
     assert.equal(
       sample.overflow,
@@ -151,6 +211,10 @@ async function checkScrollSection(page, id, label) {
       });
   }
   assert.notEqual(samples[0].x, samples[2].x, "Airplane must move on scroll");
+  assert.ok(
+    Math.abs(Math.abs(samples[1].angle - samples[3].angle) - 180) < 1,
+    "Airplane nose must face with downward scroll and reverse to face upward when scrolling back",
+  );
   assert.notEqual(
     samples[0].cardTransform,
     samples[2].cardTransform,
@@ -386,6 +450,19 @@ async function checkSiteInteractions(page, viewport) {
     () => document.querySelector("#home video")?.paused === false,
     { timeout: 8000 },
   );
+  const footerCta = page.getByRole("link", { name: "Let's make it happen" });
+  await footerCta.scrollIntoViewIfNeeded();
+  const footerCtaStyles = await footerCta.evaluate((node) => ({
+    color: getComputedStyle(node).color,
+    backgroundImage: getComputedStyle(node).backgroundImage,
+  }));
+  assert.equal(footerCtaStyles.color, "rgb(255, 255, 255)");
+  assert.notEqual(footerCtaStyles.backgroundImage, "none");
+  if (viewport.name === "desktop") {
+    await page.screenshot({
+      path: path.join(screenshots, "desktop-footer-cta.png"),
+    });
+  }
   return {
     galleryFiltersAndLightbox: "passed",
     destinationPanels: "passed",
@@ -393,6 +470,7 @@ async function checkSiteInteractions(page, viewport) {
     packageAutoplay:
       viewport.name === "desktop" ? "passed" : "checked on desktop",
     backToTopAndHeroVideo: "passed",
+    footerGradientCta: "passed",
   };
 }
 
@@ -474,6 +552,19 @@ try {
       path: path.join(screenshots, `${viewport.name}-hero.png`),
       fullPage: false,
     });
+    if (viewport.name === "desktop") {
+      const keralaTop = await page
+        .locator("#kerala-packages")
+        .evaluate((node) => node.getBoundingClientRect().top + scrollY);
+      await page.evaluate(
+        (top) => scrollTo({ top: top - 260, behavior: "instant" }),
+        keralaTop,
+      );
+      await page.waitForTimeout(900);
+      await page.screenshot({
+        path: path.join(screenshots, "desktop-journey-seam.png"),
+      });
+    }
     if (viewport.width >= 1280) {
       assert.ok(
         (await page

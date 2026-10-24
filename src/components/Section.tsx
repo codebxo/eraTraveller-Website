@@ -36,7 +36,7 @@ export function Section({
           )}
           <AnimatedHeading
             text={title}
-            className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep sm:text-4xl lg:text-5xl"
+            className="brand-heading-mark mt-3 font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep sm:text-4xl lg:text-5xl"
           />
           {intro && (
             <Reveal
@@ -88,7 +88,7 @@ export function PageHeader({
         <AnimatedHeading
           as="h1"
           text={title}
-          className="mt-4 max-w-4xl font-display text-4xl leading-[1.12] font-bold tracking-tight text-primary-deep sm:text-5xl lg:text-6xl"
+          className="brand-heading-mark mt-4 max-w-4xl font-display text-4xl leading-[1.12] font-bold tracking-tight text-primary-deep sm:text-5xl lg:text-6xl"
         />
         <Reveal
           as="p"

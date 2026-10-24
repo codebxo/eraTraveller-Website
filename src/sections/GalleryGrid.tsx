@@ -99,7 +99,7 @@ export function GalleryGrid({
               className={cn(
                 "rounded-full border px-5 py-2.5 text-xs font-semibold transition",
                 region === r
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? "brand-gradient border-transparent text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-primary",
               )}
             >

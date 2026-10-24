@@ -292,7 +292,7 @@ export function Navbar() {
           <div className="flex items-center gap-2 sm:gap-3">
             <Button
               asChild
-              className="hidden h-10 rounded-full bg-primary px-4 text-xs text-primary-foreground shadow-none transition-transform hover:-translate-y-0.5 hover:bg-primary-deep sm:inline-flex lg:h-11 lg:px-5 lg:text-[13px]"
+              className="brand-gradient hidden h-10 rounded-full px-4 text-xs text-primary-foreground shadow-none transition-transform hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex lg:h-11 lg:px-5 lg:text-[13px]"
             >
               <Link to="/contact">
                 Book now

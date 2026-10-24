@@ -24,7 +24,11 @@ export function useCmsCollectionDraft<T>(
   dirtyRef.current = dirty;
 
   const refresh = useCallback(async () => {
-    if (dirtyRef.current && !confirm("Discard unsaved collection changes and reload the saved draft?")) return;
+    if (
+      dirtyRef.current &&
+      !confirm("Discard unsaved collection changes and reload the saved draft?")
+    )
+      return;
     setLoading(true);
     try {
       const liveRows = await loadLiveRef.current();
@@ -33,7 +37,11 @@ export function useCmsCollectionDraft<T>(
       setDirty(false);
       dirtyRef.current = false;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not refresh this collection.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not refresh this collection.",
+      );
     } finally {
       setLoading(false);
     }
@@ -53,27 +61,48 @@ export function useCmsCollectionDraft<T>(
       dirtyRef.current = false;
       toast.success("Draft saved. The live website has not changed.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not save this draft.");
+      toast.error(
+        error instanceof Error ? error.message : "Could not save this draft.",
+      );
     } finally {
       setSaving(null);
     }
   }, [collection, rows]);
 
-  const publish = useCallback(async () => {
-    setSaving("publish");
-    try {
-      await publishRef.current(rows);
-      await deleteCollectionDraft(collection);
-      setRows(await loadLiveRef.current());
-      setDirty(false);
-      dirtyRef.current = false;
-      toast.success("Changes published to the website.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not publish this collection.");
-    } finally {
-      setSaving(null);
-    }
-  }, [collection, rows]);
+  const publish = useCallback(
+    async (rowsToPublish: T[] = rows) => {
+      setSaving("publish");
+      try {
+        await publishRef.current(rowsToPublish);
+        await deleteCollectionDraft(collection);
+        setRows(await loadLiveRef.current());
+        setDirty(false);
+        dirtyRef.current = false;
+        toast.success("Changes published to the website.");
+        return true;
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Could not publish this collection.",
+        );
+        return false;
+      } finally {
+        setSaving(null);
+      }
+    },
+    [collection, rows],
+  );
 
-  return { rows, setRows, changeRows, loading, dirty, saving, refresh, saveDraft, publish };
+  return {
+    rows,
+    setRows,
+    changeRows,
+    loading,
+    dirty,
+    saving,
+    refresh,
+    saveDraft,
+    publish,
+  };
 }

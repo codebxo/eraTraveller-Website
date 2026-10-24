@@ -1,21 +1,9 @@
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  MapPin,
-  Pause,
-  Plane,
-  Play,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin, Pause, Play } from "lucide-react";
 import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { Reveal } from "@/components/Reveal";
 import { useJourneyMotion } from "@/hooks/useJourneyMotion";
-import {
-  JOURNEY_ROUTE,
-  JOURNEY_VIEWBOX,
-  KERALA_JOURNEY_ROUTE,
-} from "@/lib/journeyMotion";
 import { JourneyPhotoCard } from "./JourneyPhotoCard";
 import type { TourPackage } from "@/types";
 
@@ -40,17 +28,14 @@ export function InternationalJourneys({
 }) {
   const [paused, setPaused] = useState(false);
   const collage = region === "kerala";
-  const route = collage ? KERALA_JOURNEY_ROUTE : JOURNEY_ROUTE;
   const section = useRef<HTMLElement>(null);
-  const path = useRef<SVGPathElement>(null);
-  const maskId = `journey-trail-${useId().replace(/:/g, "")}`;
   const visiblePackages = packages.slice(0, 4);
   const revision = loading
     ? "loading"
     : error
       ? "error"
       : visiblePackages.map((pkg) => pkg.id).join("|");
-  const { active, reducedMotion } = useJourneyMotion(section, path, revision);
+  const { active, reducedMotion } = useJourneyMotion(section, revision);
   return (
     <section
       ref={section}
@@ -67,51 +52,6 @@ export function InternationalJourneys({
       data-reduced-motion={reducedMotion}
       data-card-motion-paused={paused}
     >
-      <div className="journey-flight-layer" aria-hidden="true">
-        <svg
-          className="journey-route"
-          viewBox={`0 0 ${JOURNEY_VIEWBOX.width} ${JOURNEY_VIEWBOX.height}`}
-          preserveAspectRatio="none"
-          focusable="false"
-        >
-          <defs>
-            <mask
-              id={maskId}
-              maskUnits="userSpaceOnUse"
-              x="-100"
-              y="0"
-              width="1500"
-              height="1800"
-            >
-              <path
-                data-journey-trail
-                d={route}
-                fill="none"
-                stroke="white"
-                strokeWidth="20"
-                pathLength="1"
-                strokeDasharray="1 1"
-                strokeDashoffset="1"
-              />
-            </mask>
-          </defs>
-          <path
-            ref={path}
-            d={route}
-            fill="none"
-            stroke="white"
-            strokeOpacity="0.36"
-            strokeWidth="3"
-            strokeDasharray="7 12"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-            mask={`url(#${maskId})`}
-          />
-        </svg>
-        <div className="journey-plane" data-journey-plane>
-          <Plane fill="currentColor" strokeWidth={0.8} aria-hidden="true" />
-        </div>
-      </div>
       <div className="travel-container relative z-1">
         <header className="journey-heading mx-auto text-center">
           <Reveal as="p" variant="fade" className="journey-eyebrow">

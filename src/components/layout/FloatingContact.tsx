@@ -77,7 +77,7 @@ export function FloatingContact() {
                 : "smooth",
             })
           }
-          className="grid size-11 place-items-center rounded-full bg-primary-deep text-white shadow-lift transition-transform hover:-translate-y-1 animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
+          className="brand-gradient grid size-11 place-items-center rounded-full text-white shadow-lift transition-transform hover:-translate-y-1 animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
         >
           <ArrowUp className="size-5" />
         </button>
@@ -118,8 +118,8 @@ export function FloatingContact() {
         aria-expanded={open}
         aria-controls={open ? "floating-contact-options" : undefined}
         className={cn(
-          "group flex h-13 items-center gap-2.5 rounded-full bg-primary px-4 text-primary-foreground shadow-lift transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:h-14 sm:px-5",
-          open && "bg-primary-deep",
+          "brand-gradient group flex h-13 items-center gap-2.5 rounded-full px-4 text-primary-foreground shadow-lift transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 hover:brightness-110 sm:h-14 sm:px-5",
+          open && "bg-none bg-primary-deep",
         )}
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}

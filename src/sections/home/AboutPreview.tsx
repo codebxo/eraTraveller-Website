@@ -22,7 +22,7 @@ export function AboutPreview({ section }: { section: ContentSection }) {
               height={1100}
               className="relative aspect-square w-full rounded-[2rem] sm:aspect-[5/4]"
             />
-            <div className="absolute bottom-0 right-4 max-w-[230px] rounded-2xl bg-primary px-6 py-5 text-white shadow-lift sm:right-8">
+            <div className="absolute bottom-0 right-4 max-w-[230px] rounded-2xl brand-gradient px-6 py-5 text-white shadow-lift sm:right-8">
               <p className="text-xs leading-5 text-white/65">
                 Places to discover.
                 <br />
@@ -78,7 +78,7 @@ export function AboutPreview({ section }: { section: ContentSection }) {
             </div>
             <Link
               to="/about"
-              className="travel-button mt-8 inline-flex h-12 items-center justify-center gap-3 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-accent"
+              className="travel-button brand-gradient mt-8 inline-flex h-12 items-center justify-center gap-3 rounded-full px-6 text-sm font-semibold text-white transition hover:brightness-110"
             >
               A little more about us <ArrowUpRight size={17} />
             </Link>
@@ -87,7 +87,7 @@ export function AboutPreview({ section }: { section: ContentSection }) {
         <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-8 rounded-[1.5rem] border border-border/60 bg-secondary/35 px-5 py-9 text-center sm:mt-20 md:grid-cols-4 md:divide-x md:divide-border">
           {content.stats.map((stat, index) => (
             <Reveal key={stat.label} variant="scale" delay={index * 90}>
-              <p className="font-display text-3xl font-semibold text-primary sm:text-4xl">
+              <p className="brand-text font-display text-3xl font-semibold sm:text-4xl">
                 <Counter value={stat.value} suffix={stat.suffix} />
               </p>
               <p className="mt-2 text-[11px] font-medium tracking-wide text-muted-foreground">

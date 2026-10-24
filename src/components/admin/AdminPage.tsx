@@ -1294,6 +1294,21 @@ function PackagesManager() {
         .from("packages")
         .upsert(nextRows, { onConflict: "slug" });
       if (error) throw error;
+      const { data: savedRows, error: verifyError } = await supabase!
+        .from("packages")
+        .select("slug,published,country")
+        .in("slug", nextRows.map((row) => row.slug));
+      if (verifyError) throw verifyError;
+      const persisted = new Map((savedRows ?? []).map((row) => [row.slug, row]));
+      const failed = nextRows.find((row) => {
+        const saved = persisted.get(row.slug);
+        return !saved || Boolean(saved.published) !== Boolean(row.published);
+      });
+      if (failed) {
+        throw new Error(
+          `Supabase did not save the Published status for “${failed.title}”. Check the package table permissions, then refresh and try again.`,
+        );
+      }
     }
     const kept = new Set(nextRows.map((row) => row.slug));
     for (const row of live ?? []) {
@@ -1405,6 +1420,22 @@ function PackagesManager() {
     toast.success("Package added to the draft. Publish to make it live.");
     setEditing(null);
   };
+  const publishEditedPackage = async (valueOverride?: Partial<PackageRow>) => {
+    const current = valueOverride ?? editing;
+    if (!current?.title?.trim() || !current.slug?.trim()) {
+      throw new Error("Title and slug are required.");
+    }
+    const payload = {
+      ...current,
+      id: current.id ?? crypto.randomUUID(),
+      created_at: current.created_at ?? new Date().toISOString(),
+      published: true,
+    } as PackageRow;
+    const nextRows = current.id
+      ? rows.map((row) => (row.id === current.id ? payload : row))
+      : [payload, ...rows];
+    if (await publish(nextRows)) setEditing(null);
+  };
   const del = async (id: string) => {
     if (!confirm("Delete this package?")) return;
     changeRows((current) => current.filter((row) => row.id !== id));
@@ -1457,7 +1488,7 @@ function PackagesManager() {
               <div className="min-w-0 flex-1">
                 <div className="font-semibold truncate">{r.title}</div>
                 <div className="text-xs text-muted-foreground">
-                  {r.destination} · {r.price} SAR ·{" "}
+                  {r.destination} · {r.country} · {r.price} SAR ·{" "}
                   {r.published ? "Published" : "Hidden"}
                 </div>
               </div>
@@ -1476,6 +1507,7 @@ function PackagesManager() {
           value={editing}
           setValue={setEditing}
           onSave={save}
+          onPublish={publishEditedPackage}
           onCancel={() => setEditing(null)}
         />
       )}
@@ -1484,7 +1516,7 @@ function PackagesManager() {
   );
 }
 
-function PackageEditor({ value, setValue, onSave, onCancel }: any) {
+function PackageEditor({ value, setValue, onSave, onPublish, onCancel }: any) {
   const v = value;
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [uploadingImages, setUploadingImages] = useState(false);
@@ -1518,16 +1550,21 @@ function PackageEditor({ value, setValue, onSave, onCancel }: any) {
     return uploaded;
   };
 
-  const handleSave = async () => {
+  const handleSave = async (publishNow = false) => {
     try {
       setUploadingImages(true);
       const uploaded = await uploadSelectedImages();
-      const nextValue = { ...v, images: [...(v.images ?? []), ...uploaded] };
+      const nextValue = {
+        ...v,
+        images: [...(v.images ?? []), ...uploaded],
+        ...(publishNow ? { published: true } : {}),
+      };
       if (uploaded.length) {
         setValue(nextValue);
         setImageFiles([]);
       }
-      await onSave(nextValue);
+      if (publishNow) await onPublish(nextValue);
+      else await onSave(nextValue);
     } catch (e: any) {
       toast.error(e.message || "Image upload failed");
     } finally {
@@ -1539,9 +1576,19 @@ function PackageEditor({ value, setValue, onSave, onCancel }: any) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>{v.id ? "Edit package" : "New package"}</CardTitle>
-        <Button size="icon" variant="ghost" onClick={onCancel}>
-          <X className="size-4" />
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => void handleSave(true)}
+            disabled={uploadingImages}
+          >
+            <Globe className="mr-2 size-4" />
+            {uploadingImages ? "Publishing…" : "Publish"}
+          </Button>
+          <Button size="icon" variant="ghost" onClick={onCancel}>
+            <X className="size-4" />
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         <Input

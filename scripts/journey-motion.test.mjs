@@ -53,19 +53,19 @@ test("cards settle fully into view, with opposite rotations for adjacent photos"
 test("airplane position scales with the section and its nose follows the screen tangent", () => {
   const diagonal = {
     getTotalLength: () => 100,
-    getPointAtLength: (distance) => ({ x: distance, y: distance * 2 }),
+    getPointAtLength: (distance) => ({ x: distance + 100, y: distance * 2 }),
   };
   const desktop = journeyPlanePose(diagonal, 0.5, 1200, 1700);
   const portrait = journeyPlanePose(diagonal, 0.5, 600, 1700);
-  assert.equal(desktop.x, 50);
+  assert.equal(desktop.x, 150);
   assert.equal(desktop.y, 100);
-  assert.equal(portrait.x, 25);
+  assert.equal(portrait.x, 75);
   assert.equal(portrait.y, 100);
   assert.ok(
-    Math.abs(desktop.angle - ((Math.atan2(2, 1) * 180) / Math.PI + 45)) < 0.001,
+    Math.abs(desktop.angle - ((Math.atan2(2, 1) * 180) / Math.PI + 90)) < 0.001,
   );
   assert.ok(
-    Math.abs(portrait.angle - ((Math.atan2(2, 0.5) * 180) / Math.PI + 45)) <
+    Math.abs(portrait.angle - ((Math.atan2(2, 0.5) * 180) / Math.PI + 90)) <
       0.001,
   );
   assert.notEqual(desktop.angle, portrait.angle);
@@ -84,6 +84,8 @@ test("flight geometry never samples outside the path at either endpoint", () => 
   for (const progress of [-1, 0, 0.5, 1, 2]) {
     const pose = journeyPlanePose(path, progress, 390, 3000);
     assert.ok(Object.values(pose).every(Number.isFinite));
+    assert.ok(pose.x >= 60 && pose.x <= 330);
+    assert.ok(pose.y >= 60 && pose.y <= 2940);
   }
   assert.ok(distances.includes(0) && distances.includes(100));
 });

@@ -1,8 +1,8 @@
 export const JOURNEY_ROUTE =
-  "M -65 85 C 15 110 45 180 125 205 S 185 350 330 380 S 980 400 1080 650 S 660 820 510 935 S 130 1000 220 1220 S 900 1240 1030 1435 S 1110 1580 1280 1670";
+  "M 230 150 C 290 160 330 210 390 245 S 430 380 520 410 S 900 430 950 620 C 900 700 780 850 680 930 S 300 1030 350 1210 S 860 1280 900 1450 C 910 1460 925 1500 950 1550";
 
 export const KERALA_JOURNEY_ROUTE =
-  "M 1265 85 C 1185 110 1155 180 1075 205 S 1015 350 870 380 S 220 400 120 650 S 540 820 690 935 S 1070 1000 980 1220 S 300 1240 170 1435 S 90 1580 -80 1670";
+  "M 970 150 C 910 160 870 210 810 245 S 770 380 680 410 S 300 430 250 620 C 300 700 420 850 520 930 S 900 1030 850 1210 S 340 1280 300 1450 C 290 1460 275 1500 250 1550";
 
 export const JOURNEY_VIEWBOX = { width: 1200, height: 1700 };
 
@@ -49,12 +49,15 @@ export function journeyPlanePose(
   const after = path.getPointAtLength(Math.min(length, distance + 2));
   const scaleX = width / JOURNEY_VIEWBOX.width;
   const scaleY = height / JOURNEY_VIEWBOX.height;
+  const edgeMargin = Math.min(60, width / 2, height / 2);
+  const x = point.x * scaleX;
+  const y = point.y * scaleY;
   return {
-    x: point.x * scaleX,
-    y: point.y * scaleY,
+    x: Math.max(edgeMargin, Math.min(width - edgeMargin, x)),
+    y: Math.max(edgeMargin, Math.min(height - edgeMargin, y)),
     angle:
       Math.atan2((after.y - before.y) * scaleY, (after.x - before.x) * scaleX) *
         (180 / Math.PI) +
-      45,
+      90,
   };
 }
