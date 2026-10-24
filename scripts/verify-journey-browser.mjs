@@ -375,14 +375,24 @@ async function checkSiteInteractions(page, viewport) {
   await page.waitForFunction(
     () => document.querySelector(".travel-navbar").dataset.scrolled === "false",
   );
-  assert.equal(await page.locator("#home img, #home video").count(), 0);
+  const heroVideo = page.locator("#home video");
+  assert.equal(await heroVideo.count(), 1);
+  assert.equal(
+    await heroVideo.locator("source").getAttribute("src"),
+    "/hero.mp4",
+  );
+  assert.ok(await heroVideo.getAttribute("poster"));
+  await page.waitForFunction(
+    () => document.querySelector("#home video")?.paused === false,
+    { timeout: 8000 },
+  );
   return {
     galleryFiltersAndLightbox: "passed",
     destinationPanels: "passed",
     reviewMovementAndPause: "passed",
     packageAutoplay:
       viewport.name === "desktop" ? "passed" : "checked on desktop",
-    backToTopAndPlainHero: "passed",
+    backToTopAndHeroVideo: "passed",
   };
 }
 
@@ -438,6 +448,50 @@ try {
       .locator("#international-packages [data-journey-card]")
       .first()
       .waitFor();
+    await page
+      .getByRole("heading", {
+        level: 1,
+        name: "Journeys worth remembering",
+      })
+      .waitFor();
+    await page.waitForTimeout(900);
+    assert.equal(
+      await page.getByRole("link", { name: "Explore holidays" }).count(),
+      1,
+    );
+    assert.equal(
+      await page.locator('#home a[href="#discovery-planner"]').count(),
+      1,
+    );
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      true,
+      `No horizontal overflow at ${viewport.name}`,
+    );
+    await page.screenshot({
+      path: path.join(screenshots, `${viewport.name}-hero.png`),
+      fullPage: false,
+    });
+    if (viewport.width >= 1280) {
+      assert.ok(
+        (await page
+          .locator(".travel-navbar")
+          .evaluate((node) => node.getBoundingClientRect().height)) <= 90,
+        `Compact desktop navbar at ${viewport.name}`,
+      );
+      const desktopNav = page.getByRole("navigation", {
+        name: "Main navigation",
+      });
+      assert.equal(
+        await desktopNav.getByRole("link", { name: "Flights" }).count(),
+        1,
+      );
+      await desktopNav.getByRole("button", { name: /Services/ }).click();
+      await page.getByRole("menuitem", { name: /Umrah/ }).waitFor();
+      await page.keyboard.press("Escape");
+    }
     await page.addStyleTag({
       content: "html { scroll-behavior: auto !important; }",
     });
@@ -471,6 +525,9 @@ try {
       () =>
         document.querySelector("#international-packages").dataset
           .reducedMotion === "true",
+    );
+    await page.waitForFunction(
+      () => document.querySelector("#home video")?.paused === true,
     );
     for (const id of ["international-packages", "kerala-packages"]) {
       const section = page.locator(`#${id}`);

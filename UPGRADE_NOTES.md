@@ -13,7 +13,7 @@ The public website has a built-in catalogue for disconnected local previews. To 
 
 ## Website
 
-- Plain solid violet hero, deliberately without an image, video, headline or overlay. The owner will provide the hero video later.
+- Responsive hero video served from `public/hero.mp4`, with the existing hero photo and violet theme as its poster/fallback. It plays muted and inline, and stays on the poster for visitors who prefer reduced motion.
 - Responsive sticky navigation, region dropdown, mobile menu, contact actions and footer.
 - A journey planner for package search, flight enquiries and visa assistance.
 - Saudi Arabia, international, Kerala and day-tour collections, with working region links, scroll controls and loading/error/empty states.

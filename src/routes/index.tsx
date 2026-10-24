@@ -276,7 +276,6 @@ function Home() {
   };
   return (
     <>
-      <h1 className="sr-only">eraTraveller — journeys worth remembering</h1>
       <Hero />
       <DiscoveryBar />
       {content.sections

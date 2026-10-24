@@ -45,7 +45,7 @@ Visit `/admin` and sign in using an existing administrator account.
 
 Homepage, About, services and site settings share one draft. **Save draft** keeps the public version unchanged. **Publish** saves that draft and updates the public version atomically in one database request. Packages, destinations, gallery photos and reviews each have their own draft, with the same Save Draft and Publish controls. **Refresh** reloads the selected collection and restores its saved draft; if there are unsaved edits, it asks before discarding them. The public content hook refreshes within its normal query lifecycle (one-minute cache), and publishing immediately updates the current browser's query cache. Enquiries remain operational records, so their status and deletion actions take effect immediately.
 
-The hero is intentionally excluded from the editor while the owner prepares a video. The website keeps the requested plain-color hero area.
+The hero video is a static public asset at `public/hero.mp4`, so it is not editable in the CMS. Replace that file to update the film; the hero uses the existing hero photo and violet theme as its poster/fallback.
 
 ## Importing the starter catalogue
 

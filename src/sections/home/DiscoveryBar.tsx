@@ -28,7 +28,7 @@ export function DiscoveryBar() {
   const { content } = useSiteContent();
 
   return (
-    <div className="border-b border-border/70 bg-white">
+    <div id="discovery-planner" className="border-b border-border/70 bg-white">
       <Reveal className="travel-container py-7 sm:py-9">
         <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:gap-10">
           <div className="shrink-0">

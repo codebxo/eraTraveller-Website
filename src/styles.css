@@ -1149,3 +1149,59 @@ button:not(:disabled) {
     transition-duration: 0.01ms !important;
   }
 }
+
+@keyframes hero-video-zoom {
+  from {
+    transform: scale(1.055);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-video-motion {
+  animation: hero-video-zoom 24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-violet-overlay {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(27 12 70 / 12%) 0%,
+      rgb(27 12 70 / 9%) 45%,
+      rgb(27 12 70 / 34%) 100%
+    ),
+    linear-gradient(90deg, rgb(27 12 70 / 10%), transparent 82%);
+}
+
+.hero-copy-enter {
+  animation: hero-copy-enter 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.international-journeys[data-reduced-motion="true"] .journey-card-motion {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.international-journeys[data-reduced-motion="true"] .journey-card-float {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video-motion,
+  .hero-copy-enter {
+    animation: none;
+  }
+}

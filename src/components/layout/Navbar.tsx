@@ -1,15 +1,20 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowUpRight,
+  BriefcaseBusiness,
   ChevronDown,
   Compass,
   Facebook,
+  Image as ImageIcon,
   Instagram,
+  MapPin,
   Mail,
+  MessageSquareText,
   Menu,
   Phone,
   Plane,
   Sparkles,
+  UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
@@ -53,11 +58,11 @@ const packageLinks = [
 ] as const;
 
 const mainLinks = [
-  { label: "Flights", to: "/ticketing" },
-  { label: "Destinations", to: "/destinations" },
-  { label: "Gallery", to: "/gallery" },
-  { label: "Reviews", to: "/reviews" },
-  { label: "About us", to: "/about" },
+  { label: "Flights", to: "/ticketing", icon: Plane },
+  { label: "Destinations", to: "/destinations", icon: MapPin },
+  { label: "Reviews", to: "/reviews", icon: MessageSquareText },
+  { label: "Gallery", to: "/gallery", icon: ImageIcon },
+  { label: "About us", to: "/about", icon: UserRound },
 ] as const;
 
 const serviceLinks = [
@@ -67,7 +72,7 @@ const serviceLinks = [
 ] as const;
 
 const linkClass =
-  "nav-link rounded-full px-3 py-2.5 text-[13px] font-semibold text-foreground/75 transition-colors hover:bg-secondary/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "nav-link inline-flex min-w-[3.5rem] flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-semibold leading-tight text-foreground/75 transition-colors hover:bg-secondary/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:px-3";
 
 export function Navbar() {
   const { content } = useSiteContent();
@@ -105,7 +110,7 @@ export function Navbar() {
       >
         Skip to content
       </a>
-      <div className="bg-primary text-primary-foreground">
+      <div className="bg-primary text-primary-foreground lg:hidden">
         <div className="mx-auto flex min-h-9 max-w-[1440px] items-center justify-between gap-3 px-4 text-[11px] sm:px-6 lg:px-10">
           <div className="flex items-center gap-4 sm:gap-6">
             <a
@@ -150,30 +155,36 @@ export function Navbar() {
           </div>
         </div>
       </div>
-      <div className="border-b border-border/60">
-        <div className="nav-main-row mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <Logo className="mr-auto lg:mr-5" />
+      <div className="border-b border-border/60 bg-card">
+        <div className="nav-main-row mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[5.25rem] lg:px-8 2xl:px-10">
+          <Logo className="mr-auto lg:mr-4" />
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-0.5 xl:flex"
+            className="hidden items-stretch gap-0.5 xl:flex"
           >
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              activeProps={{ className: "text-primary bg-secondary/70" }}
-              className={linkClass}
-            >
-              Home
-            </Link>
+            {mainLinks.slice(0, 1).map(({ label, to, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                activeProps={{ className: "text-primary bg-secondary/70" }}
+                className={linkClass}
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
+              </Link>
+            ))}
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
                   linkClass,
-                  "inline-flex items-center gap-1 data-[state=open]:bg-secondary/70 data-[state=open]:text-primary",
+                  "data-[state=open]:bg-secondary/70 data-[state=open]:text-primary",
                 )}
               >
-                Holidays
-                <ChevronDown className="size-3.5" />
+                <Compass aria-hidden="true" className="size-4" />
+                <span className="inline-flex items-center gap-1">
+                  Holidays
+                  <ChevronDown className="size-3" />
+                </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
@@ -219,24 +230,72 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            {mainLinks.map((item) => (
+            {visibleServiceLinks.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className={cn(
+                    linkClass,
+                    "data-[state=open]:bg-secondary/70 data-[state=open]:text-primary",
+                  )}
+                >
+                  <BriefcaseBusiness aria-hidden="true" className="size-4" />
+                  <span className="inline-flex items-center gap-1">
+                    Services
+                    <ChevronDown className="size-3" />
+                  </span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="center"
+                  sideOffset={12}
+                  className="w-64 rounded-2xl border-border/70 p-2 shadow-lift"
+                >
+                  <DropdownMenuLabel className="px-3 pt-3 pb-2 text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+                    More ways to travel
+                  </DropdownMenuLabel>
+                  {visibleServiceLinks.map((item) => (
+                    <DropdownMenuItem
+                      key={item.hash}
+                      asChild
+                      className="cursor-pointer rounded-xl p-3 focus:bg-secondary focus:text-primary"
+                    >
+                      <Link to="/" hash={item.hash}>
+                        {item.label}
+                        <ArrowUpRight className="ml-auto size-4 text-accent" />
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator className="mx-1 my-2" />
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-xl p-3 focus:bg-secondary focus:text-primary"
+                  >
+                    <Link to="/" hash="discovery-planner">
+                      Visa and flight assistance
+                      <ArrowUpRight className="ml-auto size-4 text-accent" />
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            {mainLinks.slice(1).map(({ label, to, icon: Icon }) => (
               <Link
-                key={item.to}
-                to={item.to}
+                key={to}
+                to={to}
                 activeProps={{ className: "text-primary bg-secondary/70" }}
                 className={linkClass}
               >
-                {item.label}
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <Button
               asChild
-              className="hidden h-11 rounded-full bg-primary px-5 text-[13px] text-primary-foreground shadow-none transition-transform hover:-translate-y-0.5 hover:bg-primary-deep sm:inline-flex"
+              className="hidden h-10 rounded-full bg-primary px-4 text-xs text-primary-foreground shadow-none transition-transform hover:-translate-y-0.5 hover:bg-primary-deep sm:inline-flex lg:h-11 lg:px-5 lg:text-[13px]"
             >
               <Link to="/contact">
-                Plan your trip
+                Book now
                 <ArrowUpRight className="ml-1 size-4" />
               </Link>
             </Button>
@@ -352,33 +411,6 @@ export function Navbar() {
               </SheetContent>
             </Sheet>
           </div>
-        </div>
-      </div>
-      <div className="hidden border-b border-border/50 bg-card lg:block">
-        <div className="mx-auto flex h-10 max-w-[1440px] items-center justify-between gap-6 px-10 text-[11px]">
-          <span className="flex items-center gap-2 font-medium text-muted-foreground">
-            <Plane className="size-3.5 text-accent" />
-            Thoughtfully planned. Beautifully experienced.
-          </span>
-          <nav aria-label="Travel services" className="flex items-center gap-7">
-            {visibleServiceLinks.map((item) => (
-              <Link
-                key={item.hash}
-                to="/"
-                hash={item.hash}
-                className="font-semibold text-foreground/65 transition-colors hover:text-accent"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-1 font-semibold text-primary"
-            >
-              Speak to a travel expert
-              <ArrowUpRight className="size-3" />
-            </Link>
-          </nav>
         </div>
       </div>
       <ScrollProgress />
