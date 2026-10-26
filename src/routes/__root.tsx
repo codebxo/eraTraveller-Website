@@ -14,6 +14,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Toaster } from "@/components/ui/sonner";
+import { BrandIntro } from "@/components/BrandIntro";
 
 function NotFoundComponent() {
   return (
@@ -126,10 +127,16 @@ function RootComponent() {
   const isAdmin = useRouterState({
     select: (state) => state.location.pathname.startsWith("/admin"),
   });
+  useEffect(() => {
+    if (isAdmin || !document.querySelector(".brand-intro")) {
+      document.getElementById("startup-fallback")?.remove();
+    }
+  }, [isAdmin]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <HeadContent />
+      {!isAdmin && <BrandIntro />}
       {!isAdmin && <Navbar />}
       <main id="main-content" tabIndex={-1}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
