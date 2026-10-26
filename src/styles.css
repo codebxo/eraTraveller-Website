@@ -157,6 +157,10 @@
   }
 
   html {
+    scroll-behavior: auto;
+  }
+
+  html[data-scroll-ready="true"] {
     scroll-behavior: smooth;
   }
 

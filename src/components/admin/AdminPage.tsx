@@ -145,13 +145,25 @@ const adminNavigation = [
   { id: "settings", label: "Site settings", icon: Settings2, group: "Manage" },
 ];
 
+function getSavedAdminTab() {
+  if (typeof window === "undefined") return "homepage";
+  try {
+    const saved = window.sessionStorage.getItem("eraTraveller:admin:tab");
+    return adminNavigation.some((item) => item.id === saved)
+      ? saved!
+      : "homepage";
+  } catch {
+    return "homepage";
+  }
+}
+
 export function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signingIn, setSigningIn] = useState(false);
-  const [tab, setTab] = useState("homepage");
+  const [tab, setTab] = useState(getSavedAdminTab);
   const [contentDirty, setContentDirty] = useState(false);
   const [packageSection, setPackageSection] = useState("all");
   const [homepageSection, setHomepageSection] = useState("saudi");
@@ -173,6 +185,11 @@ export function AdminPage() {
     )
       return;
     setTab(next);
+    try {
+      window.sessionStorage.setItem("eraTraveller:admin:tab", next);
+    } catch {
+      // Keep tab navigation working when browser storage is unavailable.
+    }
   }
   useEffect(() => {
     if (!supabase) {

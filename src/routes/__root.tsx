@@ -117,6 +117,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    document.documentElement.dataset["scrollReady"] = "true";
+    return () => {
+      delete document.documentElement.dataset["scrollReady"];
+    };
+  }, []);
   const isAdmin = useRouterState({
     select: (state) => state.location.pathname.startsWith("/admin"),
   });
