@@ -74,7 +74,7 @@ export function GalleryManager() {
   };
   const publishRows = async (nextRows: GalleryRow[]) => {
     const { data: live, error: loadError } = await supabase!
-      .from("gallery").select("id,image");
+      .from("gallery").select("id");
     if (loadError) throw loadError;
     if (nextRows.length) {
       const { error } = await supabase!.from("gallery").upsert(nextRows, { onConflict: "id" });
@@ -85,8 +85,6 @@ export function GalleryManager() {
     for (const row of removed) {
       const { error } = await supabase!.from("gallery").delete().eq("id", row.id);
       if (error) throw error;
-      const path = String(row.image).split("/storage/v1/object/public/gallery/")[1];
-      if (path) await supabase!.storage.from("gallery").remove([decodeURIComponent(path)]);
     }
   };
   const collectionDraft = useCmsCollectionDraft<GalleryRow>("gallery", loadLiveRows, publishRows);

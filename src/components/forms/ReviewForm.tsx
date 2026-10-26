@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { uploadRules } from "@/config/site";
 import { reviewsService } from "@/services/api";
 import { supabase } from "@/lib/supabase";
+import { cleanupUnreferencedStorageAssets } from "@/services/storageCleanup";
 import { cn } from "@/lib/utils";
 
 const schema = z.object({
@@ -63,9 +64,8 @@ export function ReviewForm() {
         }
 
         setBusy(true);
+        let uploadedProfilePhoto: string | undefined;
         try {
-          let profilePhotoUrl: string | undefined;
-
           if (profilePhoto && supabase) {
             const ext = profilePhoto.name.split(".").pop()?.toLowerCase() || "jpg";
             const path = `${crypto.randomUUID()}.${ext}`;
@@ -76,13 +76,13 @@ export function ReviewForm() {
                 contentType: profilePhoto.type,
               });
             if (uploadError) throw uploadError;
-            profilePhotoUrl = supabase.storage.from("review-photos").getPublicUrl(path).data.publicUrl;
+            uploadedProfilePhoto = supabase.storage.from("review-photos").getPublicUrl(path).data.publicUrl;
           }
 
 await reviewsService.submit({
   ...v,
   rating,
-  ...(profilePhotoUrl ? { profilePhoto: profilePhotoUrl } : {}),
+  ...(uploadedProfilePhoto ? { profilePhoto: uploadedProfilePhoto } : {}),
 });
 
           toast.success("Thank you! Your review is pending approval before it appears publicly.");
@@ -90,6 +90,9 @@ await reviewsService.submit({
           setProfilePhoto(null);
           setRating(5);
         } catch (error: any) {
+          if (uploadedProfilePhoto) {
+            await cleanupUnreferencedStorageAssets([uploadedProfilePhoto]);
+          }
           toast.error(error?.message || "Unable to submit review. Please try again.");
         } finally {
           setBusy(false);

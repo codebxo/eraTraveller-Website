@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { sectionSources } from "@/config/homepageSections";
+import { cleanupUnreferencedStorageAssets } from "@/services/storageCleanup";
 
 export type ContentView = "homepage" | "about" | "services" | "settings";
 
@@ -63,6 +64,12 @@ export function ImageField({
   onChange: (value: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  function changeImage(next: string) {
+    if (value && value !== next) {
+      void cleanupUnreferencedStorageAssets([value]);
+    }
+    onChange(next);
+  }
   async function upload(file: File) {
     if (!supabase) return;
     if (
@@ -81,7 +88,7 @@ export function ImageField({
         .from("gallery")
         .upload(path, file, { contentType: file.type });
       if (error) throw error;
-      onChange(
+      changeImage(
         supabase.storage.from("gallery").getPublicUrl(path).data.publicUrl,
       );
       toast.success("Image uploaded. Save or publish to use it.");
@@ -106,7 +113,7 @@ export function ImageField({
         <Input
           aria-label="Image URL"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => changeImage(event.target.value)}
           placeholder="Image URL"
         />
       </div>
@@ -137,6 +144,12 @@ function VideoField({
   onChange: (value: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  function changeVideo(next: string) {
+    if (value && value !== next) {
+      void cleanupUnreferencedStorageAssets([value]);
+    }
+    onChange(next);
+  }
   async function upload(file: File) {
     if (!supabase) return;
     if (file.type !== "video/mp4" || file.size > 50 * 1024 * 1024) {
@@ -150,7 +163,7 @@ function VideoField({
         .from("gallery")
         .upload(path, file, { contentType: file.type, cacheControl: "3600" });
       if (error) throw error;
-      onChange(supabase.storage.from("gallery").getPublicUrl(path).data.publicUrl);
+      changeVideo(supabase.storage.from("gallery").getPublicUrl(path).data.publicUrl);
       toast.success("Hero video uploaded. Save or publish to use it.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Video upload failed.");
@@ -163,7 +176,7 @@ function VideoField({
       <Input
         aria-label="Background video URL"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => changeVideo(event.target.value)}
         placeholder="/hero.mp4 or https://…"
       />
       <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 py-2 text-xs font-semibold hover:bg-secondary">

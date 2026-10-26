@@ -5,6 +5,7 @@ import { defaultSiteContent } from "@/config/content";
 import { packageSections, applyPackagePlacementOrder, legacyPackagePlacements, starterPackagePlacements, PACKAGE_PLACEMENT_MIGRATION } from "@/config/homepageSections";
 import type { HomepagePlacements, HomepagePackageSection } from "@/types";
 import { contentService } from "@/services/content";
+import { cleanupUnreferencedStorageAssets } from "@/services/storageCleanup";
 import { PackagePlacementFields } from "@/components/admin/PackagePlacementFields";
 import {
   ArrowUpRight,
@@ -996,6 +997,7 @@ function ReviewsManager() {
               <Button
                 variant="outline"
                 onClick={() => {
+                  void cleanupUnreferencedStorageAssets([newReview.profile_photo_url]);
                   setAddingReview(false);
                   setNewReview({
                     name: "",
@@ -1088,6 +1090,7 @@ function ReviewsManager() {
                         size="sm"
                         variant="outline"
                         onClick={() => {
+                          void cleanupUnreferencedStorageAssets([editDraft.profile_photo_url]);
                           setEditingId(null);
                           setEditDraft(null);
                         }}
@@ -1181,6 +1184,12 @@ function ReviewAvatarField({
   onChange: (value: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const changeAvatar = (next: string) => {
+    if (value && value !== next) {
+      void cleanupUnreferencedStorageAssets([value]);
+    }
+    onChange(next);
+  };
   const upload = async (file: File) => {
     if (!supabase) return;
     if (
@@ -1200,7 +1209,7 @@ function ReviewAvatarField({
         .from("review-photos")
         .upload(path, file, { contentType: file.type, upsert: false });
       if (error) throw error;
-      onChange(
+      changeAvatar(
         supabase.storage.from("review-photos").getPublicUrl(path).data.publicUrl,
       );
       toast.success("Avatar uploaded. Save the review to apply it.");
@@ -1232,7 +1241,7 @@ function ReviewAvatarField({
           <Input
             aria-label="Reviewer avatar URL"
             value={value}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => changeAvatar(event.target.value)}
             placeholder="Avatar image URL"
           />
           <div className="flex flex-wrap gap-2">
@@ -1898,34 +1907,40 @@ function PackageEditor({
   const uploadSelectedImages = async () => {
     if (!imageFiles.length) return [];
     const uploaded: string[] = [];
-    for (const file of imageFiles) {
-      if (
-        !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(
-          file.type,
-        ) ||
-        file.size > 5 * 1024 * 1024
-      )
-        throw new Error(
-          "Choose JPG, PNG, WebP or AVIF photos smaller than 5 MB.",
-        );
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const path = `${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase!.storage
-        .from("package-images")
-        .upload(path, file, { upsert: false, contentType: file.type });
-      if (error) throw error;
-      const { data } = supabase!.storage
-        .from("package-images")
-        .getPublicUrl(path);
-      uploaded.push(data.publicUrl);
+    try {
+      for (const file of imageFiles) {
+        if (
+          !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(
+            file.type,
+          ) ||
+          file.size > 5 * 1024 * 1024
+        )
+          throw new Error(
+            "Choose JPG, PNG, WebP or AVIF photos smaller than 5 MB.",
+          );
+        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase!.storage
+          .from("package-images")
+          .upload(path, file, { upsert: false, contentType: file.type });
+        if (error) throw error;
+        const { data } = supabase!.storage
+          .from("package-images")
+          .getPublicUrl(path);
+        uploaded.push(data.publicUrl);
+      }
+    } catch (error) {
+      await cleanupUnreferencedStorageAssets(uploaded);
+      throw error;
     }
     return uploaded;
   };
 
   const handleSave = async (publishNow = false, hide = false) => {
+    let uploaded: string[] = [];
     try {
       setUploadingImages(true);
-      const uploaded = await uploadSelectedImages();
+      uploaded = await uploadSelectedImages();
       const nextValue = {
         ...v,
         images: [...(v.images ?? []), ...uploaded],
@@ -1938,6 +1953,7 @@ function PackageEditor({
       if (publishNow) await onPublish(nextValue, !hide);
       else await onSave(nextValue);
     } catch (e: any) {
+      await cleanupUnreferencedStorageAssets(uploaded);
       toast.error(e.message || "Image upload failed");
     } finally {
       setUploadingImages(false);

@@ -6,6 +6,10 @@ import {
   type CmsCollection,
 } from "@/services/collectionDrafts";
 import { toast } from "sonner";
+import {
+  cleanupUnreferencedStorageAssets,
+  findStoredAssets,
+} from "@/services/storageCleanup";
 
 export function useCmsCollectionDraft<T>(
   collection: CmsCollection,
@@ -15,6 +19,8 @@ export function useCmsCollectionDraft<T>(
   const loadLiveRef = useRef(loadLiveRows);
   const publishRef = useRef(publishRows);
   const dirtyRef = useRef(false);
+  const liveRowsRef = useRef<T[]>([]);
+  const rowsRef = useRef<T[]>([]);
   loadLiveRef.current = loadLiveRows;
   publishRef.current = publishRows;
   const [rows, setRows] = useState<T[]>([]);
@@ -44,7 +50,10 @@ export function useCmsCollectionDraft<T>(
     try {
       const liveRows = await loadLiveRef.current();
       const savedDraft = await readCollectionDraft<T[]>(collection);
-      setRows(savedDraft ?? liveRows);
+      const nextRows = savedDraft ?? liveRows;
+      liveRowsRef.current = liveRows;
+      rowsRef.current = nextRows;
+      setRows(nextRows);
       setReady(true);
       setDirty(false);
       dirtyRef.current = false;
@@ -60,7 +69,19 @@ export function useCmsCollectionDraft<T>(
   }, [collection]);
 
   const changeRows = useCallback((next: T[] | ((current: T[]) => T[])) => {
-    setRows(next);
+    const previousRows = rowsRef.current;
+    const nextRows = typeof next === "function"
+      ? (next as (current: T[]) => T[])(previousRows)
+      : next;
+    rowsRef.current = nextRows;
+    setRows(nextRows);
+    const nextAssets = new Set(
+      findStoredAssets(nextRows).map((asset) => `${asset.bucket}/${asset.path}`),
+    );
+    const removedAssets = findStoredAssets(previousRows).filter(
+      (asset) => !nextAssets.has(`${asset.bucket}/${asset.path}`),
+    );
+    if (removedAssets.length) void cleanupUnreferencedStorageAssets(removedAssets);
     setDirty(true);
     dirtyRef.current = true;
   }, []);
@@ -73,7 +94,12 @@ export function useCmsCollectionDraft<T>(
       }
       setSaving("draft");
       try {
+        const previousDraft = await readCollectionDraft<T[]>(collection);
         await saveCollectionDraft(collection, rowsToSave);
+        if (previousDraft) {
+          await cleanupUnreferencedStorageAssets([previousDraft]);
+        }
+        rowsRef.current = rowsToSave;
         setRows(rowsToSave);
         setDirty(false);
         dirtyRef.current = false;
@@ -99,9 +125,15 @@ export function useCmsCollectionDraft<T>(
       }
       setSaving("publish");
       try {
+        const previousDraft = await readCollectionDraft<T[]>(collection);
+        const previousLive = liveRowsRef.current;
         await publishRef.current(rowsToPublish);
         await deleteCollectionDraft(collection);
-        setRows(await loadLiveRef.current());
+        await cleanupUnreferencedStorageAssets([previousLive, previousDraft]);
+        const liveRows = await loadLiveRef.current();
+        liveRowsRef.current = liveRows;
+        rowsRef.current = liveRows;
+        setRows(liveRows);
         setDirty(false);
         dirtyRef.current = false;
         toast.success("Changes published to the website.");

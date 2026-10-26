@@ -4,6 +4,7 @@ import {
   type SiteContent,
 } from "@/config/content";
 import { supabase } from "@/lib/supabase";
+import { cleanupUnreferencedStorageAssets } from "@/services/storageCleanup";
 
 export const CONTENT_MIGRATION =
   "supabase/migrations/20261023_site_content.sql";
@@ -56,6 +57,10 @@ export const contentService = {
   save: async (content: SiteContent, publish = false): Promise<void> => {
     if (!supabase) throw new Error("Connect Supabase to save website content.");
     const body = parseSiteContent(content);
+    const previous = await supabase
+      .from("site_content")
+      .select("body")
+      .in("id", ["draft", "published"]);
     const rows = publish
       ? [
           { id: "draft", body },
@@ -66,6 +71,11 @@ export const contentService = {
     if (error) {
       if (missingTable(error)) throw new ContentSetupError();
       throw error;
+    }
+    if (!previous.error) {
+      await cleanupUnreferencedStorageAssets(
+        (previous.data ?? []).map((row) => row.body),
+      );
     }
   },
 };
