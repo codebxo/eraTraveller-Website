@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -28,27 +29,28 @@ import {
 } from "@/services/api";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "eraTraveller — Journeys Worth Remembering" },
-      {
-        name: "description",
-        content:
-          "Explore Saudi Arabia, international holidays, Kerala escapes and memorable day tours with eraTraveller. Personal itineraries, flight assistance and comfortable journeys from Riyadh.",
-      },
-      {
-        property: "og:title",
-        content: "eraTraveller — Journeys Worth Remembering",
-      },
-      {
-        property: "og:description",
-        content:
-          "Discover a new favourite place. Thoughtful holidays and personal travel planning with eraTraveller.",
-      },
-      { property: "og:url", content: "https://www.eratraveller.com/" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "eraTraveller — Journeys Worth Remembering" },
+        {
+          name: "description",
+          content:
+            "Explore Saudi Arabia, international holidays, Kerala escapes and memorable day tours with eraTraveller. Personal itineraries, flight assistance and comfortable journeys from Riyadh.",
+        },
+        {
+          property: "og:title",
+          content: "eraTraveller — Journeys Worth Remembering",
+        },
+        {
+          property: "og:description",
+          content:
+            "Discover a new favourite place. Thoughtful holidays and personal travel planning with eraTraveller.",
+        },
+        { property: "og:url", content: "https://www.eratraveller.com/" },
+      ],
+      links: [{ rel: "canonical", href: "https://www.eratraveller.com/" }],
+    }),
   component: Home,
 });
 
@@ -275,6 +277,11 @@ function Home() {
   return (
     <>
       <Hero />
+      {!content.hero.enabled && (
+        <h1 className="sr-only">
+          eraTraveller — Tours, Holidays &amp; Flight Ticketing
+        </h1>
+      )}
       <DiscoveryBar />
       <JourneyFlightOverlay />
       {content.sections

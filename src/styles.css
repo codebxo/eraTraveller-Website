@@ -426,6 +426,18 @@
   opacity: 1;
   transform: none;
 }
+/* Generated pages remain readable before JavaScript runs, or when it is off. */
+html[data-prerendered="true"]:not([data-scroll-ready="true"]) .reveal,
+html[data-prerendered="true"]:not([data-scroll-ready="true"])
+  .motion-word
+  > span {
+  opacity: 1;
+  transform: none;
+}
+html[data-prerendered="true"]:not([data-scroll-ready="true"])
+  .reveal-image-clip {
+  clip-path: none;
+}
 .parallax-image img {
   transform: translate3d(0, var(--image-shift, 0px), 0) scale(1.14);
 }

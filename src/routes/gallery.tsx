@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/Section";
@@ -5,26 +6,29 @@ import { GalleryGrid } from "@/sections/GalleryGrid";
 import { galleryService } from "@/services/api";
 
 export const Route = createFileRoute("/gallery")({
-  head: () => ({
-    meta: [
-      {
-        title:
-          "Travel Gallery — Tours, Hotels & Customer Moments | eraTraveller",
-      },
-      {
-        name: "description",
-        content:
-          "Photos from our tours, destinations, partner hotels, group departures and the travellers who joined us.",
-      },
-      { property: "og:title", content: "Travel Gallery | eraTraveller" },
-      {
-        property: "og:description",
-        content: "Moments from the road, shot by our guides and guests.",
-      },
-      { property: "og:url", content: "https://www.eratraveller.com/gallery" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/gallery" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        {
+          title:
+            "Travel Gallery — Tours, Hotels & Customer Moments | eraTraveller",
+        },
+        {
+          name: "description",
+          content:
+            "Photos from our tours, destinations, partner hotels, group departures and the travellers who joined us.",
+        },
+        { property: "og:title", content: "Travel Gallery | eraTraveller" },
+        {
+          property: "og:description",
+          content: "Moments from the road, shot by our guides and guests.",
+        },
+        { property: "og:url", content: "https://www.eratraveller.com/gallery" },
+      ],
+      links: [
+        { rel: "canonical", href: "https://www.eratraveller.com/gallery" },
+      ],
+    }),
   component: GalleryPage,
 });
 

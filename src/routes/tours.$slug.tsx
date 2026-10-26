@@ -1,3 +1,4 @@
+import { absolutePageUrl, completePageHead, serializeJson } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import {
@@ -28,8 +29,16 @@ import type { TourPackage } from "@/types";
 import { formatPrice } from "@/utils/format";
 
 export const Route = createFileRoute("/tours/$slug")({
-  loader: async ({ params }) => {
-    const pkg = await packagesService.bySlug(params.slug);
+  loader: async ({ params, context }) => {
+    const pkg = await context.queryClient.ensureQueryData({
+      queryKey: ["package", params.slug],
+      queryFn: async () =>
+        import.meta.env.SSR
+          ? (context.queryClient
+              .getQueryData<TourPackage[]>(["packages"])
+              ?.find((pkg) => pkg.slug === params.slug) ?? null)
+          : ((await packagesService.bySlug(params.slug)) ?? null),
+    });
     if (!pkg) throw notFound();
     return { pkg };
   },
@@ -44,33 +53,55 @@ export const Route = createFileRoute("/tours/$slug")({
     }
     const { pkg } = loaderData;
     const title = `${pkg.title} — ${pkg.days} Days / ${pkg.nights} Nights | eraTraveller`;
-    return {
+    return completePageHead({
       meta: [
         { title },
-        { name: "description", content: pkg.shortDescription },
+        {
+          name: "description",
+          content:
+            pkg.shortDescription ||
+            pkg.overview.slice(0, 160) ||
+            `Explore ${pkg.title} with eraTraveller. Enquire about your itinerary and travel dates.`,
+        },
         { property: "og:title", content: title },
         { property: "og:description", content: pkg.shortDescription },
         { property: "og:type", content: "product" },
-        { property: "og:url", content: `https://www.eratraveller.com/tours/${params.slug}` },
+        {
+          property: "og:url",
+          content: `https://www.eratraveller.com/tours/${params.slug}`,
+        },
       ],
-      links: [{ rel: "canonical", href: `https://www.eratraveller.com/tours/${params.slug}` }],
+      links: [
+        {
+          rel: "canonical",
+          href: `https://www.eratraveller.com/tours/${params.slug}`,
+        },
+      ],
       scripts: [
         {
           type: "application/ld+json",
-          children: JSON.stringify({
+          children: serializeJson({
             "@context": "https://schema.org",
             "@type": "TouristTrip",
+            "@id": `${absolutePageUrl(`/tours/${params.slug}`)}#trip`,
+            url: absolutePageUrl(`/tours/${params.slug}`),
+            provider: { "@id": `${absolutePageUrl("/")}#agency` },
             name: pkg.title,
             description: pkg.overview,
             touristType: pkg.categories,
-            itinerary: pkg.itinerary.map((d) => ({
-              "@type": "ListItem",
-              name: d.title,
-            })),
+            itinerary: {
+              "@type": "ItemList",
+              itemListElement: pkg.itinerary.map((d, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: d.title,
+                description: d.description,
+              })),
+            },
           }),
         },
       ],
-    };
+    });
   },
   pendingComponent: () => (
     <div className="mx-auto max-w-7xl px-4 pt-32 pb-20">

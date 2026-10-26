@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHeader } from "@/components/Section";
@@ -13,22 +14,25 @@ export const Route = createFileRoute("/contact")({
         ? search["service"].slice(0, 200)
         : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Contact Us & Plan Your Trip | eraTraveller" },
-      {
-        name: "description",
-        content:
-          "Talk to eraTraveller about holiday packages, flight tickets, private transfers or your next tailor-made journey.",
-      },
-      {
-        property: "og:title",
-        content: "Let's Plan Your Journey | eraTraveller",
-      },
-      { property: "og:url", content: "https://www.eratraveller.com/contact" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/contact" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "Contact Us & Plan Your Trip | eraTraveller" },
+        {
+          name: "description",
+          content:
+            "Talk to eraTraveller about holiday packages, flight tickets, private transfers or your next tailor-made journey.",
+        },
+        {
+          property: "og:title",
+          content: "Let's Plan Your Journey | eraTraveller",
+        },
+        { property: "og:url", content: "https://www.eratraveller.com/contact" },
+      ],
+      links: [
+        { rel: "canonical", href: "https://www.eratraveller.com/contact" },
+      ],
+    }),
   component: ContactPage,
 });
 

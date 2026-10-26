@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, MapPin } from "lucide-react";
@@ -7,29 +8,30 @@ import { destinationsService, packagesService } from "@/services/api";
 import type { Destination } from "@/types";
 
 export const Route = createFileRoute("/destinations")({
-  head: () => ({
-    meta: [
-      { title: "Destinations We Cover | eraTraveller" },
-      {
-        name: "description",
-        content:
-          "Explore destinations and live tour packages from eraTraveller with curated itineraries and local support.",
-      },
-      { property: "og:title", content: "Destinations | eraTraveller" },
-      {
-        property: "og:description",
-        content:
-          "Explore destinations and find the right eraTraveller package for your next trip.",
-      },
-      {
-        property: "og:url",
-        content: "https://www.eratraveller.com/destinations",
-      },
-    ],
-    links: [
-      { rel: "canonical", href: "https://www.eratraveller.com/destinations" },
-    ],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "Destinations We Cover | eraTraveller" },
+        {
+          name: "description",
+          content:
+            "Explore destinations and live tour packages from eraTraveller with curated itineraries and local support.",
+        },
+        { property: "og:title", content: "Destinations | eraTraveller" },
+        {
+          property: "og:description",
+          content:
+            "Explore destinations and find the right eraTraveller package for your next trip.",
+        },
+        {
+          property: "og:url",
+          content: "https://www.eratraveller.com/destinations",
+        },
+      ],
+      links: [
+        { rel: "canonical", href: "https://www.eratraveller.com/destinations" },
+      ],
+    }),
   component: DestinationsPage,
 });
 
