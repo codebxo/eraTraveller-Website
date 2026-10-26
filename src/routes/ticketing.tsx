@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { PageHeader } from "@/components/Section";
@@ -16,27 +17,33 @@ const services = [
 ];
 
 export const Route = createFileRoute("/ticketing")({
-  head: () => ({
-    meta: [
-      { title: "Flight Ticketing & Fare Requests | eraTraveller" },
-      {
-        name: "description",
-        content:
-          "Domestic, international, group, corporate and multi-city flight ticket requests handled by experienced travel consultants. Send your route and get fare options.",
-      },
-      {
-        property: "og:title",
-        content: "Your Journey Starts With The Right Ticket",
-      },
-      {
-        property: "og:description",
-        content:
-          "Send us your route and dates — we compare live fares and reply with the best options.",
-      },
-      { property: "og:url", content: "https://www.eratraveller.com/ticketing" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/ticketing" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "Flight Ticketing & Fare Requests | eraTraveller" },
+        {
+          name: "description",
+          content:
+            "Domestic, international, group, corporate and multi-city flight ticket requests handled by experienced travel consultants. Send your route and get fare options.",
+        },
+        {
+          property: "og:title",
+          content: "Your Journey Starts With The Right Ticket",
+        },
+        {
+          property: "og:description",
+          content:
+            "Send us your route and dates — we compare live fares and reply with the best options.",
+        },
+        {
+          property: "og:url",
+          content: "https://www.eratraveller.com/ticketing",
+        },
+      ],
+      links: [
+        { rel: "canonical", href: "https://www.eratraveller.com/ticketing" },
+      ],
+    }),
   component: TicketingPage,
 });
 

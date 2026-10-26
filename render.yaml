@@ -4,7 +4,35 @@ services:
     name: era-traveller
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
+    headers:
+      - path: /admin
+        name: X-Robots-Tag
+        value: noindex, nofollow
     routes:
       - type: rewrite
-        source: /*
-        destination: /index.html
+        source: /tours/*
+        destination: /tours/*.html
+      - type: rewrite
+        source: /about
+        destination: /about.html
+      - type: rewrite
+        source: /admin
+        destination: /admin.html
+      - type: rewrite
+        source: /contact
+        destination: /contact.html
+      - type: rewrite
+        source: /destinations
+        destination: /destinations.html
+      - type: rewrite
+        source: /gallery
+        destination: /gallery.html
+      - type: rewrite
+        source: /reviews
+        destination: /reviews.html
+      - type: rewrite
+        source: /ticketing
+        destination: /ticketing.html
+      - type: rewrite
+        source: /tours
+        destination: /tours.html

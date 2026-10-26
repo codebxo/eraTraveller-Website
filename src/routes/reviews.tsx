@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Star } from "lucide-react";
@@ -8,23 +9,26 @@ import { reviewsService } from "@/services/api";
 import { formatDate } from "@/utils/format";
 
 export const Route = createFileRoute("/reviews")({
-  head: () => ({
-    meta: [
-      { title: "Traveller Stories & Reviews | eraTraveller" },
-      {
-        name: "description",
-        content:
-          "Read experiences shared by eraTraveller guests and tell us about your own journey.",
-      },
-      { property: "og:title", content: "What Our Happy Travelers Say" },
-      {
-        property: "og:description",
-        content: "Experiences shared by eraTraveller travellers.",
-      },
-      { property: "og:url", content: "https://www.eratraveller.com/reviews" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/reviews" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "Traveller Stories & Reviews | eraTraveller" },
+        {
+          name: "description",
+          content:
+            "Read experiences shared by eraTraveller guests and tell us about your own journey.",
+        },
+        { property: "og:title", content: "What Our Happy Travelers Say" },
+        {
+          property: "og:description",
+          content: "Experiences shared by eraTraveller travellers.",
+        },
+        { property: "og:url", content: "https://www.eratraveller.com/reviews" },
+      ],
+      links: [
+        { rel: "canonical", href: "https://www.eratraveller.com/reviews" },
+      ],
+    }),
   component: ReviewsPage,
 });
 

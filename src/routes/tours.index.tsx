@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/Section";
@@ -28,24 +29,25 @@ export const Route = createFileRoute("/tours/")({
       typeof search["category"] === "string" ? search["category"] : undefined,
     q: typeof search["q"] === "string" ? search["q"] : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Tour Packages — Domestic & International | eraTraveller" },
-      {
-        name: "description",
-        content:
-          "Browse Saudi Arabia, international and Kerala journeys and day experiences. Filter by destination, travel style and price.",
-      },
-      { property: "og:title", content: "Tour Packages | eraTraveller" },
-      {
-        property: "og:description",
-        content:
-          "Explore destinations, compare itineraries and request a tailored quotation.",
-      },
-      { property: "og:url", content: "https://www.eratraveller.com/tours" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/tours" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "Tour Packages — Domestic & International | eraTraveller" },
+        {
+          name: "description",
+          content:
+            "Browse Saudi Arabia, international and Kerala journeys and day experiences. Filter by destination, travel style and price.",
+        },
+        { property: "og:title", content: "Tour Packages | eraTraveller" },
+        {
+          property: "og:description",
+          content:
+            "Explore destinations, compare itineraries and request a tailored quotation.",
+        },
+        { property: "og:url", content: "https://www.eratraveller.com/tours" },
+      ],
+      links: [{ rel: "canonical", href: "https://www.eratraveller.com/tours" }],
+    }),
   component: ToursPage,
 });
 

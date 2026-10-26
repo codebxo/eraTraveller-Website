@@ -1,3 +1,9 @@
+import {
+  absolutePageUrl,
+  completePageHead,
+  LOGO_PREVIEW_URL,
+  serializeJson,
+} from "@/lib/seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -81,35 +87,74 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    head: () => ({
-      meta: [
-        { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "eraTraveller — Tours, Holidays & Flight Ticketing" },
-        {
-          name: "description",
-          content:
-            "Premium tour packages, holiday deals, customised itineraries and flight ticketing for domestic and international travel.",
-        },
-        { property: "og:site_name", content: "eraTraveller" },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "theme-color", content: "#2E0A8C" },
-      ],
-      links: [{ rel: "icon", type: "image/png", href: "/favicon.png" }],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "TravelAgency",
-            name: "eraTraveller",
-            description:
-              "Tours and travels company offering holiday packages, customised itineraries and flight ticketing.",
-          }),
-        },
-      ],
-    }),
+    head: () =>
+      completePageHead({
+        meta: [
+          { title: "eraTraveller — Tours, Holidays & Flight Ticketing" },
+          {
+            name: "description",
+            content:
+              "Premium tour packages, holiday deals, customised itineraries and flight ticketing for domestic and international travel.",
+          },
+          { property: "og:site_name", content: "eraTraveller" },
+          { property: "og:type", content: "website" },
+          {
+            property: "og:title",
+            content: "eraTraveller — Tours, Holidays & Flight Ticketing",
+          },
+          {
+            property: "og:description",
+            content:
+              "Discover Saudi Arabia, international holidays, Kerala escapes and memorable day tours with eraTraveller. Personal travel planning from Riyadh.",
+          },
+          {
+            property: "og:image",
+            content: "https://www.eratraveller.com/og-image.jpg",
+          },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+          {
+            property: "og:image:alt",
+            content: "eraTraveller logo on a white background",
+          },
+          { property: "og:locale", content: "en_US" },
+          { name: "twitter:card", content: "summary_large_image" },
+          {
+            name: "twitter:image",
+            content: "https://www.eratraveller.com/og-image.jpg",
+          },
+          { name: "theme-color", content: "#2E0A8C" },
+        ],
+        links: [{ rel: "icon", type: "image/png", href: "/favicon.png" }],
+        scripts: [
+          {
+            type: "application/ld+json",
+            children: serializeJson({
+              "@context": "https://schema.org",
+              "@type": "TravelAgency",
+              "@id": `${absolutePageUrl("/")}#agency`,
+              name: "eraTraveller",
+              url: absolutePageUrl("/"),
+              telephone: "+966-530986685",
+              email: "sales@eratraveller.com",
+              image: LOGO_PREVIEW_URL,
+              logo: LOGO_PREVIEW_URL,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "Farzdaq Street, Malaz",
+                addressLocality: "Riyadh",
+                addressCountry: "SA",
+              },
+              sameAs: [
+                "https://www.instagram.com/eratraveller.sa",
+                "https://www.facebook.com/Eratraveller.sa/",
+              ],
+              description:
+                "Tours and travels company offering holiday packages, customised itineraries and flight ticketing.",
+            }),
+          },
+        ],
+      }),
     component: RootComponent,
     notFoundComponent: NotFoundComponent,
     errorComponent: ErrorComponent,
@@ -127,6 +172,12 @@ function RootComponent() {
   const isAdmin = useRouterState({
     select: (state) => state.location.pathname.startsWith("/admin"),
   });
+  const isNotFound = useRouterState({
+    select: (state) =>
+      state.matches.some(
+        (match) => match.status === "notFound" || match.globalNotFound,
+      ),
+  });
   useEffect(() => {
     if (isAdmin || !document.querySelector(".brand-intro")) {
       document.getElementById("startup-fallback")?.remove();
@@ -135,7 +186,18 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <HeadContent />
+      {isNotFound ? (
+        <>
+          <title>Page not found | eraTraveller</title>
+          <meta name="robots" content="noindex, follow" />
+          <meta
+            name="description"
+            content="This page could not be found. Explore eraTraveller tours and travel services from the homepage."
+          />
+        </>
+      ) : (
+        <HeadContent />
+      )}
       {!isAdmin && <BrandIntro />}
       {!isAdmin && <Navbar />}
       <main id="main-content" tabIndex={-1}>

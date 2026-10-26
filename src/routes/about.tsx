@@ -1,3 +1,4 @@
+import { completePageHead } from "@/lib/seo";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -15,19 +16,20 @@ import { WhyChooseUs } from "@/sections/WhyChooseUs";
 import { img } from "@/data/images";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About eraTraveller — Our Travel Company" },
-      {
-        name: "description",
-        content:
-          "Meet eraTraveller, your travel team for tailored journeys, holiday packages and flight ticketing.",
-      },
-      { property: "og:title", content: "About eraTraveller" },
-      { property: "og:url", content: "https://www.eratraveller.com/about" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.eratraveller.com/about" }],
-  }),
+  head: () =>
+    completePageHead({
+      meta: [
+        { title: "About eraTraveller — Our Travel Company" },
+        {
+          name: "description",
+          content:
+            "Meet eraTraveller, your travel team for tailored journeys, holiday packages and flight ticketing.",
+        },
+        { property: "og:title", content: "About eraTraveller" },
+        { property: "og:url", content: "https://www.eratraveller.com/about" },
+      ],
+      links: [{ rel: "canonical", href: "https://www.eratraveller.com/about" }],
+    }),
   component: AboutPage,
 });
 
