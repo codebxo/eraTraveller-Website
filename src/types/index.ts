@@ -14,7 +14,14 @@ export interface ItineraryDay {
   description: string;
 }
 
+export type HomepagePackageSection =
+  "saudi" | "international" | "kerala" | "day-tours";
+export type HomepagePlacements = Partial<
+  Record<HomepagePackageSection, number>
+>;
+
 export interface TourPackage {
+  homepagePlacements?: HomepagePlacements;
   id: string;
   slug: string;
   title: string;
@@ -94,7 +101,8 @@ export interface Review {
 }
 
 export type EnquiryType = "tour" | "ticket" | "contact";
-export type EnquiryStatus = "New" | "Contacted" | "Processing" | "Completed" | "Cancelled";
+export type EnquiryStatus =
+  "New" | "Contacted" | "Processing" | "Completed" | "Cancelled";
 
 export interface Enquiry {
   id?: string;

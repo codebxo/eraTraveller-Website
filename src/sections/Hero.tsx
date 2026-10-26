@@ -1,206 +1,100 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, MapPin, Plane, Search, Users } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import hero from "@/assets/hero.jpg";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { enquiriesService } from "@/services/api";
-
-const tourTypes = ["Holiday", "Honeymoon", "Family", "Adventure", "Corporate", "Group"];
+import { useEffect, useRef } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { AnimatedHeading } from "@/components/AnimatedHeading";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import heroPoster from "@/assets/hero.jpg";
 
 export function Hero() {
-  const [form, setForm] = useState({
-    destination: "",
-    date: "",
-    travelers: "2",
-    type: "Holiday",
-    name: "",
-    phone: "",
-    email: "",
-  });
+  const { content } = useSiteContent();
+  const hero = content.hero;
+  const reduceMotion = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (reduceMotion) {
+      video.pause();
+      return;
+    }
+
+    if (hero.video) video.load();
+    void video.play().catch(() => {
+      // Keep the poster visible when autoplay is unavailable.
+    });
+  }, [reduceMotion, hero.video, hero.enabled]);
+
+  if (!hero.enabled) return null;
+
+  const safeHref = (value: string) =>
+    value.startsWith("/") && !value.startsWith("//") ||
+    /^https:\/\//i.test(value)
+      ? value
+      : "/";
 
   return (
-    <section className="relative min-h-[100svh] overflow-hidden">
-      <img
-        src={hero}
-        alt="Aerial view of a tropical island resort at sunset"
-        width={1920}
-        height={1280}
-        fetchPriority="high"
-        className="absolute inset-0 size-full animate-slow-zoom object-cover"
-      />
-      <div className="absolute inset-0 bg-linear-to-br from-primary-deep/78 via-primary-deep/30 to-accent/28" />
-
-      {/* Animated flight route */}
-      <svg
-        className="pointer-events-none absolute inset-0 size-full opacity-40"
-        viewBox="0 0 1200 800"
-        fill="none"
-        aria-hidden
+    <section
+      id="home"
+      aria-label="eraTraveller travel film"
+      className="relative isolate min-h-[calc(100svh-7.25rem)] overflow-hidden bg-primary lg:min-h-[calc(100svh-5.25rem)]"
+    >
+      <video
+        ref={videoRef}
+        className="hero-video-motion absolute inset-0 size-full object-cover"
+        loop
+        muted
+        playsInline
+        preload={reduceMotion ? "none" : "metadata"}
+        poster={hero.poster || heroPoster}
+        aria-hidden="true"
+        tabIndex={-1}
       >
-        <path
-          d="M60 620 C 300 420, 560 500, 780 300 S 1080 180, 1160 140"
-          stroke="currentColor"
-          className="text-primary-foreground"
-          strokeWidth="2"
-          strokeDasharray="10 12"
-          style={{ animation: "dash-move 12s linear infinite" }}
+        {hero.video && <source src={hero.video} type="video/mp4" />}
+      </video>
+      <div
+        aria-hidden="true"
+        className="hero-violet-overlay pointer-events-none absolute inset-0"
+      />
+      <div className="hero-copy-enter relative z-10 mx-auto flex min-h-[inherit] max-w-6xl flex-col items-center justify-center px-5 pt-12 pb-24 text-center text-white sm:px-8 sm:pb-28">
+        <p className="mb-5 inline-flex items-center gap-3 text-[11px] font-bold tracking-[0.28em] text-white/90 uppercase sm:text-sm">
+          <span className="size-1.5 rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]" />
+          {hero.eyebrow}
+          <span className="size-1.5 rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]" />
+        </p>
+        <AnimatedHeading
+          as="h1"
+          text={hero.title}
+          className="mx-auto max-w-5xl text-balance font-display text-4xl leading-[1.08] font-bold tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
         />
-        <circle cx="60" cy="620" r="6" className="fill-current text-accent" />
-        <circle cx="1160" cy="140" r="6" className="fill-current text-accent" />
-      </svg>
-
-      <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-center px-4 pt-28 pb-16 sm:px-6">
-        <div className="max-w-3xl text-primary-foreground">
-          <p className="inline-flex items-center gap-2 rounded-full glass-dark px-4 py-1.5 text-xs font-semibold tracking-widest uppercase">
-            <Plane className="size-3.5" /> Tours • Tickets • Experiences
-          </p>
-          <h1 className="mt-6 font-display text-5xl leading-[1.03] font-extrabold sm:text-6xl lg:text-7xl">
-            Explore. Travel.
-            <br />
-            <span className="text-[oklch(0.86_0.12_10)]">Experience.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-base/relaxed opacity-90 sm:text-lg">
-            Discover unforgettable destinations, carefully designed tour packages, and seamless
-            travel experiences.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button
-              asChild
-              size="lg"
-              className="h-13 rounded-full bg-accent px-7 text-base text-accent-foreground shadow-lift transition-transform hover:scale-[1.03] hover:bg-accent"
-            >
-              <Link to="/tours">
-                Explore Tour Packages <ArrowRight className="ml-1 size-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="h-13 rounded-full border-current/40 bg-transparent px-7 text-base text-primary-foreground hover:bg-primary-foreground/12 hover:text-primary-foreground"
-            >
-              <Link to="/contact">Get a Quote</Link>
-            </Button>
-          </div>
-        </div>
-
-        {/* Enquiry panel */}
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!form.destination.trim() || !form.name.trim() || !form.phone.trim() || !form.email.trim()) {
-              toast.error("Please add your destination and contact details.");
-              return;
-            }
-            await enquiriesService.submit({
-              type: "tour",
-              name: form.name,
-              phone: form.phone,
-              email: form.email,
-              request: `Quick search: ${form.destination}`,
-              payload: { destination: form.destination, travelDate: form.date, travelers: form.travelers, type: form.type },
-            });
-            toast.success("Thanks! A travel consultant will get back to you shortly.");
-          }}
-          className="mt-12 grid gap-3 rounded-3xl glass p-4 shadow-lift sm:grid-cols-2 xl:grid-cols-[1.25fr_1fr_0.75fr_1fr_1fr_1fr_1fr_auto] xl:items-end"
-        >
-          <Field label="Destination" icon={MapPin}>
-            <Input
-              value={form.destination}
-              onChange={(e) => setForm({ ...form, destination: e.target.value })}
-              placeholder="Dubai, Maldives…"
-              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-            />
-          </Field>
-          <Field label="Travel Date" icon={CalendarDays}>
-            <Input
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
-              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-            />
-          </Field>
-          <Field label="Travelers" icon={Users}>
-            <Input
-              type="number"
-              min={1}
-              max={60}
-              value={form.travelers}
-              onChange={(e) => setForm({ ...form, travelers: e.target.value })}
-              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-            />
-          </Field>
-          <Field label="Tour Type" icon={Plane}>
-            <select
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value })}
-              className="h-11 w-full bg-transparent text-sm outline-none"
-            >
-              {tourTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Name" icon={Users}>
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Your name"
-              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-              required
-            />
-          </Field>
-          <Field label="Phone" icon={Users}>
-            <Input
-              type="tel"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="Phone number"
-              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-              required
-            />
-          </Field>
-          <Field label="Email" icon={Users}>
-            <Input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="Email address"
-              className="h-11 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-              required
-            />
-          </Field>
-          <Button
-            type="submit"
-            className="h-13 rounded-2xl brand-gradient px-5 text-primary-foreground transition-transform hover:scale-[1.02] sm:col-span-2 xl:col-span-1"
+        <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-white/85 sm:text-lg lg:text-xl">
+          {hero.description}
+        </p>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <a
+            href={safeHref(hero.primaryHref)}
+            className="brand-gradient inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-deep/25 transition duration-300 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-deep sm:px-7"
           >
-            <Search className="mr-1 size-4" /> Search
-          </Button>
-        </form>
+            {hero.primaryLabel}
+            <ArrowUpRight className="size-4" />
+          </a>
+          <a
+            href={safeHref(hero.secondaryHref)}
+            className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/65 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-deep sm:px-7"
+          >
+            {hero.secondaryLabel}
+          </a>
+        </div>
       </div>
+      <a
+        href="#discovery-planner"
+        aria-label="Scroll to the trip planner"
+        className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-full px-4 py-2 text-[10px] font-semibold tracking-[0.18em] text-white/75 uppercase transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-6"
+      >
+        Plan your escape
+        <ArrowDown className="size-4 motion-safe:animate-bounce" />
+      </a>
     </section>
-  );
-}
-
-function Field({
-  label,
-  icon: Icon,
-  children,
-}: {
-  label: string;
-  icon: React.ElementType;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="rounded-2xl bg-card/85 px-4 py-2 text-left">
-      <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-        <Icon className="size-3" /> {label}
-      </span>
-      {children}
-    </label>
   );
 }

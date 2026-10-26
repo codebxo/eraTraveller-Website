@@ -4,40 +4,93 @@ import { PageHeader } from "@/components/Section";
 import { PackagesExplorer } from "@/sections/PackagesExplorer";
 import { packagesService } from "@/services/api";
 
+type TourSearch = {
+  destination?: string | undefined;
+  region?: string | undefined;
+  category?: string | undefined;
+  q?: string | undefined;
+};
+
 export const Route = createFileRoute("/tours/")({
+  validateSearch: (search: Record<string, unknown>): TourSearch => ({
+    destination:
+      typeof search["destination"] === "string"
+        ? search["destination"]
+        : undefined,
+    region:
+      typeof search["region"] === "string" &&
+      ["saudi", "international", "kerala", "day-tours"].includes(
+        search["region"],
+      )
+        ? search["region"]
+        : undefined,
+    category:
+      typeof search["category"] === "string" ? search["category"] : undefined,
+    q: typeof search["q"] === "string" ? search["q"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Tour Packages — Domestic & International | eraTraveller" },
       {
         name: "description",
         content:
-          "Browse holiday, honeymoon, family, adventure and luxury tour packages with flights, hotels and transfers included. Filter by type and sort by price.",
+          "Browse Saudi Arabia, international and Kerala journeys and day experiences. Filter by destination, travel style and price.",
       },
       { property: "og:title", content: "Tour Packages | eraTraveller" },
       {
         property: "og:description",
-        content: "Domestic and international tour packages with transparent, all-inclusive pricing.",
+        content:
+          "Explore destinations, compare itineraries and request a tailored quotation.",
       },
-      { property: "og:url", content: "/tours" },
+      { property: "og:url", content: "https://www.eratraveller.com/tours" },
     ],
-    links: [{ rel: "canonical", href: "/tours" }],
+    links: [{ rel: "canonical", href: "https://www.eratraveller.com/tours" }],
   }),
   component: ToursPage,
 });
 
 function ToursPage() {
-  const { data, isLoading } = useQuery({ queryKey: ["packages"], queryFn: packagesService.list });
+  const search = Route.useSearch();
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["packages"],
+    queryFn: packagesService.list,
+  });
 
   return (
     <>
       <PageHeader
         eyebrow="Tour Packages"
-        title="Find the trip that fits"
-        intro="Filter by travel style, sort by price and open any package for the full day-by-day itinerary."
+        title="A world of possibilities. Your kind of journey."
+        intro="From Saudi mountain escapes to faraway island days, discover carefully considered journeys and make them your own."
       />
       <div className="section-y">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <PackagesExplorer packages={data ?? []} loading={isLoading} />
+          {isError ? (
+            <div className="rounded-3xl border border-border bg-secondary/30 p-10 text-center">
+              <h2 className="font-display text-xl font-bold text-primary">
+                We couldn't load the journeys
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Please try again or contact our travel team for help planning
+                your trip.
+              </p>
+              <button
+                onClick={() => refetch()}
+                className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+              >
+                Try again
+              </button>
+            </div>
+          ) : (
+            <PackagesExplorer
+              packages={data ?? []}
+              loading={isLoading}
+              initialDestination={search["destination"] ?? ""}
+              initialRegion={search["region"] ?? ""}
+              initialQuery={search["q"] ?? ""}
+              initialCategory={search["category"] ?? ""}
+            />
+          )}
         </div>
       </div>
     </>

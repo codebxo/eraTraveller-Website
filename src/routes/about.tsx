@@ -1,9 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Counter } from "@/components/Counter";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowUpRight,
+  HeartHandshake,
+  Map,
+  MessageCircle,
+  Camera,
+} from "lucide-react";
 import { PageHeader } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
-import { siteConfig } from "@/config/site";
-import parallax from "@/assets/parallax.jpg";
+import { AnimatedHeading } from "@/components/AnimatedHeading";
+import { ParallaxImage } from "@/components/ParallaxImage";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { WhyChooseUs } from "@/sections/WhyChooseUs";
+import { img } from "@/data/images";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -12,69 +21,130 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Who we are: a licensed tours and travels company building tailored itineraries, reliable ticketing and honest pricing for travellers across the region.",
+          "Meet eraTraveller, your travel team for tailored journeys, holiday packages and flight ticketing.",
       },
       { property: "og:title", content: "About eraTraveller" },
-      { property: "og:description", content: "A travel partner, not a booking form." },
-      { property: "og:url", content: "/about" },
+      { property: "og:url", content: "https://www.eratraveller.com/about" },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: "https://www.eratraveller.com/about" }],
   }),
   component: AboutPage,
 });
 
 function AboutPage() {
+  const { content } = useSiteContent();
+  const about = content.about;
   return (
     <>
       <PageHeader
-        eyebrow="About Us"
-        title="A travel partner, not a booking form"
-        intro="We design trips the way we'd want ours designed — realistic pacing, hotels we've slept in, and a consultant who stays reachable while you're away."
+        eyebrow="Our story"
+        title={about.title}
+        intro="A thoughtful itinerary. A helpful conversation. A travel partner who takes care of the details."
       />
-
-      <div className="section-y">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center">
-          <Reveal>
-            <img
-              src={parallax}
-              alt="Traveller looking out over a valley of clouds"
-              loading="lazy"
-              width={1920}
-              height={1080}
-              className="aspect-[4/3] w-full rounded-3xl object-cover shadow-lift"
+      <section className="section-y">
+        <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:items-center">
+          <Reveal variant="left" className="relative pb-12 pr-10 sm:pr-16">
+            <ParallaxImage
+              src={about.image || img.parallax}
+              alt="A traveller enjoying a mountain landscape"
+              width={1000}
+              height={1200}
+              className="aspect-[4/5] w-full rounded-[2rem]"
             />
+            <img
+              src={img.maldives}
+              alt="A quiet island escape"
+              loading="lazy"
+              width={500}
+              height={600}
+              className="absolute right-0 bottom-0 aspect-[4/5] w-[43%] rounded-[1.5rem] border-6 border-background object-cover"
+            />
+            <span className="absolute bottom-16 left-5 inline-flex max-w-[56%] items-center gap-3 rounded-2xl bg-card px-4 py-4 text-primary shadow-lift">
+              <HeartHandshake className="size-7 shrink-0 text-accent" />
+              <span className="text-sm font-bold leading-snug">
+                Your journey.
+                <br />
+                Our care.
+              </span>
+            </span>
           </Reveal>
-          <Reveal delay={120} className="space-y-5 text-base/relaxed text-muted-foreground">
-            <p>
-              {siteConfig.name} started with a simple frustration: travel should not feel like
-              paperwork. We built a small team of consultants who each own their destinations —
-              they've walked the itineraries, negotiated with the hotels and know which day trips
-              are worth the early alarm.
+          <Reveal variant="right" delay={100}>
+            <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+              {about.eyebrow}
             </p>
-            <p>
-              Today we handle everything from a two-night desert weekend to nine-day multi-country
-              rail journeys, plus the flight ticketing that holds it all together. Group,
-              honeymoon, family or corporate — the process is the same: you tell us the shape of
-              the trip, we handle the rest.
-            </p>
-            <p>
-              No inflated "was" prices, no hidden supplements at the airport. Just a clear
-              quotation and a phone number that gets answered.
-            </p>
+            <AnimatedHeading
+              text="Good journeys begin with good people."
+              className="mt-4 font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep sm:text-4xl"
+            />
+            <div className="mt-6 space-y-4 text-sm/relaxed text-muted-foreground sm:text-base/relaxed">
+              {about.paragraphs.map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
+            <Link
+              to="/contact"
+              className="brand-gradient mt-8 inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-xs font-semibold text-primary-foreground transition hover:brightness-110"
+            >
+              Let's plan your next chapter <ArrowUpRight className="size-4" />
+            </Link>
           </Reveal>
         </div>
-      </div>
-
-      <section className="section-y bg-secondary/40">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-4">
-          {siteConfig.stats.map((s) => (
-            <div key={s.label} className="text-center">
-              <p className="font-display text-4xl font-extrabold text-accent sm:text-5xl">
-                <Counter value={s.value} suffix={s.suffix} />
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">{s.label}</p>
-            </div>
-          ))}
+      </section>
+      <section className="section-y bg-secondary/35">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mx-auto mb-10 max-w-xl text-center">
+            <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+              Thoughtful from the start
+            </p>
+            <AnimatedHeading
+              text="A little easier. A lot more memorable."
+              className="mt-3 font-display text-3xl font-bold tracking-tight text-primary-deep sm:text-4xl"
+            />
+          </div>
+          <WhyChooseUs />
+        </div>
+      </section>
+      <section className="section-y">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              {
+                icon: MessageCircle,
+                step: "01",
+                title: "Start with a conversation",
+                text: "Tell us about your dates, favourite places and the way you like to travel.",
+              },
+              {
+                icon: Map,
+                step: "02",
+                title: "Shape your journey",
+                text: "Explore an itinerary and quotation tailored to your plans, with room to make it your own.",
+              },
+              {
+                icon: Camera,
+                step: "03",
+                title: "Go make some memories",
+                text: "With your arrangements in place, look forward to the little moments along the way.",
+              },
+            ].map(({ icon: Icon, step, title, text }, index) => (
+              <Reveal variant="scale" delay={index * 100} key={step}>
+                <div className="h-full rounded-3xl border border-border p-7">
+                  <div className="flex items-center justify-between">
+                    <Icon className="size-6 text-accent" />
+                    <span className="font-display text-3xl font-bold text-primary/10">
+                      {step}
+                    </span>
+                  </div>
+                  <h3 className="mt-6 font-display text-lg font-bold text-primary">
+                    {title}
+                  </h3>
+                  <p className="mt-3 text-sm/relaxed text-muted-foreground">
+                    {text}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
     </>

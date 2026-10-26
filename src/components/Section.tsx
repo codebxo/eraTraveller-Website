@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { cn } from "@/lib/utils";
+import { sectionIcon } from "@/lib/sectionIcons";
 
 export function Section({
   eyebrow,
@@ -19,18 +23,33 @@ export function Section({
 }) {
   return (
     <section id={id} className={cn("section-y", className)}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal className="mb-10 max-w-2xl">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mb-10 max-w-2xl">
           {eyebrow && (
-            <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">
+            <Reveal
+              as="p"
+              variant="left"
+              className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.22em] text-accent uppercase"
+            >
+              <span className="h-px w-7 bg-accent" />
               {eyebrow}
-            </p>
+            </Reveal>
           )}
-          <h2 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-            {title}
-          </h2>
-          {intro && <p className="mt-4 text-base/relaxed text-muted-foreground">{intro}</p>}
-        </Reveal>
+          <AnimatedHeading
+            text={title}
+            className="brand-heading-mark mt-3 font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep sm:text-4xl lg:text-5xl"
+          />
+          {intro && (
+            <Reveal
+              as="p"
+              variant="fade"
+              delay={120}
+              className="mt-4 max-w-xl text-sm/relaxed text-muted-foreground sm:text-base/relaxed"
+            >
+              {intro}
+            </Reveal>
+          )}
+        </div>
         {children}
       </div>
     </section>
@@ -46,14 +65,41 @@ export function PageHeader({
   title: string;
   intro: string;
 }) {
+  const EyebrowIcon = sectionIcon(eyebrow);
   return (
-    <header className="relative overflow-hidden brand-gradient pt-36 pb-20 text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="text-xs font-semibold tracking-[0.22em] uppercase opacity-70">{eyebrow}</p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold sm:text-5xl lg:text-6xl">
-          {title}
-        </h1>
-        <p className="mt-5 max-w-2xl text-base/relaxed opacity-85">{intro}</p>
+    <header className="relative isolate overflow-hidden border-b border-border/70 bg-secondary/45 py-14 sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -right-20 size-96 rounded-full border-[65px] border-primary/[0.025]"
+      />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex items-center gap-2 text-[11px] text-muted-foreground"
+        >
+          <Link to="/" className="transition hover:text-accent">
+            Home
+          </Link>
+          <ChevronRight className="size-3" />
+          <span className="text-primary">{eyebrow}</span>
+        </nav>
+        <p className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.22em] text-accent uppercase">
+          <EyebrowIcon className="size-3.5" aria-hidden="true" />
+          {eyebrow}
+        </p>
+        <AnimatedHeading
+          as="h1"
+          text={title}
+          className="brand-heading-mark mt-4 max-w-4xl font-display text-4xl leading-[1.12] font-bold tracking-tight text-primary-deep sm:text-5xl lg:text-6xl"
+        />
+        <Reveal
+          as="p"
+          delay={160}
+          variant="fade"
+          className="mt-5 max-w-2xl text-sm/relaxed text-muted-foreground sm:text-base/relaxed"
+        >
+          {intro}
+        </Reveal>
       </div>
     </header>
   );

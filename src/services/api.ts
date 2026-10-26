@@ -36,9 +36,10 @@ async function notifyAdmin(type: NotificationType, payload: Record<string, unkno
 
 function mapPackage(row: any): TourPackage {
   return {
+    ...(row.homepage_placements == null ? {} : { homepagePlacements: row.homepage_placements }),
     id: row.id, slug: row.slug, title: row.title, destination: row.destination, country: row.country,
     categories: row.categories ?? [], days: row.days, nights: row.nights, price: Number(row.price),
-    discountPrice: row.discount_price == null ? undefined : Number(row.discount_price), rating: Number(row.rating ?? 0),
+    ...(row.discount_price == null ? {} : { discountPrice: Number(row.discount_price) }), rating: Number(row.rating ?? 0),
     reviewCount: row.review_count ?? 0, popularity: row.popularity ?? 0, createdAt: row.created_at,
     shortDescription: row.short_description ?? "", overview: row.overview ?? "", highlights: row.highlights ?? [],
     images: row.images ?? [], itinerary: row.itinerary ?? [], hotel: row.hotel ?? "", transportation: row.transportation ?? "",
@@ -54,26 +55,6 @@ function mapDestination(row: any): Destination {
 
 function mapGallery(row: any): GalleryImage {
   return { id: row.id, image: row.image, title: row.title ?? "", destination: row.destination ?? "", category: row.category, description: row.description ?? "" };
-}
-
-function destinationsFromPackages(rows: TourPackage[]): Destination[] {
-  const map = new Map<string, Destination>();
-  for (const pkg of rows) {
-    if (!pkg.destination || !pkg.images?.[0]) continue;
-    const key = `${pkg.destination}|${pkg.country}`.toLowerCase();
-    const current = map.get(key);
-    if (current) current.packageCount += 1;
-    else map.set(key, {
-      id: `package-destination-${pkg.id}`,
-      slug: pkg.destination.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-      name: pkg.destination,
-      country: pkg.country,
-      image: pkg.images[0],
-      packageCount: 1,
-      blurb: pkg.shortDescription || `Explore our ${pkg.destination} travel packages.`,
-    });
-  }
-  return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export const packagesService = {
@@ -102,16 +83,9 @@ export const destinationsService = {
   list: async (): Promise<Destination[]> => {
     if (useRestApi) return request("/api/destinations");
     if (useSupabase) {
-      const [destinationResult, packageRows] = await Promise.all([
-        supabase!.from("destinations").select("*").order("name"),
-        packagesService.list(),
-      ]);
-      const stored = destinationResult.error ? [] : (destinationResult.data ?? []).map(mapDestination).filter((d) => d.name && d.image);
-      const derived = destinationsFromPackages(packageRows);
-      const merged = new Map<string, Destination>();
-      for (const d of derived) merged.set(`${d.name}|${d.country}`.toLowerCase(), d);
-      for (const d of stored) merged.set(`${d.name}|${d.country}`.toLowerCase(), d);
-      return Array.from(merged.values()).sort((a, b) => a.name.localeCompare(b.name));
+      const { data, error } = await supabase!.from("destinations").select("*").order("name");
+      if (error) throw error;
+      return (data ?? []).map(mapDestination).filter((destination) => destination.name && destination.image);
     }
     return delay(destinations);
   },
@@ -161,10 +135,16 @@ export const enquiriesService = {
   submit: async (enquiry: Enquiry) => {
     if (useRestApi) return request<{ ok: true }>("/api/enquiries", { method: "POST", body: JSON.stringify(enquiry) });
     if (useSupabase) {
-      await notifyAdmin("quote", enquiry as unknown as Record<string, unknown>);
+      const { error } = await supabase!.from("enquiries").insert({
+        type: enquiry.type, name: enquiry.name, phone: enquiry.phone, email: enquiry.email,
+        request: enquiry.request, payload: enquiry.payload ?? null, status: "New",
+      });
+      if (error) throw error;
+      try { await notifyAdmin("quote", enquiry as unknown as Record<string, unknown>); }
+      catch (notificationError) { console.warn("Enquiry saved; email notification could not be delivered.", notificationError); }
       return { ok: true as const };
     }
-    return delay({ ok: true as const });
+    throw new Error("Online enquiries are temporarily unavailable. Please contact us by phone or WhatsApp.");
   },
 };
 
@@ -172,9 +152,17 @@ export const ticketService = {
   submit: async (payload: TicketRequest) => {
     if (useRestApi) return request<{ ok: true }>("/api/ticket-requests", { method: "POST", body: JSON.stringify(payload) });
     if (useSupabase) {
-      await notifyAdmin("ticket", payload as unknown as Record<string, unknown>);
+      const { error } = await supabase!.from("ticket_requests").insert({
+        from_city: payload.from, to_city: payload.to, departure_date: payload.departureDate,
+        return_date: payload.returnDate ?? null, adults: payload.adults, children: payload.children,
+        infants: payload.infants, trip_type: payload.tripType, name: payload.name, phone: payload.phone,
+        email: payload.email, special_request: payload.specialRequest ?? null, status: "New",
+      });
+      if (error) throw error;
+      try { await notifyAdmin("ticket", payload as unknown as Record<string, unknown>); }
+      catch (notificationError) { console.warn("Flight request saved; email notification could not be delivered.", notificationError); }
       return { ok: true as const };
     }
-    return delay({ ok: true as const });
+    throw new Error("Online flight requests are temporarily unavailable. Please contact us by phone or WhatsApp.");
   },
 };

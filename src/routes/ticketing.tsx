@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Plane } from "lucide-react";
+import { Check } from "lucide-react";
 import { PageHeader } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
 import { TicketForm } from "@/components/forms/TicketForm";
@@ -24,14 +24,18 @@ export const Route = createFileRoute("/ticketing")({
         content:
           "Domestic, international, group, corporate and multi-city flight ticket requests handled by experienced travel consultants. Send your route and get fare options.",
       },
-      { property: "og:title", content: "Your Journey Starts With The Right Ticket" },
+      {
+        property: "og:title",
+        content: "Your Journey Starts With The Right Ticket",
+      },
       {
         property: "og:description",
-        content: "Send us your route and dates — we compare live fares and reply with the best options.",
+        content:
+          "Send us your route and dates — we compare live fares and reply with the best options.",
       },
-      { property: "og:url", content: "/ticketing" },
+      { property: "og:url", content: "https://www.eratraveller.com/ticketing" },
     ],
-    links: [{ rel: "canonical", href: "/ticketing" }],
+    links: [{ rel: "canonical", href: "https://www.eratraveller.com/ticketing" }],
   }),
   component: TicketingPage,
 });
@@ -41,19 +45,30 @@ function TicketingPage() {
     <>
       <PageHeader
         eyebrow="Ticketing"
-        title="Your Journey Starts With The Right Ticket"
-        intro="Tell us where and when. Our consultants compare live availability across airlines and send you the best fare options — no automated booking engine, no surprise fees."
+        title="Good journeys start with the right flight."
+        intro="A quick getaway, an important meeting or a long-awaited reunion. Tell us your route and let our travel team help you find the right fare."
       />
 
       <div className="section-y">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <h2 className="font-display text-2xl font-bold">What we handle</h2>
+            <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+              Every route, thoughtfully arranged
+            </p>
+            <h2 className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep">
+              You choose the destination.
+              <br />
+              We help with the way there.
+            </h2>
+            <p className="mt-4 text-sm/relaxed text-muted-foreground">
+              One-way, return or a little more complicated. Share your plans and
+              our team will compare suitable flight options for you.
+            </p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               {services.map((s, i) => (
                 <Reveal key={s} delay={i * 50}>
                   <li className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
-                    <Plane className="size-5 shrink-0 text-accent" />
+                    <Check className="size-4 shrink-0 text-accent" />
                     <span className="text-sm font-semibold">{s}</span>
                   </li>
                 </Reveal>
@@ -61,8 +76,13 @@ function TicketingPage() {
             </ul>
           </div>
 
-          <div>
-            <h2 className="mb-6 font-display text-2xl font-bold">Ticket enquiry</h2>
+          <div className="rounded-[2rem] border border-border bg-card p-6 shadow-soft sm:p-8">
+            <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
+              Let's get you there
+            </p>
+            <h2 className="mt-3 mb-6 font-display text-2xl font-bold tracking-tight text-primary-deep">
+              Find your next flight
+            </h2>
             <TicketForm />
           </div>
         </div>

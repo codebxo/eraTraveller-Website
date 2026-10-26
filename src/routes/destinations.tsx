@@ -18,11 +18,17 @@ export const Route = createFileRoute("/destinations")({
       { property: "og:title", content: "Destinations | eraTraveller" },
       {
         property: "og:description",
-        content: "Explore destinations and find the right eraTraveller package for your next trip.",
+        content:
+          "Explore destinations and find the right eraTraveller package for your next trip.",
       },
-      { property: "og:url", content: "/destinations" },
+      {
+        property: "og:url",
+        content: "https://www.eratraveller.com/destinations",
+      },
     ],
-    links: [{ rel: "canonical", href: "/destinations" }],
+    links: [
+      { rel: "canonical", href: "https://www.eratraveller.com/destinations" },
+    ],
   }),
   component: DestinationsPage,
 });
@@ -62,8 +68,19 @@ function DestinationsPage() {
         name: pkg.destination,
         country: pkg.country,
         image,
-        packageCount: (existing?.packageCount ?? 0) + (existing ? 0 : packages.filter((p) => p.destination === pkg.destination && p.country === pkg.country).length),
-        blurb: existing?.blurb || pkg.shortDescription || `Explore our ${pkg.destination} travel packages.`,
+        packageCount:
+          (existing?.packageCount ?? 0) +
+          (existing
+            ? 0
+            : packages.filter(
+                (p) =>
+                  p.destination === pkg.destination &&
+                  p.country === pkg.country,
+              ).length),
+        blurb:
+          existing?.blurb ||
+          pkg.shortDescription ||
+          `Explore our ${pkg.destination} travel packages.`,
       });
     });
 
@@ -76,36 +93,65 @@ function DestinationsPage() {
     });
 
     return Array.from(byKey.values())
-      .map((d) => ({ ...d, packageCount: counts.get(`${d.name}|${d.country}`.toLowerCase()) ?? d.packageCount }))
+      .map((d) => ({
+        ...d,
+        packageCount:
+          counts.get(`${d.name}|${d.country}`.toLowerCase()) ?? d.packageCount,
+      }))
       .filter((d) => d.name && d.image)
       .sort((a, b) => a.name.localeCompare(b.name));
   })();
 
-  const loading = destinationsQuery.isLoading && packagesQuery.isLoading;
+  const loading = destinationsQuery.isLoading || packagesQuery.isLoading;
+  const failed = destinationsQuery.isError && packagesQuery.isError;
 
   return (
     <>
       <PageHeader
         eyebrow="Destinations"
-        title="Twenty five countries. One travel team."
-        intro="Explore the destinations we currently serve, see the packages available for each place, and choose your next trip."
+        title="Somewhere new is calling."
+        intro="Golden deserts, green hills, vibrant cities and island shores. Find a place that feels like your next chapter."
       />
 
       <div className="section-y">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          {loading ? (
+          {failed ? (
+            <div className="rounded-3xl border border-border bg-secondary/30 p-10 text-center">
+              <h2 className="font-display text-xl font-bold text-primary">
+                The destinations couldn't load
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Please try again or ask our team about your preferred
+                destination.
+              </p>
+              <button
+                onClick={() => {
+                  destinationsQuery.refetch();
+                  packagesQuery.refetch();
+                }}
+                className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-sm text-primary-foreground"
+              >
+                Try again
+              </button>
+            </div>
+          ) : loading ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-[420px] animate-pulse rounded-3xl bg-secondary" />
+                <div
+                  key={i}
+                  className="h-[420px] animate-pulse rounded-3xl bg-secondary"
+                />
               ))}
             </div>
           ) : destinations.length === 0 ? (
             <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-10 text-center shadow-soft">
               <MapPin className="mx-auto size-10 text-accent" />
-              <h2 className="mt-4 font-display text-2xl font-bold">Destinations are being updated</h2>
+              <h2 className="mt-4 font-display text-2xl font-bold">
+                Destinations are being updated
+              </h2>
               <p className="mt-2 text-muted-foreground">
-                Add a published package with a destination and an image, or add destinations from the
-                Admin area, and they will appear here automatically.
+                Our collection is being refreshed. Tell us where you'd like to
+                go and our team can help you plan a journey around your dates.
               </p>
               <Link
                 to="/tours"
@@ -129,15 +175,23 @@ function DestinationsPage() {
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-primary-deep/90 via-primary-deep/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-6 text-primary-foreground">
-                      <p className="text-xs font-semibold tracking-[0.18em] uppercase opacity-75">{d.country}</p>
-                      <h2 className="mt-1 font-display text-3xl font-bold">{d.name}</h2>
-                      <p className="mt-2 line-clamp-2 text-sm opacity-85">{d.blurb}</p>
+                      <p className="text-xs font-semibold tracking-[0.18em] uppercase opacity-75">
+                        {d.country}
+                      </p>
+                      <h2 className="mt-1 font-display text-3xl font-bold">
+                        {d.name}
+                      </h2>
+                      <p className="mt-2 line-clamp-2 text-sm opacity-85">
+                        {d.blurb}
+                      </p>
                       <div className="mt-4 flex items-center justify-between gap-4">
                         <span className="text-sm font-medium opacity-85">
-                          {d.packageCount} {d.packageCount === 1 ? "package" : "packages"}
+                          {d.packageCount}{" "}
+                          {d.packageCount === 1 ? "package" : "packages"}
                         </span>
                         <Link
                           to="/tours"
+                          search={{ destination: d.name }}
                           className="inline-flex items-center gap-1 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-white"
                         >
                           Explore <ArrowRight className="size-4" />
