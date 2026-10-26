@@ -948,16 +948,18 @@
 }
 @media (min-width: 1160px) {
   .journey-board {
+    max-width: 1160px;
+    margin-inline: auto;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 2rem;
-    padding-top: 5rem;
+    column-gap: 1.75rem;
+    padding-top: 4.5rem;
   }
   .journey-card-shell:nth-child(even),
   .journey-loading:nth-child(even) {
     margin-top: 0;
   }
   .journey-polaroid {
-    height: 430px;
+    height: clamp(320px, 24vw, 360px);
   }
 }
 .journey-message {
