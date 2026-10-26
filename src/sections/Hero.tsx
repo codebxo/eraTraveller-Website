@@ -1,35 +1,61 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import heroPoster from "@/assets/hero.jpg";
+import { HERO_VIDEO_UNAVAILABLE } from "@/lib/startup";
 
 export function Hero() {
   const { content } = useSiteContent();
   const hero = content.hero;
   const reduceMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
+    let cancelled = false;
+    const unavailable = () => {
+      video.pause();
+      video.dataset["playbackFailed"] = "true";
+      setPlaybackFailed(true);
+    };
+    video.addEventListener(HERO_VIDEO_UNAVAILABLE, unavailable);
+    video.addEventListener("error", unavailable, true);
+    delete video.dataset["playbackFailed"];
+    setPlaybackFailed(false);
+
     if (reduceMotion) {
       video.pause();
-      return;
+    } else if (hero.video) {
+      // Only reload when the CMS changes the source; restarting it during mounting causes a pause.
+      if (
+        video.currentSrc &&
+        video.currentSrc !== new URL(hero.video, document.baseURI).href
+      )
+        video.load();
+      void video.play().catch((error: unknown) => {
+        if (
+          !cancelled &&
+          !(error instanceof DOMException && error.name === "AbortError")
+        )
+          video.dispatchEvent(new Event(HERO_VIDEO_UNAVAILABLE));
+      });
     }
 
-    if (hero.video) video.load();
-    void video.play().catch(() => {
-      // Keep the poster visible when autoplay is unavailable.
-    });
+    return () => {
+      cancelled = true;
+      video.removeEventListener(HERO_VIDEO_UNAVAILABLE, unavailable);
+      video.removeEventListener("error", unavailable, true);
+    };
   }, [reduceMotion, hero.video, hero.enabled]);
 
   if (!hero.enabled) return null;
 
   const safeHref = (value: string) =>
-    value.startsWith("/") && !value.startsWith("//") ||
+    (value.startsWith("/") && !value.startsWith("//")) ||
     /^https:\/\//i.test(value)
       ? value
       : "/";
@@ -45,9 +71,14 @@ export function Hero() {
         className="hero-video-motion absolute inset-0 size-full object-cover"
         loop
         muted
+        autoPlay={!reduceMotion && !playbackFailed}
         playsInline
-        preload={reduceMotion ? "none" : "metadata"}
-        poster={hero.poster || heroPoster}
+        preload={reduceMotion ? "none" : "auto"}
+        poster={
+          reduceMotion || playbackFailed
+            ? hero.poster || undefined
+            : undefined
+        }
         aria-hidden="true"
         tabIndex={-1}
       >

@@ -6,6 +6,7 @@ import {
   type CmsCollection,
 } from "@/services/collectionDrafts";
 import { toast } from "sonner";
+import { resolveMediaReferences } from "@/lib/media";
 import {
   cleanupUnreferencedStorageAssets,
   findStoredAssets,
@@ -48,9 +49,9 @@ export function useCmsCollectionDraft<T>(
     setLoading(true);
     setReady(false);
     try {
-      const liveRows = await loadLiveRef.current();
+      const liveRows = resolveMediaReferences(await loadLiveRef.current());
       const savedDraft = await readCollectionDraft<T[]>(collection);
-      const nextRows = savedDraft ?? liveRows;
+      const nextRows = resolveMediaReferences(savedDraft ?? liveRows);
       liveRowsRef.current = liveRows;
       rowsRef.current = nextRows;
       setRows(nextRows);
@@ -130,7 +131,7 @@ export function useCmsCollectionDraft<T>(
         await publishRef.current(rowsToPublish);
         await deleteCollectionDraft(collection);
         await cleanupUnreferencedStorageAssets([previousLive, previousDraft]);
-        const liveRows = await loadLiveRef.current();
+        const liveRows = resolveMediaReferences(await loadLiveRef.current());
         liveRowsRef.current = liveRows;
         rowsRef.current = liveRows;
         setRows(liveRows);

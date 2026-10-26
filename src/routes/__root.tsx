@@ -21,6 +21,7 @@ import { Footer } from "@/components/layout/Footer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Toaster } from "@/components/ui/sonner";
 import { BrandIntro } from "@/components/BrandIntro";
+import { finishStartupIntro } from "@/lib/startup";
 
 function NotFoundComponent() {
   return (
@@ -180,7 +181,7 @@ function RootComponent() {
   });
   useEffect(() => {
     if (isAdmin || !document.querySelector(".brand-intro")) {
-      document.getElementById("startup-fallback")?.remove();
+      finishStartupIntro();
     }
   }, [isAdmin]);
 

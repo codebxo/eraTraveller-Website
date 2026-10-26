@@ -37,11 +37,26 @@ assert(urls.length >= 8, "All public routes must be in the sitemap");
 assert.equal(new Set(urls).size, urls.length, "No duplicate sitemap URLs");
 const origin = new URL(urls[0]).origin;
 const titles = new Set();
+const localMedia = new Map();
 let tourCount = 0;
 for (const url of urls) {
   const response = await get(url);
   assert.equal(response.status, 200, url);
   const html = await response.text();
+  for (const match of html.matchAll(/<(img|video|source)\b[^>]*>/gi)) {
+    const media = attrs(match[0]);
+    for (const field of ["src", "poster"]) {
+      const value = media[field];
+      if (value?.startsWith("/") && !value.startsWith("//")) {
+        localMedia.set(
+          value,
+          match[1].toLowerCase() === "img" || field === "poster"
+            ? "image/"
+            : "video/",
+        );
+      }
+    }
+  }
   const head = headOf(html);
   const titleTags = [...head.matchAll(/<title>([\s\S]*?)<\/title>/gi)];
   assert.equal(titleTags.length, 1, `${url}: one title`);
@@ -184,6 +199,18 @@ for (let offset = 2; offset < jpeg.length;) {
 }
 assert.deepEqual(dimensions, [1200, 630]);
 const assets = await readdir(path.join(directory, "assets"));
+for (const [mediaPath, contentType] of localMedia) {
+  const response = await get(origin + mediaPath, "HEAD");
+  assert.equal(
+    response.status,
+    200,
+    `Published media must exist: ${mediaPath}`,
+  );
+  assert(
+    response.headers.get("content-type")?.startsWith(contentType),
+    `Published media must have the right content type: ${mediaPath}`,
+  );
+}
 for (const ext of [".js", ".css"]) {
   const asset = assets.find((item) => item.endsWith(ext));
   assert(asset, `A ${ext} bundle was built`);

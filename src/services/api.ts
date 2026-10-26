@@ -1,6 +1,7 @@
 import { API_BASE_URL } from "@/config/site";
 import { destinations, gallery, packages, reviews } from "@/data/mock";
 import { supabase } from "@/lib/supabase";
+import { resolveMediaReferences } from "@/lib/media";
 import type { Destination, Enquiry, GalleryImage, Review, TicketRequest, TourPackage } from "@/types";
 
 const useRestApi = Boolean(API_BASE_URL);
@@ -13,7 +14,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return (await res.json()) as T;
+  return resolveMediaReferences((await res.json()) as T);
 }
 
 const delay = <T>(value: T, ms = 180) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
@@ -35,7 +36,7 @@ async function notifyAdmin(type: NotificationType, payload: Record<string, unkno
 }
 
 function mapPackage(row: any): TourPackage {
-  return {
+  return resolveMediaReferences({
     ...(row.homepage_placements == null ? {} : { homepagePlacements: row.homepage_placements }),
     id: row.id, slug: row.slug, title: row.title, destination: row.destination, country: row.country,
     categories: row.categories ?? [], days: row.days, nights: row.nights, price: Number(row.price),
@@ -46,15 +47,15 @@ function mapPackage(row: any): TourPackage {
     flightInfo: row.flight_info ?? "", availability: row.availability ?? "", included: row.included ?? [], excluded: row.excluded ?? [],
     importantInfo: row.important_info ?? [], terms: row.terms ?? [], cancellationPolicy: row.cancellation_policy ?? [],
     faq: row.faq ?? [], featured: Boolean(row.featured), published: Boolean(row.published),
-  };
+  });
 }
 
 function mapDestination(row: any): Destination {
-  return { id: row.id, slug: row.slug, name: row.name, country: row.country ?? "", image: row.image ?? "", packageCount: row.package_count ?? 0, blurb: row.blurb ?? "" };
+  return resolveMediaReferences({ id: row.id, slug: row.slug, name: row.name, country: row.country ?? "", image: row.image ?? "", packageCount: row.package_count ?? 0, blurb: row.blurb ?? "" });
 }
 
 function mapGallery(row: any): GalleryImage {
-  return { id: row.id, image: row.image, title: row.title ?? "", destination: row.destination ?? "", category: row.category, description: row.description ?? "" };
+  return resolveMediaReferences({ id: row.id, image: row.image, title: row.title ?? "", destination: row.destination ?? "", category: row.category, description: row.description ?? "" });
 }
 
 export const packagesService = {
@@ -109,7 +110,7 @@ export const reviewsService = {
     if (useSupabase) {
       const { data, error } = await supabase!.from("reviews").select("*").eq("status", "approved").order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []).map((r: any) => ({ ...r, profilePhoto: r.profile_photo_url, packageName: r.package_name, travelDate: r.travel_date, createdAt: r.created_at }));
+      return resolveMediaReferences((data ?? []).map((r: any) => ({ ...r, profilePhoto: r.profile_photo_url, packageName: r.package_name, travelDate: r.travel_date, createdAt: r.created_at })));
     }
     return delay(reviews.filter((r) => r.status === "approved"));
   },

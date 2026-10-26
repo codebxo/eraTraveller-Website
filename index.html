@@ -12,26 +12,37 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <script>
+      (() => {
+        if (
+          location.pathname.startsWith("/admin") ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
+        document.documentElement.setAttribute("data-intro-pending", "");
+        document.documentElement.setAttribute("data-intro-active", "");
+        // Release the readable page if the application bundle cannot start.
+        setTimeout(() => {
+          if (document.documentElement.hasAttribute("data-intro-pending")) {
+            document.documentElement.removeAttribute("data-intro-pending");
+            document.documentElement.removeAttribute("data-intro-active");
+          }
+        }, 12000);
+      })();
+    </script>
     <style>
-      #startup-fallback {
+      html[data-intro-pending]::before {
+        content: "";
         position: fixed;
         inset: 0;
-        z-index: 99999;
-        display: grid;
-        place-items: center;
-        background: #fff;
-      }
-      #startup-fallback img {
-        display: block;
-        width: min(78vw, 470px);
-        height: auto;
+        z-index: 2147483647;
+        background:
+          radial-gradient(ellipse at 10% 100%, #ed276e06, transparent 50%),
+          radial-gradient(ellipse at 90% 0%, #28008307, transparent 50%), #fff;
       }
     </style>
   </head>
   <body>
-    <div id="startup-fallback" aria-hidden="true">
-      <img src="/src/assets/logo.svg" alt="" />
-    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

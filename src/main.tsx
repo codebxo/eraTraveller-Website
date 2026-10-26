@@ -4,6 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { getRouter } from "./router";
 import "./styles.css";
 import { hydrate } from "@tanstack/react-query";
+import { finishStartupIntro } from "./lib/startup";
 
 const router = getRouter();
 
@@ -33,5 +34,5 @@ async function start() {
 
 void start().catch((error) => {
   console.error("Unable to start the travel website", error);
-  document.getElementById("startup-fallback")?.remove();
+  finishStartupIntro();
 });

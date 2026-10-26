@@ -10,6 +10,17 @@ import hero from "@/assets/hero.jpg";
 const travelPhoto = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=85`;
 
+export const bundledImages: Record<string, string> = {
+  "dubai.jpg": dubai,
+  "maldives.jpg": maldives,
+  "turkey.jpg": turkey,
+  "saudi.jpg": saudi,
+  "thailand.jpg": thailand,
+  "europe.jpg": europe,
+  "parallax.jpg": parallax,
+  "hero.jpg": hero,
+};
+
 export const img = {
   dubai,
   maldives,

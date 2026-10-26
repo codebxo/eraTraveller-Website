@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
 import aboutImage from "@/assets/parallax.jpg";
+import { resolveMediaReferences } from "@/lib/media";
 
 const sectionSchema = z.object({
   id: z.string().min(1),
@@ -340,5 +341,5 @@ export const defaultSiteContent: SiteContent = {
 };
 
 export function parseSiteContent(value: unknown): SiteContent {
-  return siteContentSchema.parse(value);
+  return resolveMediaReferences(siteContentSchema.parse(value));
 }

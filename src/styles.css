@@ -4,7 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* The SVG keeps the original lettering, with one independently timed path per letter. */
+/* Spend animation work on the visible intro while the video prepares behind it. */
+html[data-intro-active] #root > :not(.brand-intro),
+html[data-intro-active] #root > :not(.brand-intro) * {
+  animation-play-state: paused !important;
+}
+
+html[data-intro-active] .hero-copy-enter {
+  animation-play-state: running !important;
+}
+
+/* Each original SVG letter is a static layer; only its HTML wrapper animates. */
 .brand-intro {
   position: fixed;
   inset: 0;
@@ -23,6 +33,8 @@
     radial-gradient(ellipse at 10% 100%, #ed276e06, transparent 50%),
     radial-gradient(ellipse at 90% 0%, #28008307, transparent 50%), #fff;
   color: #280083;
+  contain: layout paint;
+  will-change: opacity;
 }
 
 .brand-intro[open] {
@@ -44,6 +56,11 @@
   text-align: center;
 }
 
+.brand-intro-wordmark {
+  position: relative;
+  aspect-ratio: 2808 / 639;
+}
+
 .brand-intro-wordmark svg {
   display: block;
   width: 100%;
@@ -51,9 +68,12 @@
   overflow: visible;
 }
 
-.brand-intro-wordmark [data-logo-part] > path {
-  transform-box: fill-box;
+.brand-intro-letter {
+  position: absolute;
+  inset: 0;
   transform-origin: center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
   animation: brand-intro-letter 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(140ms + var(--letter-index) * 160ms);
 }
@@ -66,6 +86,7 @@
   letter-spacing: 0.12em;
   color: #6f6488;
   animation: brand-intro-caption 800ms ease-out 2200ms both;
+  will-change: transform, opacity;
 }
 
 .brand-intro-accent {
@@ -76,6 +97,11 @@
   border-radius: 999px;
   background: linear-gradient(90deg, #280083, #ed276e);
   animation: brand-intro-caption 800ms ease-out 2400ms both;
+  will-change: transform, opacity;
+}
+
+.brand-intro[data-waiting="true"] .brand-intro-accent {
+  animation: brand-intro-wait 1200ms ease-in-out infinite;
 }
 
 .brand-intro-skip {
@@ -110,11 +136,11 @@
 @keyframes brand-intro-letter {
   from {
     opacity: 0;
-    transform: translateY(42px) scale(0.97);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -135,8 +161,20 @@
   }
 }
 
+@keyframes brand-intro-wait {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scaleX(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .brand-intro-wordmark [data-logo-part] > path,
+  .brand-intro-letter,
   .brand-intro-caption,
   .brand-intro-accent {
     animation: none;
