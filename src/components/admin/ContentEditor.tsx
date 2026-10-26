@@ -128,6 +128,65 @@ export function ImageField({
   );
 }
 
+function VideoField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  async function upload(file: File) {
+    if (!supabase) return;
+    if (file.type !== "video/mp4" || file.size > 50 * 1024 * 1024) {
+      toast.error("Choose an MP4 video smaller than 50 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const path = `site-content/hero-${crypto.randomUUID()}.mp4`;
+      const { error } = await supabase.storage
+        .from("gallery")
+        .upload(path, file, { contentType: file.type, cacheControl: "3600" });
+      if (error) throw error;
+      onChange(supabase.storage.from("gallery").getPublicUrl(path).data.publicUrl);
+      toast.success("Hero video uploaded. Save or publish to use it.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Video upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
+  return (
+    <div className="space-y-3">
+      <Input
+        aria-label="Background video URL"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="/hero.mp4 or https://…"
+      />
+      <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 py-2 text-xs font-semibold hover:bg-secondary">
+        <Upload className="size-3.5" />
+        {uploading ? "Uploading…" : "Upload MP4 video"}
+        <input
+          disabled={uploading}
+          type="file"
+          accept="video/mp4,.mp4"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            if (file) void upload(file);
+            event.currentTarget.value = "";
+          }}
+        />
+      </label>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Upload an MP4 up to 50 MB or use a video already in the public folder.
+      </p>
+    </div>
+  );
+}
+
 const titles: Record<ContentView, { title: string; description: string }> = {
   homepage: {
     title: "Make a great first impression.",
@@ -377,14 +436,30 @@ export function ContentEditor({
         </div>
       </div>
 
-      {view === "homepage" && section && (
+      {view === "homepage" && (
         <div className="grid gap-5 xl:grid-cols-[250px_1fr]">
           <div className="space-y-1 rounded-2xl border bg-card p-3">
+            <button
+              type="button"
+              onClick={() => setActiveSection("hero")}
+              className={`mb-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${activeSection === "hero" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
+            >
+              <Sparkles className="size-4" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">Homepage hero</span>
+                <span className="mt-1 block text-xs opacity-75">
+                  Main banner and video
+                </span>
+                {!draft.hero.enabled && (
+                  <span className="mt-1 block text-[10px]">Hidden on website</span>
+                )}
+              </span>
+            </button>
             {draft.sections.map((item, index) => (
               <button
                 key={item.id}
                 onClick={() => setActiveSection(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${item.id === section.id ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${item.id === activeSection ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
               >
                 <span className="text-[10px] opacity-50">
                   {String(index + 1).padStart(2, "0")}
@@ -408,6 +483,56 @@ export function ContentEditor({
               </button>
             ))}
           </div>
+          {activeSection === "hero" ? (
+          <div className="space-y-5 rounded-2xl border bg-card p-6">
+            <div className="flex items-center justify-between gap-4 border-b pb-5">
+              <div>
+                <h3 className="font-semibold">Homepage hero</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Control the first section visitors see on the homepage.
+                </p>
+              </div>
+              <Switch
+                aria-label="Show homepage hero"
+                checked={draft.hero.enabled}
+                onCheckedChange={(enabled) =>
+                  change((current) => ({ ...current, hero: { ...current.hero, enabled } }))
+                }
+              />
+            </div>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Field label="Small heading">
+                <Input value={draft.hero.eyebrow} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, eyebrow: event.target.value } }))} />
+              </Field>
+              <Field label="Main heading">
+                <Input value={draft.hero.title} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, title: event.target.value } }))} />
+              </Field>
+              <div className="lg:col-span-2">
+                <Field label="Introduction">
+                  <Textarea rows={3} value={draft.hero.description} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, description: event.target.value } }))} />
+                </Field>
+              </div>
+              <Field label="Background video" hint="The video replaces the current hero video after publishing.">
+                <VideoField value={draft.hero.video} onChange={(video) => change((current) => ({ ...current, hero: { ...current.hero, video } }))} />
+              </Field>
+              <Field label="Video poster image">
+                <ImageField value={draft.hero.poster} onChange={(poster) => change((current) => ({ ...current, hero: { ...current.hero, poster } }))} />
+              </Field>
+              <Field label="Primary button label">
+                <Input value={draft.hero.primaryLabel} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, primaryLabel: event.target.value } }))} />
+              </Field>
+              <Field label="Primary button link" hint="For example: /tours">
+                <Input value={draft.hero.primaryHref} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, primaryHref: event.target.value } }))} />
+              </Field>
+              <Field label="Secondary button label">
+                <Input value={draft.hero.secondaryLabel} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, secondaryLabel: event.target.value } }))} />
+              </Field>
+              <Field label="Secondary button link" hint="For example: /contact">
+                <Input value={draft.hero.secondaryHref} onChange={(event) => change((current) => ({ ...current, hero: { ...current.hero, secondaryHref: event.target.value } }))} />
+              </Field>
+            </div>
+          </div>
+          ) : section && (
           <div className="space-y-5 rounded-2xl border bg-card p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -528,6 +653,7 @@ export function ContentEditor({
               </Button>
             </div>
           </div>
+          )}
         </div>
       )}
 

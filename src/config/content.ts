@@ -21,6 +21,22 @@ const serviceSchema = z.object({
 });
 export const siteContentSchema = z.object({
   tagline: z.string().min(1),
+  hero: z
+    .object({
+      enabled: z.boolean().default(true),
+      eyebrow: z.string().default("Thoughtful travel, beautifully handled"),
+      title: z.string().min(1).default("Journeys worth remembering"),
+      description: z
+        .string()
+        .default("Discover places that stay with you. We plan the details, so you can be there for every moment."),
+      video: z.string().default("/hero.mp4"),
+      poster: z.string().default(""),
+      primaryLabel: z.string().default("Explore holidays"),
+      secondaryLabel: z.string().default("Plan your journey"),
+      primaryHref: z.string().default("/tours"),
+      secondaryHref: z.string().default("/contact"),
+    })
+    .default({}),
   stats: z
     .array(
       z.object({
@@ -61,6 +77,19 @@ const image = (id: string, width = 1000) =>
 
 export const defaultSiteContent: SiteContent = {
   tagline: siteConfig.tagline,
+  hero: {
+    enabled: true,
+    eyebrow: "Thoughtful travel, beautifully handled",
+    title: "Journeys worth remembering",
+    description:
+      "Discover places that stay with you. We plan the details, so you can be there for every moment.",
+    video: "/hero.mp4",
+    poster: "",
+    primaryLabel: "Explore holidays",
+    secondaryLabel: "Plan your journey",
+    primaryHref: "/tours",
+    secondaryHref: "/contact",
+  },
   stats: siteConfig.stats.map((stat) => ({ ...stat })),
   contact: { ...siteConfig.contact },
   social: { ...siteConfig.social },

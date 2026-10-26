@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSiteContent } from "@/hooks/useSiteContent";
 import heroPoster from "@/assets/hero.jpg";
 
 export function Hero() {
+  const { content } = useSiteContent();
+  const hero = content.hero;
   const reduceMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -18,10 +20,19 @@ export function Hero() {
       return;
     }
 
+    if (hero.video) video.load();
     void video.play().catch(() => {
       // Keep the poster visible when autoplay is unavailable.
     });
-  }, [reduceMotion]);
+  }, [reduceMotion, hero.video, hero.enabled]);
+
+  if (!hero.enabled) return null;
+
+  const safeHref = (value: string) =>
+    value.startsWith("/") && !value.startsWith("//") ||
+    /^https:\/\//i.test(value)
+      ? value
+      : "/";
 
   return (
     <section
@@ -36,11 +47,11 @@ export function Hero() {
         muted
         playsInline
         preload={reduceMotion ? "none" : "metadata"}
-        poster={heroPoster}
+        poster={hero.poster || heroPoster}
         aria-hidden="true"
         tabIndex={-1}
       >
-        <source src="/hero.mp4" type="video/mp4" />
+        {hero.video && <source src={hero.video} type="video/mp4" />}
       </video>
       <div
         aria-hidden="true"
@@ -49,32 +60,31 @@ export function Hero() {
       <div className="hero-copy-enter relative z-10 mx-auto flex min-h-[inherit] max-w-6xl flex-col items-center justify-center px-5 pt-12 pb-24 text-center text-white sm:px-8 sm:pb-28">
         <p className="mb-5 inline-flex items-center gap-3 text-[11px] font-bold tracking-[0.28em] text-white/90 uppercase sm:text-sm">
           <span className="size-1.5 rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]" />
-          Thoughtful travel, beautifully handled
+          {hero.eyebrow}
           <span className="size-1.5 rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]" />
         </p>
         <AnimatedHeading
           as="h1"
-          text="Journeys worth remembering"
+          text={hero.title}
           className="mx-auto max-w-5xl text-balance font-display text-4xl leading-[1.08] font-bold tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
         />
         <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-white/85 sm:text-lg lg:text-xl">
-          Discover places that stay with you. We plan the details, so you can be
-          there for every moment.
+          {hero.description}
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          <Link
-            to="/tours"
+          <a
+            href={safeHref(hero.primaryHref)}
             className="brand-gradient inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-deep/25 transition duration-300 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-deep sm:px-7"
           >
-            Explore holidays
+            {hero.primaryLabel}
             <ArrowUpRight className="size-4" />
-          </Link>
-          <Link
-            to="/contact"
+          </a>
+          <a
+            href={safeHref(hero.secondaryHref)}
             className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/65 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-deep sm:px-7"
           >
-            Plan your journey
-          </Link>
+            {hero.secondaryLabel}
+          </a>
         </div>
       </div>
       <a
