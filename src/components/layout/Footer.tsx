@@ -50,7 +50,7 @@ export function Footer() {
   const whatsapp = `https://wa.me/${content.contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hello eraTraveller! I'd like to plan a trip.")}`;
 
   return (
-    <footer className="relative overflow-hidden bg-primary-deep text-primary-foreground">
+    <footer className="relative overflow-hidden rounded-t-[2rem] bg-primary-deep text-primary-foreground sm:rounded-t-[2.75rem]">
       <div
         className="pointer-events-none absolute -top-44 -right-44 size-[440px] rounded-full border border-white/5"
         aria-hidden="true"

@@ -84,6 +84,21 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useRouterState({ select: (state) => state.location.href });
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  function handleLogoClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    setOpen(false);
+    if (pathname !== "/" || window.location.hash !== "#home") return;
+    event.preventDefault();
+    document.getElementById("home")?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }
 
   useEffect(() => setOpen(false), [location]);
 
@@ -156,7 +171,11 @@ export function Navbar() {
       </div>
       <div className="border-b border-border/60 bg-card">
         <div className="nav-main-row mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[5.25rem] lg:px-8 2xl:px-10">
-          <Logo className="mr-auto lg:mr-4" />
+          <Logo
+            hash="home"
+            onClick={handleLogoClick}
+            className="mr-auto lg:mr-4"
+          />
           <nav
             aria-label="Main navigation"
             className="hidden items-stretch gap-0.5 min-[1120px]:flex"
@@ -313,7 +332,7 @@ export function Navbar() {
                 className="flex w-[min(90vw,400px)] flex-col overflow-y-auto border-l-0 p-6 sm:max-w-[400px]"
               >
                 <div className="border-b border-border pt-5 pb-6">
-                  <Logo />
+                  <Logo hash="home" onClick={handleLogoClick} />
                   <SheetTitle className="mt-5 font-display text-xl">
                     Where to next?
                   </SheetTitle>
