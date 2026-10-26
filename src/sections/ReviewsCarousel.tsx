@@ -1,4 +1,4 @@
-import { Pause, Play, Quote, Star } from "lucide-react";
+import { MapPin, Pause, Play, Star } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 import { Reveal } from "@/components/Reveal";
 import { useMotionActivity } from "@/hooks/useMotionActivity";
@@ -101,30 +101,9 @@ function ReviewCard({
       role={duplicate ? undefined : "listitem"}
       aria-hidden={duplicate || undefined}
       inert={duplicate || undefined}
-      className="review-card flex w-[300px] shrink-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-soft sm:w-[360px]"
+      className="review-card flex w-[min(88vw,420px)] shrink-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-soft sm:w-[420px] sm:p-7 lg:w-[440px]"
     >
-      <Quote className="size-7 text-accent/40" aria-hidden="true" />
-      <div
-        className="mt-3 flex gap-0.5"
-        role="img"
-        aria-label={`${r.rating} out of 5 stars`}
-      >
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star
-            key={i}
-            aria-hidden="true"
-            className={
-              i < r.rating
-                ? "size-4 fill-accent text-accent"
-                : "size-4 text-muted"
-            }
-          />
-        ))}
-      </div>
-      <p className="mt-3 flex-1 text-sm/relaxed text-muted-foreground">
-        “{r.text}”
-      </p>
-      <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
+      <div className="flex items-center gap-3">
         {r.profilePhoto ? (
           <img
             src={r.profilePhoto}
@@ -139,13 +118,72 @@ function ReviewCard({
             {r.name.charAt(0).toUpperCase()}
           </div>
         )}
-        <div className="min-w-0">
-          <p className="font-semibold">{r.name}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {r.destination} • {formatDate(r.travelDate)}
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-lg font-bold text-foreground">
+            {r.name}
+          </p>
+          <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground">
+            {r.destination ? (
+              <MapPin className="size-3 shrink-0 text-accent" />
+            ) : null}
+            {r.destination || "eraTraveller guest"}
           </p>
         </div>
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-border/60"
+          aria-label="Google review"
+        >
+          <GoogleMark />
+        </span>
+      </div>
+      <p className="review-card-quote mt-5 flex-1 text-base leading-7 text-foreground/80">
+        “{r.text}”
+      </p>
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/70 pt-4">
+        <div
+          className="flex gap-0.5"
+          role="img"
+          aria-label={`${r.rating} out of 5 stars`}
+        >
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star
+              key={i}
+              aria-hidden="true"
+              className={
+                i < r.rating
+                  ? "size-4 fill-accent text-accent"
+                  : "size-4 text-muted"
+              }
+            />
+          ))}
+        </div>
+        <time className="text-xs font-medium text-muted-foreground">
+          {formatDate(r.travelDate)}
+        </time>
       </div>
     </article>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.75 3.27-8.1Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.94-6.16-4.55H2.18v2.84A11 11 0 0 0 12 23Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.73.12-1.43.34-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.93l3.66-2.84Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 6.32 9.14 4.38 12 4.38Z"
+      />
+    </svg>
   );
 }

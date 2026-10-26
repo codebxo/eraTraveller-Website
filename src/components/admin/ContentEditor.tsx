@@ -10,7 +10,8 @@ import {
   Plus,
   RefreshCw,
   Save,
-  Sparkles,
+  PanelTop,
+  BriefcaseBusiness,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -444,7 +445,7 @@ export function ContentEditor({
               onClick={() => setActiveSection("hero")}
               className={`mb-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${activeSection === "hero" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
             >
-              <Sparkles className="size-4" />
+              <PanelTop className="size-4" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Homepage hero</span>
                 <span className="mt-1 block text-xs opacity-75">
@@ -1073,7 +1074,7 @@ export function ContentEditor({
             </div>
           ) : (
             <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed bg-card p-8 text-center">
-              <Sparkles className="size-9 text-primary/25" />
+              <BriefcaseBusiness className="size-9 text-primary/25" />
               <h3 className="mt-4 font-display text-xl font-bold">
                 Your next service starts here.
               </h3>

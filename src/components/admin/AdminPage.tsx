@@ -27,7 +27,7 @@ import {
   Plus,
   RefreshCw,
   Settings2,
-  Sparkles,
+  BriefcaseBusiness,
   Star,
   Trash2,
   Upload,
@@ -131,7 +131,7 @@ const adminNavigation = [
     icon: Building2,
     group: "Website",
   },
-  { id: "services", label: "Services", icon: Sparkles, group: "Website" },
+  { id: "services", label: "Services", icon: BriefcaseBusiness, group: "Website" },
   { id: "packages", label: "Tour packages", icon: Package, group: "Content" },
   {
     id: "destinations",

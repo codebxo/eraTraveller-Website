@@ -4,7 +4,7 @@ import {
   HeartHandshake,
   Map,
   MessageCircle,
-  Sparkles,
+  Camera,
 } from "lucide-react";
 import { PageHeader } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
@@ -121,7 +121,7 @@ function AboutPage() {
                 text: "Explore an itinerary and quotation tailored to your plans, with room to make it your own.",
               },
               {
-                icon: Sparkles,
+                icon: Camera,
                 step: "03",
                 title: "Go make some memories",
                 text: "With your arrangements in place, look forward to the little moments along the way.",

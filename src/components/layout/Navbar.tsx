@@ -13,7 +13,6 @@ import {
   Menu,
   Phone,
   Plane,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -130,7 +129,7 @@ export function Navbar() {
           </div>
           <div className="flex items-center gap-4">
             <span className="hidden items-center gap-2 opacity-85 md:inline-flex">
-              <Sparkles className="size-3 text-accent" />
+              <Plane className="size-3 text-accent" />
               Your next chapter starts here
             </span>
             <span className="hidden h-3 w-px bg-white/25 md:block" />

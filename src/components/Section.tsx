@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { cn } from "@/lib/utils";
+import { sectionIcon } from "@/lib/sectionIcons";
 
 export function Section({
   eyebrow,
@@ -64,6 +65,7 @@ export function PageHeader({
   title: string;
   intro: string;
 }) {
+  const EyebrowIcon = sectionIcon(eyebrow);
   return (
     <header className="relative isolate overflow-hidden border-b border-border/70 bg-secondary/45 py-14 sm:py-20">
       <div
@@ -82,7 +84,7 @@ export function PageHeader({
           <span className="text-primary">{eyebrow}</span>
         </nav>
         <p className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.22em] text-accent uppercase">
-          <Sparkles className="size-3.5" />
+          <EyebrowIcon className="size-3.5" aria-hidden="true" />
           {eyebrow}
         </p>
         <AnimatedHeading

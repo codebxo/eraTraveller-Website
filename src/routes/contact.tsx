@@ -1,12 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHeader } from "@/components/Section";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Reveal } from "@/components/Reveal";
@@ -117,7 +110,7 @@ function ContactPage() {
               ))}
             </div>
             <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/50 p-5">
-              <Sparkles className="mt-0.5 size-5 shrink-0 text-accent" />
+              <MessageCircle className="mt-0.5 size-5 shrink-0 text-accent" />
               <p className="text-xs/relaxed text-muted-foreground">
                 Every good journey starts with understanding you. Share your
                 travel style, dates and budget, and we'll take it from there.

@@ -10,7 +10,7 @@ import {
   Phone,
   Plane,
   ShieldCheck,
-  Sparkles,
+  Compass,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Reveal } from "@/components/Reveal";
@@ -63,7 +63,7 @@ export function Footer() {
         <div className="flex flex-col justify-between gap-7 border-b border-white/12 py-12 sm:py-16 lg:flex-row lg:items-center">
           <div>
             <p className="mb-4 flex items-center gap-2 text-[10px] font-semibold tracking-[0.24em] text-white/55 uppercase">
-              <Sparkles className="size-3.5 text-accent" />A world of
+              <Compass className="size-3.5 text-accent" />A world of
               possibilities
             </p>
             <AnimatedHeading

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Sparkles } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedHeading } from "@/components/AnimatedHeading";
 import { cn } from "@/lib/utils";
+import { sectionIcon } from "@/lib/sectionIcons";
 
 export function HomeSection({
   id,
@@ -21,13 +21,14 @@ export function HomeSection({
   actions?: ReactNode;
   className?: string;
 }) {
+  const EyebrowIcon = sectionIcon(id);
   return (
     <section id={id} className={cn("home-section scroll-mt-32", className)}>
       <div className="travel-container">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-6 sm:mb-11">
           <div className="max-w-2xl">
             <Reveal as="p" variant="left" className="section-eyebrow">
-              <Sparkles size={13} aria-hidden />
+              <EyebrowIcon size={13} aria-hidden />
               {eyebrow}
             </Reveal>
             <AnimatedHeading
