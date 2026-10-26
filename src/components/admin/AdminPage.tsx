@@ -320,7 +320,7 @@ export function AdminPage() {
     );
   const active = adminNavigation.find((item) => item.id === tab);
   return (
-    <div className="min-h-screen bg-secondary/25 lg:grid lg:grid-cols-[250px_1fr]">
+    <div className="min-h-screen bg-secondary/25 lg:grid lg:grid-cols-[15.625rem_1fr]">
       <aside className="border-b border-border bg-primary px-5 py-6 text-primary-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0">
         <Link to="/" className="block px-3 py-3">
           <span className="font-display text-xl font-extrabold">
@@ -331,7 +331,7 @@ export function AdminPage() {
           </span>
         </Link>
         <nav
-          className="mt-5 flex gap-2 overflow-x-auto lg:block lg:space-y-1"
+          className="no-scrollbar mt-5 flex min-h-0 flex-1 gap-2 overflow-x-auto lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1 lg:space-y-1"
           aria-label="Admin navigation"
         >
           {adminNavigation.map((item, index) => (
@@ -410,7 +410,7 @@ export function AdminPage() {
             </Button>
           </div>
         </header>
-        <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-9 lg:py-10">
+        <div className="mx-auto max-w-[93.75rem] px-5 py-8 sm:px-9 lg:py-10">
           {(["homepage", "about", "services", "settings"] as string[]).includes(
             tab,
           ) ? (
@@ -544,7 +544,7 @@ function DestinationsManager() {
   return (
     <div className="space-y-5">
       <CmsCollectionActions dirty={dirty} saving={saving} onSaveDraft={() => void saveDraft()} onPublish={() => void publish()} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_22.5rem]">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Destinations</CardTitle>
@@ -1695,7 +1695,7 @@ function PackagesManager({
       ) : (
         <CmsCollectionActions dirty={dirty} saving={saving} onSaveDraft={() => void saveDraft()} onPublish={() => void publish()} />
       )}
-      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26.25rem]">
         <Card className="min-w-0">
           <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-3">
             <CardTitle>Packages</CardTitle>

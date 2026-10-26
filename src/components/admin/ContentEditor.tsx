@@ -437,7 +437,7 @@ export function ContentEditor({
       </div>
 
       {view === "homepage" && (
-        <div className="grid gap-5 xl:grid-cols-[250px_1fr]">
+        <div className="grid gap-5 xl:grid-cols-[15.625rem_1fr]">
           <div className="space-y-1 rounded-2xl border bg-card p-3">
             <button
               type="button"
@@ -658,7 +658,7 @@ export function ContentEditor({
       )}
 
       {view === "about" && (
-        <div className="grid gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-[1fr_300px]">
+        <div className="grid gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-[1fr_18.75rem]">
           <div className="space-y-5">
             <Field label="Small heading">
               <Input
@@ -933,7 +933,7 @@ export function ContentEditor({
       )}
 
       {view === "services" && (
-        <div className="grid gap-5 xl:grid-cols-[250px_1fr]">
+        <div className="grid gap-5 xl:grid-cols-[15.625rem_1fr]">
           <div className="space-y-2 rounded-2xl border bg-card p-3">
             {draft.services.map((item) => (
               <button

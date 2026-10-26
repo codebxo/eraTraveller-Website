@@ -160,7 +160,7 @@ export function Navbar() {
           <Logo className="mr-auto lg:mr-4" />
           <nav
             aria-label="Main navigation"
-            className="hidden items-stretch gap-0.5 xl:flex"
+            className="hidden items-stretch gap-0.5 min-[1120px]:flex"
           >
             {mainLinks.slice(0, 1).map(({ label, to, icon: Icon }) => (
               <Link
@@ -304,7 +304,7 @@ export function Navbar() {
                 <button
                   type="button"
                   aria-label="Open navigation menu"
-                  className="grid size-11 place-items-center rounded-full border border-border bg-card text-primary transition-colors hover:bg-secondary xl:hidden"
+                  className="grid size-11 place-items-center rounded-full border border-border bg-card text-primary transition-colors hover:bg-secondary min-[1120px]:hidden"
                 >
                   <Menu className="size-5" />
                 </button>

@@ -177,6 +177,15 @@
   }
 }
 
+/* Keep the public site and CMS comfortably scaled across desktop viewport
+   densities. At 1280px this is 80%; it grows smoothly to the normal 16px scale
+   on wide displays. Mobile layouts retain their original sizing. */
+@media (min-width: 1024px) {
+  html {
+    font-size: clamp(80%, 1vw, 100%);
+  }
+}
+
 @utility brand-gradient {
   background-image: var(--gradient-brand);
 }
@@ -937,7 +946,7 @@
   right: -0.5rem;
   left: auto;
 }
-@media (min-width: 1280px) {
+@media (min-width: 1160px) {
   .journey-board {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 2rem;
