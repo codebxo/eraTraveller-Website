@@ -135,6 +135,41 @@ export function GalleryManager() {
       setUploading(false);
     }
   }
+  async function replaceImage(row: GalleryRow, file?: File) {
+    if (!supabase || !file) return;
+    if (
+      !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(
+        file.type,
+      ) ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      toast.error(`${file.name}: choose a supported image smaller than 5 MB.`);
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(path, file, { contentType: file.type });
+      if (uploadError) throw uploadError;
+
+      const image = supabase.storage.from("gallery").getPublicUrl(path)
+        .data.publicUrl;
+      update(row.id, { image });
+      toast.success("Photo replaced in the draft. Publish to apply it.");
+    } catch (uploadError) {
+      toast.error(
+        uploadError instanceof Error
+          ? uploadError.message
+          : "Could not replace the photo.",
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
   async function remove(row: GalleryRow) {
     if (!supabase || !confirm("Delete this photo from your gallery?")) return;
     changeRows((current) => current.filter((item) => item.id !== row.id));
@@ -215,10 +250,28 @@ export function GalleryManager() {
                 loading="lazy"
                 className="aspect-[3/2] w-full bg-secondary object-cover"
               />
+              <label
+                className={`absolute bottom-3 left-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-background/95 px-3 py-2 text-xs font-semibold text-foreground shadow-sm hover:bg-background ${uploading ? "pointer-events-none opacity-50" : ""}`}
+              >
+                <ImagePlus className="size-3.5" />
+                Change photo
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = "";
+                    if (file) void replaceImage(row, file);
+                  }}
+                />
+              </label>
               <button
                 aria-label={`Delete ${row.title || "photo"}`}
+                disabled={uploading}
                 onClick={() => void remove(row)}
-                className="absolute right-3 top-3 rounded-full bg-background/95 p-2.5 text-destructive shadow-sm hover:bg-background"
+                className="absolute right-3 top-3 rounded-full bg-background/95 p-2.5 text-destructive shadow-sm hover:bg-background disabled:opacity-50"
               >
                 <Trash2 className="size-4" />
               </button>
