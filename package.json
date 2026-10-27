@@ -17,6 +17,8 @@
     "verify:cms:browser": "node scripts/verify-cms-placement-browser.mjs",
     "verify:language:browser": "node scripts/verify-language-browser.mjs",
     "verify:responsive:browser": "node scripts/verify-responsive-browser.mjs",
+    "supabase:healthcheck": "node --env-file-if-exists=.env.local scripts/supabase-healthcheck.mjs",
+    "verify:supabase-healthcheck": "node --test scripts/supabase-healthcheck.test.mjs",
     "format": "prettier --write .",
     "start": "node scripts/serve.mjs"
   },
