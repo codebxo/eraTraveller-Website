@@ -107,8 +107,14 @@ export function Navbar() {
   useEffect(() => setOpen(false), [location]);
 
   useEffect(() => {
-    const onScroll = () =>
-      setScrolled((previous) => window.scrollY > (previous ? 12 : 48));
+    let current = false;
+    const onScroll = () => {
+      const next = window.scrollY > (current ? 12 : 48);
+      if (next !== current) {
+        current = next;
+        setScrolled(next);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

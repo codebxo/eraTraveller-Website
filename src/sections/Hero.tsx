@@ -12,14 +12,18 @@ export function Hero() {
   const { content } = useSiteContent();
   const hero = content.hero;
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playbackFailed, setPlaybackFailed] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    const section = sectionRef.current;
+    if (!video || !section) return;
 
     let cancelled = false;
+    const bounds = section.getBoundingClientRect();
+    let inView = bounds.bottom > 0 && bounds.top < window.innerHeight;
     const unavailable = () => {
       video.pause();
       video.dataset["playbackFailed"] = "true";
@@ -29,16 +33,25 @@ export function Hero() {
     video.addEventListener("error", unavailable, true);
     delete video.dataset["playbackFailed"];
     setPlaybackFailed(false);
+    if (
+      hero.video &&
+      video.currentSrc &&
+      video.currentSrc !== new URL(hero.video, document.baseURI).href
+    )
+      video.load();
 
-    if (reduceMotion) {
-      video.pause();
-    } else if (hero.video) {
-      // Only reload when the CMS changes the source; restarting it during mounting causes a pause.
-      if (
-        video.currentSrc &&
-        video.currentSrc !== new URL(hero.video, document.baseURI).href
-      )
-        video.load();
+    const syncPlayback = () => {
+      const shouldPlay =
+        Boolean(hero.video) &&
+        !reduceMotion &&
+        inView &&
+        !document.hidden &&
+        video.dataset["playbackFailed"] !== "true";
+      if (!shouldPlay) {
+        video.pause();
+        return;
+      }
+      if (!video.paused) return;
       void video.play().catch((error: unknown) => {
         if (
           !cancelled &&
@@ -46,12 +59,25 @@ export function Hero() {
         )
           video.dispatchEvent(new Event(HERO_VIDEO_UNAVAILABLE));
       });
-    }
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        syncPlayback();
+      },
+      { rootMargin: "100px 0px" },
+    );
+    observer.observe(section);
+    document.addEventListener("visibilitychange", syncPlayback);
+    syncPlayback();
 
     return () => {
       cancelled = true;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
       video.removeEventListener(HERO_VIDEO_UNAVAILABLE, unavailable);
       video.removeEventListener("error", unavailable, true);
+      video.pause();
     };
   }, [reduceMotion, hero.video, hero.enabled]);
 
@@ -65,6 +91,7 @@ export function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       aria-label={t("eraTraveller travel film")}
       className="relative isolate min-h-[calc(100svh-7.25rem)] overflow-hidden bg-primary lg:min-h-[calc(100svh-5.25rem)]"

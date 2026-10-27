@@ -14,7 +14,14 @@ export function FloatingContact() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 600);
+    let current = false;
+    const onScroll = () => {
+      const next = window.scrollY > 600;
+      if (next !== current) {
+        current = next;
+        setShowTop(next);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
