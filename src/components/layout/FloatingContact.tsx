@@ -1,9 +1,12 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { ArrowUp, Mail, MessageCircle, Phone, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { cn } from "@/lib/utils";
 
 export function FloatingContact() {
+  const { t } = useLanguage();
+
   const { content } = useSiteContent();
   const [open, setOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
@@ -62,12 +65,12 @@ export function FloatingContact() {
   return (
     <div
       ref={container}
-      className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6"
+      className="fixed end-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:end-6 sm:bottom-6"
     >
       {showTop && !open && (
         <button
           type="button"
-          aria-label="Back to top"
+          aria-label={t("Back to top")}
           onClick={() =>
             window.scrollTo({
               top: 0,
@@ -88,10 +91,10 @@ export function FloatingContact() {
           className="mb-1 w-[min(290px,calc(100vw-32px))] rounded-2xl border border-border bg-card p-3 shadow-lift animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
         >
           <p className="px-3 pt-2 text-xs font-semibold text-primary">
-            A little help planning?
+            {t("A little help planning?")}
           </p>
           <p className="px-3 pt-1 pb-3 text-[11px] text-muted-foreground">
-            Your next adventure starts with a hello.
+            {t("Your next adventure starts with a hello.")}
           </p>
           {actions.map(({ icon: Icon, label, href, external }) => (
             <a
@@ -105,7 +108,7 @@ export function FloatingContact() {
               <span className="grid size-8 place-items-center rounded-full bg-secondary text-primary">
                 <Icon className="size-4" />
               </span>
-              {label}
+              {t(label)}
             </a>
           ))}
         </div>
@@ -114,7 +117,7 @@ export function FloatingContact() {
         ref={trigger}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label={open ? "Close contact options" : "Contact eraTraveller"}
+        aria-label={t(open ? "Close contact options" : "Contact eraTraveller")}
         aria-expanded={open}
         aria-controls={open ? "floating-contact-options" : undefined}
         className={cn(
@@ -124,7 +127,7 @@ export function FloatingContact() {
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         <span className="hidden text-xs font-semibold sm:inline">
-          {open ? "Close" : "Let's talk travel"}
+          {t(open ? "Close" : "Let's talk travel")}
         </span>
       </button>
     </div>

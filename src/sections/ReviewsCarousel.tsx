@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { MapPin, Pause, Play, Star } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 import { Reveal } from "@/components/Reveal";
@@ -6,6 +7,8 @@ import type { Review } from "@/types";
 import { formatDate } from "@/utils/format";
 
 export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
+  const { t } = useLanguage();
+
   const ref = useRef<HTMLDivElement>(null);
   const { active, reducedMotion } = useMotionActivity(ref);
   const [paused, setPaused] = useState(false);
@@ -23,7 +26,7 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
     <div ref={ref}>
       {reviews.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border bg-card/70 p-10 text-center text-sm text-muted-foreground">
-          No approved reviews yet. Be the first to share your experience.
+          {t("No approved reviews yet. Be the first to share your experience.")}
         </div>
       ) : (
         <Reveal variant="fade">
@@ -33,11 +36,13 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
                 type="button"
                 onClick={() => setPaused(!paused)}
                 aria-pressed={paused}
-                aria-label={`${paused ? "Play" : "Pause"} automatic review scrolling`}
+                aria-label={t(
+                  `${paused ? "Play" : "Pause"} automatic review scrolling`,
+                )}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-xs font-semibold text-primary transition-colors hover:bg-secondary"
               >
                 {paused ? <Play size={14} /> : <Pause size={14} />}
-                {paused ? "Play stories" : "Pause stories"}
+                {t(paused ? "Play stories" : "Pause stories")}
               </button>
             </div>
           )}
@@ -45,7 +50,7 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
             className="review-marquee"
             data-loop={canLoop}
             data-moving={active && !paused}
-            aria-label="Traveller reviews"
+            aria-label={t("Traveller reviews")}
             role="region"
             tabIndex={0}
           >
@@ -96,6 +101,8 @@ function ReviewCard({
   review: Review;
   duplicate?: boolean;
 }) {
+  const { t } = useLanguage();
+
   return (
     <article
       role={duplicate ? undefined : "listitem"}
@@ -107,7 +114,7 @@ function ReviewCard({
         {r.profilePhoto ? (
           <img
             src={r.profilePhoto}
-            alt={`${r.name} profile`}
+            alt={t(`${r.name} profile`)}
             loading="lazy"
             width={48}
             height={48}
@@ -115,35 +122,35 @@ function ReviewCard({
           />
         ) : (
           <div className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-primary">
-            {r.name.charAt(0).toUpperCase()}
+            {t(r.name.charAt(0).toUpperCase())}
           </div>
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-lg font-bold text-foreground">
-            {r.name}
+            {t(r.name)}
           </p>
           <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground">
             {r.destination ? (
               <MapPin className="size-3 shrink-0 text-accent" />
             ) : null}
-            {r.destination || "eraTraveller guest"}
+            {t(r.destination || "eraTraveller guest")}
           </p>
         </div>
         <span
           className="grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-border/60"
-          aria-label="Google review"
+          aria-label={t("Google review")}
         >
           <GoogleMark />
         </span>
       </div>
       <p className="review-card-quote mt-5 flex-1 text-base leading-7 text-foreground/80">
-        “{r.text}”
+        “{t(r.text)}”
       </p>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/70 pt-4">
         <div
           className="flex gap-0.5"
           role="img"
-          aria-label={`${r.rating} out of 5 stars`}
+          aria-label={t(`${r.rating} out of 5 stars`)}
         >
           {Array.from({ length: 5 }).map((_, i) => (
             <Star
@@ -158,7 +165,7 @@ function ReviewCard({
           ))}
         </div>
         <time className="text-xs font-medium text-muted-foreground">
-          {formatDate(r.travelDate)}
+          {t(formatDate(r.travelDate))}
         </time>
       </div>
     </article>

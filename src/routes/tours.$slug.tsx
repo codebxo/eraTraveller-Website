@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { absolutePageUrl, completePageHead, serializeJson } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
@@ -112,6 +113,8 @@ export const Route = createFileRoute("/tours/$slug")({
 });
 
 function PackageDetail() {
+  const { t } = useLanguage();
+
   const { pkg } = Route.useLoaderData() as { pkg: TourPackage };
   const { data } = useQuery({
     queryKey: ["package", pkg.slug],
@@ -135,30 +138,30 @@ function PackageDetail() {
       <header className="relative border-b border-border/60 bg-secondary/35 py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <nav
-            aria-label="Breadcrumb"
+            aria-label={t("Breadcrumb")}
             className="mb-6 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground"
           >
-            <Link to="/">Home</Link>
+            <Link to="/">{t("Home")}</Link>
             <ChevronRight className="size-3" />
-            <Link to="/tours">Journeys</Link>
+            <Link to="/tours">{t("Journeys")}</Link>
             <ChevronRight className="size-3" />
-            <span className="text-primary">{tour.destination}</span>
+            <span className="text-primary">{t(tour.destination)}</span>
           </nav>
           <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
-            Your next chapter
+            {t("Your next chapter")}
           </p>
           <h1 className="mt-3 max-w-4xl font-display text-3xl leading-tight font-bold tracking-tight text-primary-deep sm:text-5xl">
-            {tour.title}
+            {t(tour.title)}
           </h1>
           <p className="mt-4 mb-8 max-w-2xl text-sm/relaxed text-muted-foreground">
-            {tour.shortDescription}
+            {t(tour.shortDescription)}
           </p>
           <div className="relative">
             <div
               className="group relative mx-auto aspect-[4/3] sm:aspect-[16/8] w-full overflow-hidden rounded-[1.5rem] bg-muted shadow-lift sm:rounded-[1.75rem]"
               tabIndex={0}
               role="region"
-              aria-label={`${tour.title} photo gallery`}
+              aria-label={t(`${tour.title} photo gallery`)}
               onKeyDown={(e) => {
                 if (tour.images.length && e.key === "ArrowLeft")
                   setActive(
@@ -170,7 +173,7 @@ function PackageDetail() {
             >
               <img
                 src={tour.images[active] || img.parallax}
-                alt={`${tour.title} — ${tour.destination}`}
+                alt={t(`${tour.title} — ${tour.destination}`)}
                 width={1600}
                 height={1000}
                 className="size-full object-cover transition-opacity duration-300"
@@ -186,8 +189,8 @@ function PackageDetail() {
                           (i - 1 + tour.images.length) % tour.images.length,
                       )
                     }
-                    aria-label="Previous image"
-                    className="absolute left-3 top-1/2 grid size-9 -translate-y-1/2 sm:left-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
+                    aria-label={t("Previous image")}
+                    className="absolute start-3 top-1/2 grid size-9 -translate-y-1/2 sm:start-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     <ChevronLeft className="size-5" />
                   </button>
@@ -196,8 +199,8 @@ function PackageDetail() {
                     onClick={() =>
                       setActive((i) => (i + 1) % tour.images.length)
                     }
-                    aria-label="Next image"
-                    className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 sm:right-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
+                    aria-label={t("Next image")}
+                    className="absolute end-3 top-1/2 grid size-9 -translate-y-1/2 sm:end-4 sm:size-10 place-items-center rounded-full bg-white/90 text-foreground shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     <ChevronRight className="size-5" />
                   </button>
@@ -216,7 +219,7 @@ function PackageDetail() {
                     key={src + i}
                     type="button"
                     onClick={() => setActive(i)}
-                    aria-label={`View image ${i + 1}`}
+                    aria-label={t(`View image ${i + 1}`)}
                     aria-current={active === i ? "true" : undefined}
                     className={`relative h-16 w-24 shrink-0 sm:h-20 sm:w-32 snap-start overflow-hidden rounded-xl border-2 bg-muted transition-all duration-200 sm:h-24 sm:w-36 ${
                       active === i
@@ -226,7 +229,7 @@ function PackageDetail() {
                   >
                     <img
                       src={src}
-                      alt={`${tour.title} thumbnail ${i + 1}`}
+                      alt={t(`${tour.title} thumbnail ${i + 1}`)}
                       loading="lazy"
                       width={300}
                       height={200}
@@ -247,17 +250,17 @@ function PackageDetail() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-4" /> {tour.destination}, {tour.country}
+              <MapPin className="size-4" /> {t(tour.destination)},{" "}
+              {t(tour.country)}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="size-4" /> {tour.days} Days /{" "}
-              {tour.nights} Nights
+              <CalendarDays className="size-4" /> {t(`${tour.days} days / ${tour.nights} nights`)}
             </span>
             {tour.rating > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Star className="size-4 fill-accent text-accent" />{" "}
                 {tour.rating}{" "}
-                {tour.reviewCount > 0 ? `(${tour.reviewCount} reviews)` : ""}
+                {t(tour.reviewCount > 0 ? `(${tour.reviewCount} reviews)` : "")}
               </span>
             )}
           </div>
@@ -267,21 +270,21 @@ function PackageDetail() {
                 key={category}
                 className="rounded-full bg-secondary px-3 py-1.5 text-[10px] font-semibold text-primary"
               >
-                {category}
+                {t(category)}
               </span>
             ))}
           </div>
 
           <section className="mt-8">
-            <h2 className="font-display text-2xl font-bold">Overview</h2>
+            <h2 className="font-display text-2xl font-bold">{t("Overview")}</h2>
             <p className="mt-3 text-base/relaxed text-muted-foreground">
-              {tour.overview}
+              {t(tour.overview)}
             </p>
             <ul className="mt-6 grid gap-2 sm:grid-cols-2">
               {tour.highlights.map((h) => (
                 <li key={h} className="flex items-start gap-2 text-sm">
                   <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-                  {h}
+                  {t(h)}
                 </li>
               ))}
             </ul>
@@ -289,24 +292,25 @@ function PackageDetail() {
 
           <section className="mt-12">
             <h2 className="font-display text-2xl font-bold">
-              Day-by-day itinerary
+              {t("Day-by-day itinerary")}
             </h2>
             {tour.itinerary.length === 0 && (
               <p className="mt-4 text-sm text-muted-foreground">
-                Your travel consultant will share a personalised day-by-day
-                itinerary with your quotation.
+                {t(
+                  "Your travel consultant will share a personalised day-by-day itinerary with your quotation.",
+                )}
               </p>
             )}
             <ol className="mt-6 space-y-4">
               {tour.itinerary.map((d) => (
                 <Reveal key={d.day}>
-                  <li className="relative rounded-2xl border border-border bg-card p-5 pl-16">
-                    <span className="absolute top-5 left-5 grid size-8 place-items-center rounded-full brand-gradient text-xs font-bold text-primary-foreground">
+                  <li className="relative rounded-2xl border border-border bg-card p-5 ps-16">
+                    <span className="absolute top-5 start-5 grid size-8 place-items-center rounded-full brand-gradient text-xs font-bold text-primary-foreground">
                       {d.day}
                     </span>
-                    <h3 className="font-semibold">{d.title}</h3>
+                    <h3 className="font-semibold">{t(d.title)}</h3>
                     <p className="mt-1 text-sm/relaxed text-muted-foreground">
-                      {d.description}
+                      {t(d.description)}
                     </p>
                   </li>
                 </Reveal>
@@ -316,20 +320,25 @@ function PackageDetail() {
 
           <section className="mt-12 grid gap-6 sm:grid-cols-2">
             <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-display text-lg font-bold">Included</h3>
+              <h3 className="font-display text-lg font-bold">
+                {t("Included")}
+              </h3>
               <ul className="mt-4 space-y-2">
                 {tour.included.map((x) => (
                   <li
                     key={x}
                     className="flex items-start gap-2 text-sm text-muted-foreground"
                   >
-                    <Check className="mt-0.5 size-4 shrink-0 text-accent" /> {x}
+                    <Check className="mt-0.5 size-4 shrink-0 text-accent" />{" "}
+                    {t(x)}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-display text-lg font-bold">Excluded</h3>
+              <h3 className="font-display text-lg font-bold">
+                {t("Excluded")}
+              </h3>
               <ul className="mt-4 space-y-2">
                 {tour.excluded.map((x) => (
                   <li
@@ -337,7 +346,7 @@ function PackageDetail() {
                     className="flex items-start gap-2 text-sm text-muted-foreground"
                   >
                     <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{" "}
-                    {x}
+                    {t(x)}
                   </li>
                 ))}
               </ul>
@@ -352,32 +361,36 @@ function PackageDetail() {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-display text-2xl font-bold">Good to know</h2>
+            <h2 className="font-display text-2xl font-bold">
+              {t("Good to know")}
+            </h2>
             <Accordion type="single" collapsible className="mt-4">
               <AccordionItem value="important">
-                <AccordionTrigger>Important information</AccordionTrigger>
+                <AccordionTrigger>
+                  {t("Important information")}
+                </AccordionTrigger>
                 <AccordionContent>
                   <List items={tour.importantInfo} />
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="terms">
-                <AccordionTrigger>Terms &amp; conditions</AccordionTrigger>
+                <AccordionTrigger>{t("Terms & conditions")}</AccordionTrigger>
                 <AccordionContent>
                   <List items={tour.terms} />
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="cancel">
-                <AccordionTrigger>Cancellation policy</AccordionTrigger>
+                <AccordionTrigger>{t("Cancellation policy")}</AccordionTrigger>
                 <AccordionContent>
                   <List items={tour.cancellationPolicy} />
                 </AccordionContent>
               </AccordionItem>
               {tour.faq.map((f, i) => (
                 <AccordionItem key={f.question} value={`faq-${i}`}>
-                  <AccordionTrigger>{f.question}</AccordionTrigger>
+                  <AccordionTrigger>{t(f.question)}</AccordionTrigger>
                   <AccordionContent>
                     <p className="text-sm/relaxed text-muted-foreground">
-                      {f.answer}
+                      {t(f.answer)}
                     </p>
                   </AccordionContent>
                 </AccordionItem>
@@ -389,21 +402,21 @@ function PackageDetail() {
         <aside id="enquire" className="lg:sticky lg:top-28 lg:self-start">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-lift">
             <p className="text-xs tracking-widest text-muted-foreground uppercase">
-              Starting from
+              {t("Starting from")}
             </p>
             <p className="mt-1 flex items-end gap-2">
               <span className="font-display text-4xl font-bold tracking-tight text-primary">
-                {formatPrice(price)}
+                {t(formatPrice(price))}
               </span>
               {tour.discountPrice && (
                 <span className="pb-1 text-sm text-muted-foreground line-through">
-                  {formatPrice(tour.price)}
+                  {t(formatPrice(tour.price))}
                 </span>
               )}
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <ShieldCheck className="size-4 text-accent" /> Final inclusions
-              confirmed in your quote
+              <ShieldCheck className="size-4 text-accent" />
+              {t(" Final inclusions confirmed in your quote")}
             </p>
             <div className="mt-6">
               <EnquiryForm
@@ -421,17 +434,18 @@ function PackageDetail() {
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
-                  Keep exploring
+                  {t("Keep exploring")}
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-primary-deep">
-                  More journeys, more possibilities.
+                  {t("More journeys, more possibilities.")}
                 </h2>
               </div>
               <Link
                 to="/tours"
                 className="inline-flex items-center gap-2 text-xs font-semibold text-primary"
               >
-                All journeys <ArrowUpRight className="size-4" />
+                {t("All journeys ")}
+                <ArrowUpRight className="size-4" />
               </Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -447,24 +461,28 @@ function PackageDetail() {
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
+  const { t } = useLanguage();
+
   return (
     <div>
       <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-        {label}
+        {t(label)}
       </p>
       <p className="mt-1 text-sm">
-        {value || "Confirm with your travel consultant"}
+        {t(value || "Confirm with your travel consultant")}
       </p>
     </div>
   );
 }
 
 function List({ items }: { items: string[] }) {
+  const { t } = useLanguage();
+
   return (
     <ul className="space-y-2">
       {items.map((i) => (
         <li key={i} className="text-sm/relaxed text-muted-foreground">
-          • {i}
+          • {t(i)}
         </li>
       ))}
     </ul>

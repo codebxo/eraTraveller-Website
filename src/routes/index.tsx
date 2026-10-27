@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -55,6 +56,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { t } = useLanguage();
+
   const { content } = useSiteContent();
   const packages = useQuery({
     queryKey: ["packages"],
@@ -142,8 +145,8 @@ function Home() {
                 to="/destinations"
                 className="text-sm font-semibold text-primary hover:underline"
               >
-                All destinations{" "}
-                <ArrowUpRight size={15} className="ml-1 inline" />
+                {t("All destinations")}{" "}
+                <ArrowUpRight size={15} className="ms-1 inline" />
               </Link>
             }
           >
@@ -180,8 +183,8 @@ function Home() {
                 rel="noopener noreferrer"
                 className="text-sm font-semibold text-primary hover:underline"
               >
-                Find your retreat{" "}
-                <ArrowUpRight size={15} className="ml-1 inline" />
+                {t("Find your retreat")}{" "}
+                <ArrowUpRight size={15} className="ms-1 inline" />
               </a>
             }
           >
@@ -207,8 +210,8 @@ function Home() {
                 to="/gallery"
                 className="text-sm font-semibold text-primary hover:underline"
               >
-                Explore the gallery{" "}
-                <ArrowUpRight size={15} className="ml-1 inline" />
+                {t("Explore the gallery")}{" "}
+                <ArrowUpRight size={15} className="ms-1 inline" />
               </Link>
             }
           >
@@ -223,7 +226,7 @@ function Home() {
               <div
                 className="grid grid-cols-2 gap-5 sm:grid-cols-3"
                 aria-busy="true"
-                aria-label="Loading gallery"
+                aria-label={t("Loading gallery")}
               >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <div
@@ -247,8 +250,8 @@ function Home() {
                 to="/reviews"
                 className="text-sm font-semibold text-primary hover:underline"
               >
-                Read all stories{" "}
-                <ArrowUpRight size={15} className="ml-1 inline" />
+                {t("Read all stories")}{" "}
+                <ArrowUpRight size={15} className="ms-1 inline" />
               </Link>
             }
           >
@@ -263,7 +266,7 @@ function Home() {
               <div
                 className="h-60 animate-pulse rounded-3xl bg-secondary"
                 aria-busy="true"
-                aria-label="Loading reviews"
+                aria-label={t("Loading reviews")}
               />
             ) : (
               <ReviewsCarousel reviews={reviews.data ?? []} />
@@ -279,7 +282,7 @@ function Home() {
       <Hero />
       {!content.hero.enabled && (
         <h1 className="sr-only">
-          eraTraveller — Tours, Holidays &amp; Flight Ticketing
+          {t("eraTraveller — Tours, Holidays & Flight Ticketing")}
         </h1>
       )}
       <DiscoveryBar />
@@ -301,15 +304,17 @@ function QueryError({
   message: string;
   onRetry: () => void;
 }) {
+  const { t } = useLanguage();
+
   return (
     <div className="rounded-2xl border border-border bg-white p-8 text-center">
-      <p className="text-sm text-muted-foreground">{message}</p>
+      <p className="text-sm text-muted-foreground">{t(message)}</p>
       <button
         type="button"
         onClick={onRetry}
         className="mt-4 text-sm font-semibold text-primary underline"
       >
-        Try again
+        {t("Try again")}
       </button>
     </div>
   );

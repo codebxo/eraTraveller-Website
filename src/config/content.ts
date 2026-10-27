@@ -21,6 +21,9 @@ const serviceSchema = z.object({
   features: z.array(z.string()),
 });
 export const siteContentSchema = z.object({
+  translations: z
+    .object({ ar: z.record(z.string(), z.string()).default({}) })
+    .default({}),
   tagline: z.string().min(1),
   hero: z
     .object({
@@ -29,7 +32,9 @@ export const siteContentSchema = z.object({
       title: z.string().min(1).default("Journeys worth remembering"),
       description: z
         .string()
-        .default("Discover places that stay with you. We plan the details, so you can be there for every moment."),
+        .default(
+          "Discover places that stay with you. We plan the details, so you can be there for every moment.",
+        ),
       video: z.string().default("/hero.mp4"),
       poster: z.string().default(""),
       primaryLabel: z.string().default("Explore holidays"),
@@ -77,6 +82,7 @@ const image = (id: string, width = 1000) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 
 export const defaultSiteContent: SiteContent = {
+  translations: { ar: {} },
   tagline: siteConfig.tagline,
   hero: {
     enabled: true,

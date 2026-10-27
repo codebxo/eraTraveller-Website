@@ -4,6 +4,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html[lang="ar"] {
+  --font-sans: "Noto Sans Arabic", ui-sans-serif, sans-serif;
+  --font-display: "Noto Sans Arabic", ui-sans-serif, sans-serif;
+}
+html[lang="ar"]
+  :is(
+    body,
+    .font-sans,
+    .font-display,
+    h1,
+    h2,
+    h3,
+    h4,
+    button,
+    input,
+    select,
+    textarea
+  ) {
+  font-family: "Noto Sans Arabic", ui-sans-serif, sans-serif;
+}
+.font-arabic {
+  font-family: "Noto Sans Arabic", sans-serif;
+}
+html[dir="rtl"] :is(h1, h2, h3, h4, .font-display) {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+html[dir="rtl"] :is(p, button, label, a, span) {
+  letter-spacing: normal;
+}
+html[dir="rtl"]
+  :is(
+    .lucide-arrow-right,
+    .lucide-arrow-left,
+    .lucide-arrow-up-right,
+    .lucide-chevron-right,
+    .lucide-chevron-left
+  ) {
+  transform: scaleX(-1);
+}
+html[dir="rtl"]
+  :is(
+    a[href^="tel:"],
+    a[href^="mailto:"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"]
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* Spend animation work on the visible intro while the video prepares behind it. */
 html[data-intro-active] #root > :not(.brand-intro),
 html[data-intro-active] #root > :not(.brand-intro) * {
@@ -592,6 +645,9 @@ html[data-prerendered="true"]:not([data-scroll-ready="true"])
   animation: review-drift var(--review-duration, 40s) linear infinite;
   animation-play-state: paused;
 }
+html[dir="rtl"] .review-marquee-track {
+  --review-drift-end: calc(50% + 0.625rem);
+}
 .review-marquee[data-moving="true"][data-loop="true"] .review-marquee-track {
   animation-play-state: running;
 }
@@ -636,7 +692,7 @@ html[data-prerendered="true"]:not([data-scroll-ready="true"])
 }
 @keyframes review-drift {
   to {
-    transform: translateX(calc(-50% - 0.625rem));
+    transform: translateX(var(--review-drift-end, calc(-50% - 0.625rem)));
   }
 }
 @keyframes gallery-photo-in {
@@ -1060,7 +1116,7 @@ html[data-prerendered="true"]:not([data-scroll-ready="true"])
   pointer-events: none;
 }
 .journey-back-title {
-  padding-right: 1.25rem;
+  padding-inline-end: 1.25rem;
 }
 .journey-back-description {
   flex: 1;
@@ -1070,7 +1126,7 @@ html[data-prerendered="true"]:not([data-scroll-ready="true"])
 .journey-close {
   position: absolute;
   top: 0.75rem;
-  right: 0.75rem;
+  inset-inline-end: 0.75rem;
   display: grid;
   place-items: center;
   width: 1.9rem;

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/gallery")({
 });
 
 function GalleryPage() {
+  const { t } = useLanguage();
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["gallery"],
     queryFn: galleryService.list,
@@ -42,7 +45,7 @@ function GalleryPage() {
     <>
       <PageHeader
         eyebrow="Gallery"
-        title="Little moments. Lasting memories."
+        title={t("Little moments. Lasting memories.")}
         intro="A window into the places, landscapes and experiences that make us fall in love with travel."
       />
       <div className="section-y">
@@ -59,13 +62,13 @@ function GalleryPage() {
           ) : isError ? (
             <div className="rounded-3xl border border-border p-12 text-center">
               <p className="text-muted-foreground">
-                The gallery couldn't load. Please try again in a moment.
+                {t("The gallery couldn't load. Please try again in a moment.")}
               </p>
               <button
                 onClick={() => refetch()}
                 className="brand-gradient mt-4 rounded-full px-5 py-2.5 text-sm text-primary-foreground"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           ) : (

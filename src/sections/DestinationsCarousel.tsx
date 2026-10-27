@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { useRef } from "react";
@@ -8,21 +9,27 @@ export function DestinationsCarousel({
 }: {
   destinations: Destination[];
 }) {
+  const { t, isRTL } = useLanguage();
+
   const scroller = useRef<HTMLDivElement>(null);
   const scrollBy = (dir: 1 | -1) =>
-    scroller.current?.scrollBy({ left: dir * 330, behavior: "smooth" });
+    scroller.current?.scrollBy({
+      left: dir * (isRTL ? -1 : 1) * 330,
+      behavior: "smooth",
+    });
 
   return (
     <div className="relative">
       <div className="mb-7 flex items-end justify-between gap-4">
         <p className="max-w-xl text-sm/relaxed text-muted-foreground">
-          From familiar favourites to somewhere entirely new. Follow your
-          curiosity.
+          {t(
+            "From familiar favourites to somewhere entirely new. Follow your curiosity.",
+          )}
         </p>
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
-            aria-label="Previous destinations"
+            aria-label={t("Previous destinations")}
             onClick={() => scrollBy(-1)}
             className="grid size-10 place-items-center rounded-full border border-border bg-card text-primary shadow-sm hover:bg-secondary"
           >
@@ -30,7 +37,7 @@ export function DestinationsCarousel({
           </button>
           <button
             type="button"
-            aria-label="Next destinations"
+            aria-label={t("Next destinations")}
             onClick={() => scrollBy(1)}
             className="grid size-10 place-items-center rounded-full border border-border bg-card text-primary shadow-sm hover:bg-secondary"
           >
@@ -44,11 +51,12 @@ export function DestinationsCarousel({
           <div>
             <MapPin className="mx-auto size-8 text-accent" />
             <h3 className="mt-3 font-display text-xl font-bold">
-              Destinations coming soon
+              {t("Destinations coming soon")}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Our travel team is preparing new places to explore. Get in touch
-              to plan a personalised journey.
+              {t(
+                "Our travel team is preparing new places to explore. Get in touch to plan a personalised journey.",
+              )}
             </p>
           </div>
         </div>
@@ -66,7 +74,7 @@ export function DestinationsCarousel({
             >
               <img
                 src={d.image}
-                alt={`${d.name}, ${d.country}`}
+                alt={t(`${d.name}, ${d.country}`)}
                 loading="lazy"
                 width={600}
                 height={750}
@@ -75,17 +83,18 @@ export function DestinationsCarousel({
               <div className="absolute inset-0 bg-linear-to-t from-primary-deep/90 via-primary-deep/15 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5 text-primary-foreground">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] opacity-75">
-                  {d.country}
+                  {t(d.country)}
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-bold">
-                  {d.name}
+                  {t(d.name)}
                 </h3>
                 <p className="mt-1 text-sm opacity-80">
                   {d.packageCount}{" "}
-                  {d.packageCount === 1 ? "package" : "packages"}
+                  {t(d.packageCount === 1 ? "package" : "packages")}
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-white opacity-100">
-                  Explore <ArrowRight className="size-4" />
+                  {t("Explore ")}
+                  <ArrowRight className="size-4" />
                 </span>
               </div>
             </Link>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 /** Keeps native touch/keyboard scrolling, and pauses while a visitor is reading. */
 export function useRailAutoplay(
@@ -7,6 +8,7 @@ export function useRailAutoplay(
   count: number,
   enabled: boolean,
 ) {
+  const { isRTL } = useLanguage();
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
   useEffect(() => {
@@ -24,11 +26,14 @@ export function useRailAutoplay(
         const card = node.firstElementChild as HTMLElement | null;
         const gap = parseFloat(getComputedStyle(node).columnGap) || 24;
         const atEnd =
-          node.scrollLeft + node.clientWidth >= node.scrollWidth - 8;
+          Math.abs(node.scrollLeft) + node.clientWidth >= node.scrollWidth - 8;
         node.scrollTo({
           left: atEnd
             ? 0
-            : node.scrollLeft + (card?.offsetWidth ?? node.clientWidth) + gap,
+            : (isRTL ? -1 : 1) *
+              (Math.abs(node.scrollLeft) +
+                (card?.offsetWidth ?? node.clientWidth) +
+                gap),
           behavior: "smooth",
         });
         schedule();
@@ -85,6 +90,6 @@ export function useRailAutoplay(
       node.removeEventListener("scroll", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [ref, count, enabled, paused, reducedMotion]);
+  }, [ref, count, enabled, paused, reducedMotion, isRTL]);
   return { paused, setPaused, reducedMotion };
 }

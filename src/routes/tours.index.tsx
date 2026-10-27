@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -52,6 +53,8 @@ export const Route = createFileRoute("/tours/")({
 });
 
 function ToursPage() {
+  const { t } = useLanguage();
+
   const search = Route.useSearch();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["packages"],
@@ -62,7 +65,7 @@ function ToursPage() {
     <>
       <PageHeader
         eyebrow="Tour Packages"
-        title="A world of possibilities. Your kind of journey."
+        title={t("A world of possibilities. Your kind of journey.")}
         intro="From Saudi mountain escapes to faraway island days, discover carefully considered journeys and make them your own."
       />
       <div className="section-y">
@@ -70,17 +73,18 @@ function ToursPage() {
           {isError ? (
             <div className="rounded-3xl border border-border bg-secondary/30 p-10 text-center">
               <h2 className="font-display text-xl font-bold text-primary">
-                We couldn't load the journeys
+                {t("We couldn't load the journeys")}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Please try again or contact our travel team for help planning
-                your trip.
+                {t(
+                  "Please try again or contact our travel team for help planning your trip.",
+                )}
               </p>
               <button
                 onClick={() => refetch()}
                 className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           ) : (

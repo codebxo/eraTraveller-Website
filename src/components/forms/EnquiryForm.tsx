@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -30,6 +31,8 @@ export function EnquiryForm({
   submitLabel = "Request This Package",
   compact,
 }: EnquiryFormProps) {
+  const { t } = useLanguage();
+
   const [values, setValues] = useState({
     name: "",
     phone: "",
@@ -40,8 +43,9 @@ export function EnquiryForm({
   });
   const [busy, setBusy] = useState(false);
 
-  const set = (key: keyof typeof values) => (e: { target: { value: string } }) =>
-    setValues((v) => ({ ...v, [key]: e.target.value }));
+  const set =
+    (key: keyof typeof values) => (e: { target: { value: string } }) =>
+      setValues((v) => ({ ...v, [key]: e.target.value }));
 
   return (
     <form
@@ -50,7 +54,9 @@ export function EnquiryForm({
         e.preventDefault();
         const parsed = schema.safeParse(values);
         if (!parsed.success) {
-          toast.error(parsed.error.issues[0]?.message ?? "Please check the form.");
+          toast.error(
+            t(parsed.error.issues[0]?.message ?? "Please check the form."),
+          );
           return;
         }
         setBusy(true);
@@ -61,12 +67,28 @@ export function EnquiryForm({
             phone: values.phone,
             email: values.email,
             request: context || "General enquiry",
-            payload: { travelDate: values.travelDate, travelers: values.travelers, message: values.message },
+            payload: {
+              travelDate: values.travelDate,
+              travelers: values.travelers,
+              message: values.message,
+            },
           });
-          toast.success("Enquiry received. We'll reply within 24 hours.");
-          setValues({ name: "", phone: "", email: "", travelDate: "", travelers: "2", message: "" });
+          toast.success(t("Enquiry received. We'll reply within 24 hours."));
+          setValues({
+            name: "",
+            phone: "",
+            email: "",
+            travelDate: "",
+            travelers: "2",
+            message: "",
+          });
         } catch (error: any) {
-          toast.error(error?.message || "Unable to submit your quote request. Please try again.");
+          toast.error(
+            t(
+              error?.message ||
+                "Unable to submit your quote request. Please try again.",
+            ),
+          );
         } finally {
           setBusy(false);
         }
@@ -74,11 +96,17 @@ export function EnquiryForm({
     >
       <div className={compact ? "grid gap-4" : "grid gap-4 sm:grid-cols-2"}>
         <div className="grid gap-2">
-          <Label htmlFor="eq-name">Name</Label>
-          <Input id="eq-name" value={values.name} onChange={set("name")} maxLength={80} required />
+          <Label htmlFor="eq-name">{t("Name")}</Label>
+          <Input
+            id="eq-name"
+            value={values.name}
+            onChange={set("name")}
+            maxLength={80}
+            required
+          />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="eq-phone">Phone</Label>
+          <Label htmlFor="eq-phone">{t("Phone")}</Label>
           <Input
             id="eq-phone"
             type="tel"
@@ -90,7 +118,7 @@ export function EnquiryForm({
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="eq-email">Email</Label>
+          <Label htmlFor="eq-email">{t("Email")}</Label>
           <Input
             id="eq-email"
             type="email"
@@ -102,11 +130,16 @@ export function EnquiryForm({
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="eq-date">Travel date</Label>
-          <Input id="eq-date" type="date" value={values.travelDate} onChange={set("travelDate")} />
+          <Label htmlFor="eq-date">{t("Travel date")}</Label>
+          <Input
+            id="eq-date"
+            type="date"
+            value={values.travelDate}
+            onChange={set("travelDate")}
+          />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="eq-travelers">Number of travelers</Label>
+          <Label htmlFor="eq-travelers">{t("Number of travelers")}</Label>
           <Input
             id="eq-travelers"
             type="number"
@@ -119,14 +152,16 @@ export function EnquiryForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="eq-message">Message</Label>
+        <Label htmlFor="eq-message">{t("Message")}</Label>
         <Textarea
           id="eq-message"
           rows={4}
           maxLength={1000}
           value={values.message}
           onChange={set("message")}
-          placeholder="Tell us about your plans, preferred hotels, or anything special."
+          placeholder={t(
+            "Tell us about your plans, preferred hotels, or anything special.",
+          )}
         />
       </div>
 
@@ -135,10 +170,12 @@ export function EnquiryForm({
         disabled={busy}
         className="h-12 brand-gradient text-primary-foreground transition-transform hover:scale-[1.01]"
       >
-        {busy ? "Sending…" : submitLabel}
+        {t(busy ? "Sending…" : submitLabel)}
       </Button>
       <p className="text-xs text-muted-foreground">
-        We reply by phone or email within one business day. Your details are never shared.
+        {t(
+          "We reply by phone or email within one business day. Your details are never shared.",
+        )}
       </p>
     </form>
   );

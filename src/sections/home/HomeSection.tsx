@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedHeading } from "@/components/AnimatedHeading";
@@ -21,6 +22,8 @@ export function HomeSection({
   actions?: ReactNode;
   className?: string;
 }) {
+  const { t } = useLanguage();
+
   const EyebrowIcon = sectionIcon(id);
   return (
     <section id={id} className={cn("home-section scroll-mt-32", className)}>
@@ -29,7 +32,7 @@ export function HomeSection({
           <div className="max-w-2xl">
             <Reveal as="p" variant="left" className="section-eyebrow">
               <EyebrowIcon size={13} aria-hidden />
-              {eyebrow}
+              {t(eyebrow)}
             </Reveal>
             <AnimatedHeading
               text={title}
@@ -42,7 +45,7 @@ export function HomeSection({
                 delay={120}
                 className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base"
               >
-                {description}
+                {t(description)}
               </Reveal>
             )}
           </div>

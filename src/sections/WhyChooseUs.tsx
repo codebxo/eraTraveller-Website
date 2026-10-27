@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import {
   BadgeCheck,
   Headphones,
@@ -54,6 +55,8 @@ const reasons = [
 ];
 
 export function WhyChooseUs() {
+  const { t } = useLanguage();
+
   return (
     <div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -63,9 +66,9 @@ export function WhyChooseUs() {
               <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-primary transition-colors duration-500 group-hover:brand-gradient group-hover:text-primary-foreground">
                 <r.icon className="size-5" />
               </span>
-              <h3 className="mt-5 text-base font-bold">{r.title}</h3>
+              <h3 className="mt-5 text-base font-bold">{t(r.title)}</h3>
               <p className="mt-2 text-sm/relaxed text-muted-foreground">
-                {r.text}
+                {t(r.text)}
               </p>
             </div>
           </Reveal>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronsRight } from "lucide-react";
 import logoArtwork from "@/assets/logo.svg?raw";
@@ -25,6 +26,8 @@ function shouldPlayIntro() {
 
 /** A welcome on each full page load, separate from route navigation. */
 export function BrandIntro() {
+  const { t } = useLanguage();
+
   const [visible, setVisible] = useState(shouldPlayIntro);
   const [leaving, setLeaving] = useState(false);
   const [waiting, setWaiting] = useState(false);
@@ -88,7 +91,7 @@ export function BrandIntro() {
       className="brand-intro"
       data-leaving={leaving}
       data-waiting={waiting}
-      aria-label="Welcome to eraTraveller"
+      aria-label={t("Welcome to eraTraveller")}
       onCancel={(event) => {
         event.preventDefault();
         requestExit.current();
@@ -108,14 +111,16 @@ export function BrandIntro() {
             />
           ))}
         </div>
-        <p className="brand-intro-caption">Your next journey starts here.</p>
+        <p className="brand-intro-caption">
+          {t("Your next journey starts here.")}
+        </p>
         <span className="brand-intro-accent" aria-hidden="true" />
       </div>
       <button
         type="button"
         className="brand-intro-skip"
-        aria-label="Skip intro"
-        title="Skip intro"
+        aria-label={t("Skip intro")}
+        title={t("Skip intro")}
         onClick={() => requestExit.current()}
       >
         <ChevronsRight className="size-3.5" aria-hidden="true" />

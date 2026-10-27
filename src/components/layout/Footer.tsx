@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -40,6 +41,8 @@ const serviceLinks = [
 ] as const;
 
 export function Footer() {
+  const { t } = useLanguage();
+
   const { content } = useSiteContent();
   const visibleServiceLinks = serviceLinks.filter(
     (link) =>
@@ -52,27 +55,28 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden rounded-t-[2rem] bg-primary-deep text-primary-foreground sm:rounded-t-[2.75rem]">
       <div
-        className="pointer-events-none absolute -top-44 -right-44 size-[440px] rounded-full border border-white/5"
+        className="pointer-events-none absolute -top-44 -end-44 size-[440px] rounded-full border border-white/5"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -top-32 -right-32 size-[344px] rounded-full border border-white/5"
+        className="pointer-events-none absolute -top-32 -end-32 size-[344px] rounded-full border border-white/5"
         aria-hidden="true"
       />
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-7 border-b border-white/12 py-12 sm:py-16 lg:flex-row lg:items-center">
           <div>
             <p className="mb-4 flex items-center gap-2 text-[10px] font-semibold tracking-[0.24em] text-white/55 uppercase">
-              <Compass className="size-3.5 text-accent" />A world of
-              possibilities
+              <Compass className="size-3.5 text-accent" />
+              {t("A world of possibilities")}
             </p>
             <AnimatedHeading
               text="Your next story starts somewhere."
               className="footer-heading font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[42px]"
             />
             <p className="mt-4 max-w-xl text-sm/7 text-white/60">
-              Tell us what you've been dreaming of. We'll take care of the
-              journey.
+              {t(
+                "Tell us what you've been dreaming of. We'll take care of the journey.",
+              )}
             </p>
           </div>
           <Button
@@ -80,8 +84,8 @@ export function Footer() {
             className="brand-gradient h-13 w-fit shrink-0 rounded-full border border-white/20 px-7 font-semibold text-white shadow-none transition hover:-translate-y-1 hover:brightness-110"
           >
             <Link to="/contact">
-              Let's make it happen
-              <ArrowUpRight className="ml-3 size-4" />
+              {t("Let's make it happen")}
+              <ArrowUpRight className="ms-3 size-4" />
             </Link>
           </Button>
         </div>
@@ -89,8 +93,10 @@ export function Footer() {
           <Reveal variant="up">
             <Logo invert className="mb-5" />
             <p className="max-w-xs text-sm/7 text-white/60">
-              {content.tagline} Thoughtful itineraries, personal service, and
-              experiences that stay with you long after you return.
+              {t(content.tagline)}
+              {t(
+                " Thoughtful itineraries, personal service, and experiences that stay with you long after you return.",
+              )}
             </p>
             <div className="mt-6 flex gap-2.5">
               {[
@@ -110,7 +116,7 @@ export function Footer() {
                   <a
                     key={label}
                     href={href}
-                    aria-label={`Follow eraTraveller on ${label}`}
+                    aria-label={t(`Follow eraTraveller on ${label}`)}
                     target="_blank"
                     rel="noreferrer noopener"
                     className="grid size-10 place-items-center rounded-full border border-white/15 text-white/70 transition-all hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -120,7 +126,7 @@ export function Footer() {
                 ))}
               <a
                 href={whatsapp}
-                aria-label="Chat with eraTraveller on WhatsApp"
+                aria-label={t("Chat with eraTraveller on WhatsApp")}
                 target="_blank"
                 rel="noreferrer noopener"
                 className="grid size-10 place-items-center rounded-full border border-white/15 text-white/70 transition-all hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -131,7 +137,7 @@ export function Footer() {
           </Reveal>
           <Reveal variant="up" delay={80}>
             <h3 className="text-xs font-semibold tracking-[0.15em] text-white uppercase">
-              Explore
+              {t("Explore")}
             </h3>
             <ul className="mt-6 space-y-3.5 text-[13px] text-white/60">
               {exploreLinks.map((item) => (
@@ -140,7 +146,7 @@ export function Footer() {
                     to={item.to}
                     className="inline-flex items-center gap-2 transition-colors hover:text-white"
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               ))}
@@ -149,14 +155,14 @@ export function Footer() {
                   to="/ticketing"
                   className="transition-colors hover:text-white"
                 >
-                  Flight ticketing
+                  {t("Flight ticketing")}
                 </Link>
               </li>
             </ul>
           </Reveal>
           <Reveal variant="up" delay={160}>
             <h3 className="text-xs font-semibold tracking-[0.15em] text-white uppercase">
-              Journeys & services
+              {t("Journeys & services")}
             </h3>
             <ul className="mt-6 space-y-3.5 text-[13px] text-white/60">
               {packageLinks.map((item) => (
@@ -166,7 +172,7 @@ export function Footer() {
                     search={{ region: item.region }}
                     className="transition-colors hover:text-white"
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               ))}
@@ -177,7 +183,7 @@ export function Footer() {
                     hash={item.hash}
                     className="transition-colors hover:text-white"
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               ))}
@@ -185,13 +191,13 @@ export function Footer() {
           </Reveal>
           <Reveal variant="up" delay={240}>
             <h3 className="text-xs font-semibold tracking-[0.15em] text-white uppercase">
-              Stay connected
+              {t("Stay connected")}
             </h3>
             <ul className="mt-6 space-y-4 text-[13px] text-white/65">
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-accent" />
                 <span className="max-w-[220px] leading-6">
-                  {content.contact.address}
+                  {t(content.contact.address)}
                 </span>
               </li>
               <li>
@@ -200,7 +206,7 @@ export function Footer() {
                   className="inline-flex items-center gap-3 transition-colors hover:text-white"
                 >
                   <Phone className="size-4 text-accent" />
-                  {content.contact.phone}
+                  {t(content.contact.phone)}
                 </a>
               </li>
               <li>
@@ -209,7 +215,7 @@ export function Footer() {
                   className="inline-flex items-center gap-3 break-all transition-colors hover:text-white"
                 >
                   <Mail className="size-4 shrink-0 text-accent" />
-                  {content.contact.email}
+                  {t(content.contact.email)}
                 </a>
               </li>
             </ul>
@@ -219,27 +225,27 @@ export function Footer() {
               rel="noreferrer noopener"
               className="mt-6 inline-flex items-center gap-3 border-b border-white/30 pb-2 text-sm font-medium text-white transition-colors hover:border-accent hover:text-accent"
             >
-              Chat on WhatsApp
+              {t("Chat on WhatsApp")}
               <ArrowRight className="size-4" />
             </a>
           </Reveal>
         </div>
         <div className="flex flex-col justify-between gap-5 border-t border-white/12 py-6 text-[11px] text-white/45 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {siteConfig.legalName}. All rights
-            reserved.
+            © {new Date().getFullYear()} {t(siteConfig.legalName)}
+            {t(". All rights reserved.")}
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <span className="inline-flex items-center gap-2">
               <ShieldCheck className="size-3.5 text-white/65" />
-              Personal travel guidance
+              {t("Personal travel guidance")}
             </span>
             <span className="inline-flex items-center gap-2">
               <Plane className="size-3.5 text-white/65" />
-              Made for your journey
+              {t("Made for your journey")}
             </span>
             <Link to="/contact" className="transition-colors hover:text-white">
-              Need a hand?
+              {t("Need a hand?")}
             </Link>
           </div>
         </div>

@@ -8,12 +8,29 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <script>
       (() => {
+        if (!location.pathname.startsWith("/admin")) {
+          try {
+            if (localStorage.getItem("eraTraveller:language") === "ar") {
+              document.documentElement.lang = "ar";
+              document.documentElement.dir = "rtl";
+              document.documentElement.setAttribute(
+                "data-language-pending",
+                "",
+              );
+            }
+          } catch {}
+        }
+        setTimeout(
+          () =>
+            document.documentElement.removeAttribute("data-language-pending"),
+          12000,
+        );
         if (
           location.pathname.startsWith("/admin") ||
           matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -23,6 +40,7 @@
         document.documentElement.setAttribute("data-intro-active", "");
         // Release the readable page if the application bundle cannot start.
         setTimeout(() => {
+          document.documentElement.removeAttribute("data-language-pending");
           if (document.documentElement.hasAttribute("data-intro-pending")) {
             document.documentElement.removeAttribute("data-intro-pending");
             document.documentElement.removeAttribute("data-intro-active");
@@ -31,6 +49,9 @@
       })();
     </script>
     <style>
+      html[data-language-pending] #root {
+        visibility: hidden;
+      }
       html[data-intro-pending]::before {
         content: "";
         position: fixed;

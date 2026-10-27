@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, MapPin, Pause, Play } from "lucide-react";
@@ -26,6 +27,8 @@ export function InternationalJourneys({
   onRetry: () => void;
   region?: "international" | "kerala";
 }) {
+  const { t } = useLanguage();
+
   const [paused, setPaused] = useState(false);
   const collage = region === "kerala";
   const section = useRef<HTMLElement>(null);
@@ -55,7 +58,7 @@ export function InternationalJourneys({
       <div className="travel-container relative z-1">
         <header className="journey-heading mx-auto text-center">
           <Reveal as="p" variant="fade" className="journey-eyebrow">
-            {eyebrow}
+            {t(eyebrow)}
           </Reveal>
           <AnimatedHeading
             text={title}
@@ -67,37 +70,39 @@ export function InternationalJourneys({
             delay={130}
             className="journey-intro mx-auto mt-6"
           >
-            {description}
+            {t(description)}
           </Reveal>
           {!reducedMotion && visiblePackages.length > 0 && (
             <button
               type="button"
               className="journey-motion-toggle"
               aria-pressed={paused}
-              aria-label={`${paused ? "Play" : "Pause"} ${region} card motion`}
+              aria-label={t(
+                `${paused ? "Play" : "Pause"} ${region} card motion`,
+              )}
               onClick={() => setPaused(!paused)}
             >
               {paused ? <Play size={12} /> : <Pause size={12} />}
-              {paused ? "Play card motion" : "Pause card motion"}
+              {t(paused ? "Play card motion" : "Pause card motion")}
             </button>
           )}
         </header>
         {error ? (
           <div role="alert" className="journey-message">
-            <p>We couldn't load these journeys.</p>
+            <p>{t("We couldn't load these journeys.")}</p>
             <button
               type="button"
               onClick={onRetry}
               className="mt-4 underline underline-offset-4"
             >
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : loading ? (
           <div
             className="journey-board"
             aria-busy="true"
-            aria-label={`Loading ${title}`}
+            aria-label={t(`Loading ${title}`)}
           >
             {[0, 1, 2, 3].map((index) => (
               <div
@@ -110,17 +115,19 @@ export function InternationalJourneys({
           <div className="journey-message">
             <MapPin className="mx-auto size-7 text-white/70" />
             <h3 className="mt-4 font-display text-2xl font-semibold">
-              A world of possibilities.
+              {t("A world of possibilities.")}
             </h3>
             <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-white/70">
-              Tell us where you've always wanted to go. We'll shape a journey
-              around you.
+              {t(
+                "Tell us where you've always wanted to go. We'll shape a journey around you.",
+              )}
             </p>
             <Link
               to="/contact"
               className="travel-button mt-6 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-semibold text-primary"
             >
-              Plan a tailor-made trip <ArrowRight size={16} />
+              {t("Plan a tailor-made trip ")}
+              <ArrowRight size={16} />
             </Link>
           </div>
         ) : (
@@ -149,9 +156,11 @@ export function InternationalJourneys({
             search={{ region }}
             className="travel-button inline-flex min-h-12 items-center gap-3 rounded-full border border-white/40 bg-white/5 px-7 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/15"
           >
-            {collage
-              ? "Explore all Kerala journeys"
-              : "Explore all international journeys"}{" "}
+            {t(
+              collage
+                ? "Explore all Kerala journeys"
+                : "Explore all international journeys",
+            )}{" "}
             <ArrowUpRight size={17} />
           </Link>
         </Reveal>

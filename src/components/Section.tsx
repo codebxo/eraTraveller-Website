@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
@@ -21,6 +22,8 @@ export function Section({
   className?: string;
   id?: string;
 }) {
+  const { t } = useLanguage();
+
   return (
     <section id={id} className={cn("section-y", className)}>
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -32,7 +35,7 @@ export function Section({
               className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.22em] text-accent uppercase"
             >
               <span className="h-px w-7 bg-accent" />
-              {eyebrow}
+              {t(eyebrow)}
             </Reveal>
           )}
           <AnimatedHeading
@@ -46,7 +49,7 @@ export function Section({
               delay={120}
               className="mt-4 max-w-xl text-sm/relaxed text-muted-foreground sm:text-base/relaxed"
             >
-              {intro}
+              {t(intro)}
             </Reveal>
           )}
         </div>
@@ -65,27 +68,29 @@ export function PageHeader({
   title: string;
   intro: string;
 }) {
+  const { t } = useLanguage();
+
   const EyebrowIcon = sectionIcon(eyebrow);
   return (
     <header className="relative isolate overflow-hidden border-b border-border/70 bg-secondary/45 py-14 sm:py-20">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -right-20 size-96 rounded-full border-[65px] border-primary/[0.025]"
+        className="pointer-events-none absolute -top-32 -end-20 size-96 rounded-full border-[65px] border-primary/[0.025]"
       />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={t("Breadcrumb")}
           className="mb-8 flex items-center gap-2 text-[11px] text-muted-foreground"
         >
           <Link to="/" className="transition hover:text-accent">
-            Home
+            {t("Home")}
           </Link>
           <ChevronRight className="size-3" />
-          <span className="text-primary">{eyebrow}</span>
+          <span className="text-primary">{t(eyebrow)}</span>
         </nav>
         <p className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.22em] text-accent uppercase">
           <EyebrowIcon className="size-3.5" aria-hidden="true" />
-          {eyebrow}
+          {t(eyebrow)}
         </p>
         <AnimatedHeading
           as="h1"
@@ -98,7 +103,7 @@ export function PageHeader({
           variant="fade"
           className="mt-5 max-w-2xl text-sm/relaxed text-muted-foreground sm:text-base/relaxed"
         >
-          {intro}
+          {t(intro)}
         </Reveal>
       </div>
     </header>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import {
   ArrowLeft,
   ArrowRight,
@@ -50,6 +51,8 @@ export function GalleryGrid({
   images: GalleryImage[];
   showFilters?: boolean;
 }) {
+  const { t, isRTL } = useLanguage();
+
   const [region, setRegion] = useState("All");
   const [active, setActive] = useState<GalleryImage | null>(null);
   const [zoomed, setZoomed] = useState(false);
@@ -88,7 +91,7 @@ export function GalleryGrid({
       {showFilters && (
         <div
           className="mb-8 flex flex-wrap justify-center gap-2"
-          aria-label="Filter gallery"
+          aria-label={t("Filter gallery")}
         >
           {galleryRegions.map((r) => (
             <button
@@ -103,7 +106,7 @@ export function GalleryGrid({
                   : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-primary",
               )}
             >
-              {r}
+              {t(r)}
             </button>
           ))}
         </div>
@@ -119,14 +122,14 @@ export function GalleryGrid({
             >
               <button
                 type="button"
-                aria-label={`Open ${image.title}`}
+                aria-label={t(`Open ${image.title}`)}
                 onClick={() => {
                   setZoomed(false);
                   setPlaying(false);
                   setActive(image);
                 }}
                 className={cn(
-                  "gallery-tile group relative block w-full overflow-hidden rounded-[1.3rem] bg-secondary text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
+                  "gallery-tile group relative block w-full overflow-hidden rounded-[1.3rem] bg-secondary text-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
                   i % 5 === 0
                     ? "aspect-[4/5]"
                     : i % 3 === 0
@@ -136,9 +139,9 @@ export function GalleryGrid({
               >
                 <img
                   src={image.image}
-                  alt={
-                    image.description || `${image.title}, ${image.destination}`
-                  }
+                  alt={t(
+                    image.description || `${image.title}, ${image.destination}`,
+                  )}
                   loading="lazy"
                   width={1000}
                   height={1000}
@@ -148,10 +151,10 @@ export function GalleryGrid({
                 <span className="gallery-caption absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
                   <span>
                     <span className="block text-[9px] font-semibold tracking-[0.18em] uppercase opacity-80">
-                      {image.destination}
+                      {t(image.destination)}
                     </span>
                     <span className="mt-1 block font-display text-base font-semibold">
-                      {image.title}
+                      {t(image.title)}
                     </span>
                   </span>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/50 transition group-hover:bg-white group-hover:text-primary">
@@ -166,18 +169,19 @@ export function GalleryGrid({
         <div className="rounded-3xl border border-dashed border-border bg-secondary/30 p-12 text-center">
           <Camera className="mx-auto size-9 text-accent" />
           <h3 className="mt-4 font-display text-xl font-bold text-primary">
-            More moments to come
+            {t("More moments to come")}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            There are no photos in this collection yet. Explore another
-            destination.
+            {t(
+              "There are no photos in this collection yet. Explore another destination.",
+            )}
           </p>
           {region !== "All" && (
             <button
               onClick={() => setRegion("All")}
               className="mt-5 text-sm font-semibold text-accent"
             >
-              View all photos
+              {t("View all photos")}
             </button>
           )}
         </div>
@@ -195,13 +199,13 @@ export function GalleryGrid({
         <DialogContent
           className="max-h-[92svh] w-[calc(100%_-_2rem)] max-w-5xl! overflow-y-auto border-0 bg-card p-3 sm:p-4"
           onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") changeImage(-1);
-            if (e.key === "ArrowRight") changeImage(1);
+            if (e.key === "ArrowLeft") changeImage(isRTL ? 1 : -1);
+            if (e.key === "ArrowRight") changeImage(isRTL ? -1 : 1);
           }}
         >
           {active && (
             <>
-              <div className="gallery-lightbox-toolbar flex items-center justify-between gap-3 pb-3 pr-9 text-xs text-muted-foreground">
+              <div className="gallery-lightbox-toolbar flex items-center justify-between gap-3 pb-3 pe-9 text-xs text-muted-foreground">
                 <span>
                   {visible.findIndex((image) => image.id === active.id) + 1} /{" "}
                   {visible.length}
@@ -209,9 +213,9 @@ export function GalleryGrid({
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    aria-label={
-                      zoomed ? "Zoom out of photo" : "Zoom into photo"
-                    }
+                    aria-label={t(
+                      zoomed ? "Zoom out of photo" : "Zoom into photo",
+                    )}
                     aria-pressed={zoomed}
                     onClick={() => {
                       setZoomed(!zoomed);
@@ -220,16 +224,16 @@ export function GalleryGrid({
                     className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 font-semibold text-primary"
                   >
                     {zoomed ? <ZoomOut size={15} /> : <ZoomIn size={15} />}
-                    {zoomed ? "Zoom out" : "Zoom in"}
+                    {t(zoomed ? "Zoom out" : "Zoom in")}
                   </button>
                   {visible.length > 1 && !reducedMotion && (
                     <button
                       type="button"
-                      aria-label={
+                      aria-label={t(
                         playing
                           ? "Pause photo slideshow"
-                          : "Play photo slideshow"
-                      }
+                          : "Play photo slideshow",
+                      )}
                       aria-pressed={playing}
                       onClick={() => {
                         setPlaying(!playing);
@@ -238,7 +242,7 @@ export function GalleryGrid({
                       className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 font-semibold text-primary"
                     >
                       {playing ? <Pause size={15} /> : <Play size={15} />}
-                      {playing ? "Pause" : "Play"}
+                      {t(playing ? "Pause" : "Play")}
                     </button>
                   )}
                 </div>
@@ -253,7 +257,9 @@ export function GalleryGrid({
                 )}
                 <button
                   type="button"
-                  aria-label={zoomed ? "Zoom out of photo" : "Zoom into photo"}
+                  aria-label={t(
+                    zoomed ? "Zoom out of photo" : "Zoom into photo",
+                  )}
                   onClick={() => {
                     setZoomed(!zoomed);
                     setPlaying(false);
@@ -263,7 +269,7 @@ export function GalleryGrid({
                   <img
                     key={active.id}
                     src={active.image}
-                    alt={active.description || active.title}
+                    alt={t(active.description || active.title)}
                     className={`gallery-lightbox-image max-h-[60svh] w-full object-contain ${zoomed ? "is-zoomed" : ""}`}
                   />
                 </button>
@@ -271,18 +277,18 @@ export function GalleryGrid({
               <div className="flex items-center justify-between gap-4 px-2 py-3">
                 <div>
                   <DialogTitle className="font-display text-lg font-bold text-primary">
-                    {active.title}
+                    {t(active.title)}
                   </DialogTitle>
                   <DialogDescription className="mt-1 text-xs text-muted-foreground">
-                    {active.destination}
-                    {active.description ? ` · ${active.description}` : ""}
+                    {t(active.destination)}
+                    {t(active.description ? ` · ${active.description}` : "")}
                   </DialogDescription>
                 </div>
                 {visible.length > 1 && (
                   <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
-                      aria-label="Previous photo"
+                      aria-label={t("Previous photo")}
                       onClick={() => changeImage(-1)}
                       className="grid size-10 place-items-center rounded-full border border-border text-primary hover:bg-secondary"
                     >
@@ -290,7 +296,7 @@ export function GalleryGrid({
                     </button>
                     <button
                       type="button"
-                      aria-label="Next photo"
+                      aria-label={t("Next photo")}
                       onClick={() => changeImage(1)}
                       className="grid size-10 place-items-center rounded-full border border-border text-primary hover:bg-secondary"
                     >
@@ -302,13 +308,13 @@ export function GalleryGrid({
               {visible.length > 1 && (
                 <div
                   className="no-scrollbar flex gap-2 overflow-x-auto px-1 pb-1"
-                  aria-label="Choose gallery photo"
+                  aria-label={t("Choose gallery photo")}
                 >
                   {visible.map((image) => (
                     <button
                       key={image.id}
                       type="button"
-                      aria-label={`Show ${image.title}`}
+                      aria-label={t(`Show ${image.title}`)}
                       aria-pressed={image.id === active.id}
                       onClick={() => {
                         setZoomed(false);

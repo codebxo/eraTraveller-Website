@@ -133,6 +133,7 @@ const adminNavigation = [
     group: "Website",
   },
   { id: "services", label: "Services", icon: BriefcaseBusiness, group: "Website" },
+  { id: "arabic", label: "Arabic content", icon: Globe, group: "Website" },
   { id: "packages", label: "Tour packages", icon: Package, group: "Content" },
   {
     id: "destinations",
@@ -176,7 +177,7 @@ export function AdminPage() {
     return () => window.removeEventListener("beforeunload", protect);
   }, [contentDirty]);
   function navigate(next: string) {
-    const contentTabs = ["homepage", "about", "services", "settings"];
+    const contentTabs = ["homepage", "about", "services", "settings", "arabic"];
     if (
       contentDirty &&
       !(contentTabs.includes(tab) && contentTabs.includes(next)) &&
@@ -429,7 +430,7 @@ export function AdminPage() {
           </div>
         </header>
         <div className="mx-auto max-w-[93.75rem] px-5 py-8 sm:px-9 lg:py-10">
-          {(["homepage", "about", "services", "settings"] as string[]).includes(
+          {(["homepage", "about", "services", "settings", "arabic"] as string[]).includes(
             tab,
           ) ? (
             <ContentEditor

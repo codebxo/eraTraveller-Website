@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -44,6 +45,8 @@ function slugify(value: string) {
 }
 
 function DestinationsPage() {
+  const { t } = useLanguage();
+
   const destinationsQuery = useQuery({
     queryKey: ["destinations"],
     queryFn: destinationsService.list,
@@ -111,7 +114,7 @@ function DestinationsPage() {
     <>
       <PageHeader
         eyebrow="Destinations"
-        title="Somewhere new is calling."
+        title={t("Somewhere new is calling.")}
         intro="Golden deserts, green hills, vibrant cities and island shores. Find a place that feels like your next chapter."
       />
 
@@ -120,11 +123,12 @@ function DestinationsPage() {
           {failed ? (
             <div className="rounded-3xl border border-border bg-secondary/30 p-10 text-center">
               <h2 className="font-display text-xl font-bold text-primary">
-                The destinations couldn't load
+                {t("The destinations couldn't load")}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Please try again or ask our team about your preferred
-                destination.
+                {t(
+                  "Please try again or ask our team about your preferred destination.",
+                )}
               </p>
               <button
                 onClick={() => {
@@ -133,7 +137,7 @@ function DestinationsPage() {
                 }}
                 className="brand-gradient mt-5 rounded-full px-5 py-2.5 text-sm text-primary-foreground"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           ) : loading ? (
@@ -149,17 +153,19 @@ function DestinationsPage() {
             <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-10 text-center shadow-soft">
               <MapPin className="mx-auto size-10 text-accent" />
               <h2 className="mt-4 font-display text-2xl font-bold">
-                Destinations are being updated
+                {t("Destinations are being updated")}
               </h2>
               <p className="mt-2 text-muted-foreground">
-                Our collection is being refreshed. Tell us where you'd like to
-                go and our team can help you plan a journey around your dates.
+                {t(
+                  "Our collection is being refreshed. Tell us where you'd like to go and our team can help you plan a journey around your dates.",
+                )}
               </p>
               <Link
                 to="/tours"
                 className="mt-6 inline-flex items-center gap-2 rounded-full brand-gradient px-5 py-3 text-sm font-semibold text-primary-foreground"
               >
-                Browse Tour Packages <ArrowRight className="size-4" />
+                {t("Browse Tour Packages ")}
+                <ArrowRight className="size-4" />
               </Link>
             </div>
           ) : (
@@ -169,7 +175,7 @@ function DestinationsPage() {
                   <article className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-muted shadow-soft">
                     <img
                       src={d.image}
-                      alt={`${d.name}, ${d.country}`}
+                      alt={t(`${d.name}, ${d.country}`)}
                       loading={i < 3 ? "eager" : "lazy"}
                       width={1024}
                       height={1280}
@@ -178,25 +184,26 @@ function DestinationsPage() {
                     <div className="absolute inset-0 bg-linear-to-t from-primary-deep/90 via-primary-deep/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-6 text-primary-foreground">
                       <p className="text-xs font-semibold tracking-[0.18em] uppercase opacity-75">
-                        {d.country}
+                        {t(d.country)}
                       </p>
                       <h2 className="mt-1 font-display text-3xl font-bold">
-                        {d.name}
+                        {t(d.name)}
                       </h2>
                       <p className="mt-2 line-clamp-2 text-sm opacity-85">
-                        {d.blurb}
+                        {t(d.blurb)}
                       </p>
                       <div className="mt-4 flex items-center justify-between gap-4">
                         <span className="text-sm font-medium opacity-85">
                           {d.packageCount}{" "}
-                          {d.packageCount === 1 ? "package" : "packages"}
+                          {t(d.packageCount === 1 ? "package" : "packages")}
                         </span>
                         <Link
                           to="/tours"
                           search={{ destination: d.name }}
                           className="inline-flex items-center gap-1 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-white"
                         >
-                          Explore <ArrowRight className="size-4" />
+                          {t("Explore ")}
+                          <ArrowRight className="size-4" />
                         </Link>
                       </div>
                     </div>

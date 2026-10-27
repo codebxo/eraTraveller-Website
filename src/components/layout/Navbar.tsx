@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -36,6 +37,7 @@ import {
 } from "@/components/ui/sheet";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const packageLinks = [
   {
@@ -74,6 +76,8 @@ const linkClass =
   "nav-link inline-flex min-w-[3.5rem] flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-semibold leading-tight text-foreground/75 transition-colors hover:bg-secondary/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:px-3";
 
 export function Navbar() {
+  const { t, isRTL } = useLanguage();
+
   const { content } = useSiteContent();
   const visibleServiceLinks = serviceLinks.filter(
     (link) =>
@@ -120,9 +124,9 @@ export function Navbar() {
     >
       <a
         href="#main-content"
-        className="sr-only z-100 rounded-lg bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-4"
+        className="sr-only z-100 rounded-lg bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:start-4"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
       <div className="bg-primary text-primary-foreground lg:hidden">
         <div className="mx-auto flex min-h-9 max-w-[1440px] items-center justify-between gap-3 px-4 text-[11px] sm:px-6 lg:px-10">
@@ -132,25 +136,25 @@ export function Navbar() {
               className="inline-flex items-center gap-2 transition-opacity hover:opacity-75"
             >
               <Phone className="size-3" />
-              {content.contact.phone}
+              {t(content.contact.phone)}
             </a>
             <a
               href={`mailto:${content.contact.email}`}
               className="hidden items-center gap-2 transition-opacity hover:opacity-75 sm:inline-flex"
             >
               <Mail className="size-3" />
-              {content.contact.email}
+              {t(content.contact.email)}
             </a>
           </div>
           <div className="flex items-center gap-4">
             <span className="hidden items-center gap-2 opacity-85 md:inline-flex">
               <Plane className="size-3 text-accent" />
-              Your next chapter starts here
+              {t("Your next chapter starts here")}
             </span>
             <span className="hidden h-3 w-px bg-white/25 md:block" />
             <a
               href={content.social.instagram}
-              aria-label="eraTraveller on Instagram"
+              aria-label={t("eraTraveller on Instagram")}
               target="_blank"
               rel="noreferrer noopener"
               className="p-1 transition-opacity hover:opacity-70"
@@ -159,7 +163,7 @@ export function Navbar() {
             </a>
             <a
               href={content.social.facebook}
-              aria-label="eraTraveller on Facebook"
+              aria-label={t("eraTraveller on Facebook")}
               target="_blank"
               rel="noreferrer noopener"
               className="p-1 transition-opacity hover:opacity-70"
@@ -174,10 +178,10 @@ export function Navbar() {
           <Logo
             hash="home"
             onClick={handleLogoClick}
-            className="mr-auto lg:mr-4"
+            className="me-auto lg:me-4"
           />
           <nav
-            aria-label="Main navigation"
+            aria-label={t("Main navigation")}
             className="hidden items-stretch gap-0.5 min-[1120px]:flex"
           >
             {mainLinks.slice(0, 1).map(({ label, to, icon: Icon }) => (
@@ -188,7 +192,7 @@ export function Navbar() {
                 className={linkClass}
               >
                 <Icon aria-hidden="true" className="size-4" />
-                {label}
+                {t(label)}
               </Link>
             ))}
             <DropdownMenu>
@@ -200,7 +204,7 @@ export function Navbar() {
               >
                 <Compass aria-hidden="true" className="size-4" />
                 <span className="inline-flex items-center gap-1">
-                  Holidays
+                  {t("Holidays")}
                   <ChevronDown className="size-3" />
                 </span>
               </DropdownMenuTrigger>
@@ -210,7 +214,7 @@ export function Navbar() {
                 className="w-72 rounded-2xl border-border/70 p-2 shadow-lift"
               >
                 <DropdownMenuLabel className="px-3 pt-3 pb-2 text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                  Find your kind of journey
+                  {t("Find your kind of journey")}
                 </DropdownMenuLabel>
                 {packageLinks.map((item) => (
                   <DropdownMenuItem
@@ -225,10 +229,10 @@ export function Navbar() {
                     >
                       <span>
                         <span className="block text-sm font-semibold">
-                          {item.label}
+                          {t(item.label)}
                         </span>
                         <span className="mt-0.5 block text-xs text-muted-foreground">
-                          {item.description}
+                          {t(item.description)}
                         </span>
                       </span>
                       <ArrowUpRight className="size-4 text-accent" />
@@ -242,8 +246,8 @@ export function Navbar() {
                 >
                   <Link to="/tours">
                     <Compass className="size-4 text-accent" />
-                    Explore all packages
-                    <ArrowUpRight className="ml-auto size-4" />
+                    {t("Explore all packages")}
+                    <ArrowUpRight className="ms-auto size-4" />
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -258,7 +262,7 @@ export function Navbar() {
                 >
                   <BriefcaseBusiness aria-hidden="true" className="size-4" />
                   <span className="inline-flex items-center gap-1">
-                    Services
+                    {t("Services")}
                     <ChevronDown className="size-3" />
                   </span>
                 </DropdownMenuTrigger>
@@ -268,7 +272,7 @@ export function Navbar() {
                   className="w-64 rounded-2xl border-border/70 p-2 shadow-lift"
                 >
                   <DropdownMenuLabel className="px-3 pt-3 pb-2 text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
-                    More ways to travel
+                    {t("More ways to travel")}
                   </DropdownMenuLabel>
                   {visibleServiceLinks.map((item) => (
                     <DropdownMenuItem
@@ -277,8 +281,8 @@ export function Navbar() {
                       className="cursor-pointer rounded-xl p-3 focus:bg-secondary focus:text-primary"
                     >
                       <Link to="/" hash={item.hash}>
-                        {item.label}
-                        <ArrowUpRight className="ml-auto size-4 text-accent" />
+                        {t(item.label)}
+                        <ArrowUpRight className="ms-auto size-4 text-accent" />
                       </Link>
                     </DropdownMenuItem>
                   ))}
@@ -288,8 +292,8 @@ export function Navbar() {
                     className="cursor-pointer rounded-xl p-3 focus:bg-secondary focus:text-primary"
                   >
                     <Link to="/" hash="discovery-planner">
-                      Visa and flight assistance
-                      <ArrowUpRight className="ml-auto size-4 text-accent" />
+                      {t("Visa and flight assistance")}
+                      <ArrowUpRight className="ms-auto size-4 text-accent" />
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -303,45 +307,46 @@ export function Navbar() {
                 className={linkClass}
               >
                 <Icon aria-hidden="true" className="size-4" />
-                {label}
+                {t(label)}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitcher />
             <Button
               asChild
               className="brand-gradient hidden h-10 rounded-full px-4 text-xs text-primary-foreground shadow-none transition-transform hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex lg:h-11 lg:px-5 lg:text-[13px]"
             >
               <Link to="/contact">
-                Book now
-                <ArrowUpRight className="ml-1 size-4" />
+                {t("Book now")}
+                <ArrowUpRight className="ms-1 size-4" />
               </Link>
             </Button>
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Open navigation menu"
+                  aria-label={t("Open navigation menu")}
                   className="grid size-11 place-items-center rounded-full border border-border bg-card text-primary transition-colors hover:bg-secondary min-[1120px]:hidden"
                 >
                   <Menu className="size-5" />
                 </button>
               </SheetTrigger>
               <SheetContent
-                side="right"
-                className="flex w-[min(90vw,400px)] flex-col overflow-y-auto border-l-0 p-6 sm:max-w-[400px]"
+                side={isRTL ? "left" : "right"}
+                className="flex w-[min(90vw,400px)] flex-col overflow-y-auto border-s-0 p-6 sm:max-w-[400px]"
               >
                 <div className="border-b border-border pt-5 pb-6">
                   <Logo hash="home" onClick={handleLogoClick} />
                   <SheetTitle className="mt-5 font-display text-xl">
-                    Where to next?
+                    {t("Where to next?")}
                   </SheetTitle>
                   <SheetDescription className="mt-2">
-                    A little inspiration. A journey made for you.
+                    {t("A little inspiration. A journey made for you.")}
                   </SheetDescription>
                 </div>
                 <nav
-                  aria-label="Mobile navigation"
+                  aria-label={t("Mobile navigation")}
                   className="mt-3 flex flex-col gap-1"
                 >
                   <Link
@@ -351,7 +356,7 @@ export function Navbar() {
                     activeProps={{ className: "bg-secondary text-primary" }}
                     className="rounded-xl px-3 py-3 text-sm font-semibold"
                   >
-                    Home
+                    {t("Home")}
                   </Link>
                   <Link
                     to="/tours"
@@ -359,10 +364,10 @@ export function Navbar() {
                     activeProps={{ className: "bg-secondary text-primary" }}
                     className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold"
                   >
-                    Holiday packages
+                    {t("Holiday packages")}
                     <ArrowUpRight className="size-4 text-accent" />
                   </Link>
-                  <div className="mb-2 ml-3 border-l border-border pl-4">
+                  <div className="mb-2 ms-3 border-s border-border ps-4">
                     {packageLinks.map((item) => (
                       <Link
                         key={item.region}
@@ -371,7 +376,7 @@ export function Navbar() {
                         onClick={() => setOpen(false)}
                         className="block py-2 text-sm text-muted-foreground hover:text-primary"
                       >
-                        {item.label}
+                        {t(item.label)}
                       </Link>
                     ))}
                   </div>
@@ -383,7 +388,7 @@ export function Navbar() {
                       activeProps={{ className: "bg-secondary text-primary" }}
                       className="rounded-xl px-3 py-3 text-sm font-semibold"
                     >
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   ))}
                   <Link
@@ -392,13 +397,13 @@ export function Navbar() {
                     activeProps={{ className: "bg-secondary text-primary" }}
                     className="rounded-xl px-3 py-3 text-sm font-semibold"
                   >
-                    Contact us
+                    {t("Contact us")}
                   </Link>
                 </nav>
                 {visibleServiceLinks.length > 0 && (
                   <div className="mt-4 border-t border-border pt-5">
                     <p className="mb-3 text-[10px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
-                      More ways to travel
+                      {t("More ways to travel")}
                     </p>
                     {visibleServiceLinks.map((item) => (
                       <Link
@@ -408,14 +413,14 @@ export function Navbar() {
                         onClick={() => setOpen(false)}
                         className="block py-2 text-sm text-muted-foreground hover:text-primary"
                       >
-                        {item.label}
+                        {t(item.label)}
                       </Link>
                     ))}
                   </div>
                 )}
                 <Button asChild className="mt-5 h-12 rounded-full">
                   <Link to="/contact" onClick={() => setOpen(false)}>
-                    Let's plan your trip
+                    {t("Let's plan your trip")}
                     <ArrowUpRight className="size-4" />
                   </Link>
                 </Button>
@@ -424,7 +429,7 @@ export function Navbar() {
                   className="mb-4 inline-flex items-center justify-center gap-2 py-2 text-sm font-semibold text-primary"
                 >
                   <Phone className="size-4" />
-                  {content.contact.phone}
+                  {t(content.contact.phone)}
                 </a>
               </SheetContent>
             </Sheet>

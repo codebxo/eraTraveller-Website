@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin } from "lucide-react";
@@ -16,12 +17,14 @@ export function DestinationShowcase({
   error: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useLanguage();
+
   const [active, setActive] = useState(0);
   if (loading)
     return (
       <div
         className="h-[410px] animate-pulse rounded-3xl bg-secondary"
-        aria-label="Loading destinations"
+        aria-label={t("Loading destinations")}
         aria-busy="true"
       />
     );
@@ -29,14 +32,14 @@ export function DestinationShowcase({
     return (
       <div className="rounded-3xl border p-8 text-center">
         <p className="text-sm text-muted-foreground">
-          We couldn't load the destinations.
+          {t("We couldn't load the destinations.")}
         </p>
         <button
           type="button"
           onClick={onRetry}
           className="mt-3 font-semibold text-primary underline"
         >
-          Try again
+          {t("Try again")}
         </button>
       </div>
     );
@@ -44,13 +47,14 @@ export function DestinationShowcase({
     return (
       <div className="rounded-3xl bg-secondary/50 p-10 text-center">
         <p className="text-muted-foreground">
-          Have somewhere in mind? Let's make it happen.
+          {t("Have somewhere in mind? Let's make it happen.")}
         </p>
         <Link
           to="/contact"
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"
         >
-          Talk to a travel consultant <ArrowUpRight size={16} />
+          {t("Talk to a travel consultant ")}
+          <ArrowUpRight size={16} />
         </Link>
       </div>
     );
@@ -79,29 +83,30 @@ export function DestinationShowcase({
           >
             <img
               src={destination.image}
-              alt={`${destination.name}, ${destination.country}`}
+              alt={t(`${destination.name}, ${destination.country}`)}
               loading="lazy"
               width={900}
               height={1000}
               className="absolute inset-0 size-full object-cover transition-transform duration-1000 group-hover:scale-105"
             />
             <span className="absolute inset-0 bg-linear-to-t from-primary-deep/95 via-primary-deep/15 to-transparent" />
-            <span className="destination-panel-arrow absolute top-5 right-5 grid size-10 place-items-center rounded-full border border-white/50 text-white">
+            <span className="destination-panel-arrow absolute top-5 end-5 grid size-10 place-items-center rounded-full border border-white/50 text-white">
               <ArrowUpRight size={18} />
             </span>
             <div className="destination-panel-content">
               <span className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-widest text-white/80 uppercase">
                 <MapPin size={12} />
-                {destination.country}
+                {t(destination.country)}
               </span>
               <h3 className="text-2xl font-semibold text-white sm:text-3xl">
-                {destination.name}
+                {t(destination.name)}
               </h3>
               <span className="destination-panel-description mt-3 block text-sm leading-6 text-white/80">
-                {destination.blurb}
+                {t(destination.blurb)}
               </span>
               <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-white">
-                Explore destination <ArrowUpRight size={14} />
+                {t("Explore destination ")}
+                <ArrowUpRight size={14} />
               </span>
             </div>
           </Link>

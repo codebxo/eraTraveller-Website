@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/reviews")({
 });
 
 function ReviewsPage() {
+  const { t } = useLanguage();
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["reviews"],
     queryFn: reviewsService.listApproved,
@@ -42,7 +45,7 @@ function ReviewsPage() {
     <>
       <PageHeader
         eyebrow="Traveller stories"
-        title="The best stories are yours."
+        title={t("The best stories are yours.")}
         intro="The little details, the unexpected moments, the places that stay with you. Read experiences shared by our travellers."
       />
 
@@ -58,13 +61,13 @@ function ReviewsPage() {
           {isError && (
             <div className="col-span-full rounded-3xl border border-border p-10 text-center">
               <p className="text-muted-foreground">
-                Traveller stories couldn't load at the moment.
+                {t("Traveller stories couldn't load at the moment.")}
               </p>
               <button
                 onClick={() => refetch()}
                 className="mt-4 text-sm font-semibold text-accent"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           )}
@@ -72,16 +75,18 @@ function ReviewsPage() {
             <div className="col-span-full rounded-3xl border border-dashed border-border bg-secondary/25 px-6 py-12 text-center">
               <Star className="mx-auto size-8 text-accent" />
               <h2 className="mt-4 font-display text-xl font-bold text-primary">
-                Every journey has a story
+                {t("Every journey has a story")}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Travelled with us? We'd love to hear about your experience.
+                {t(
+                  "Travelled with us? We'd love to hear about your experience.",
+                )}
               </p>
               <a
                 href="#share"
                 className="brand-gradient mt-5 inline-flex rounded-full px-5 py-2.5 text-xs font-semibold text-primary-foreground"
               >
-                Share your story
+                {t("Share your story")}
               </a>
             </div>
           )}
@@ -102,25 +107,25 @@ function ReviewsPage() {
                     ))}
                   </div>
                   <p className="mt-3 flex-1 text-sm/relaxed text-muted-foreground">
-                    "{r.text}"
+                    "{t(r.text)}"
                   </p>
                   <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
                     {r.profilePhoto ? (
                       <img
                         src={r.profilePhoto}
-                        alt={`${r.name} profile`}
+                        alt={t(`${r.name} profile`)}
                         loading="lazy"
                         className="size-12 shrink-0 rounded-full object-cover ring-2 ring-secondary"
                       />
                     ) : (
                       <div className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-primary">
-                        {r.name.charAt(0).toUpperCase()}
+                        {t(r.name.charAt(0).toUpperCase())}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="font-semibold">{r.name}</p>
+                      <p className="font-semibold">{t(r.name)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {r.destination} • {formatDate(r.travelDate)}
+                        {t(r.destination)} • {t(formatDate(r.travelDate))}
                       </p>
                     </div>
                   </div>
@@ -134,11 +139,12 @@ function ReviewsPage() {
       <section id="share" className="section-y bg-secondary/40">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
-            Share Your Experience
+            {t("Share Your Experience")}
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Travelled with us? Tell others how it went. Submitted reviews are
-            held for approval and published once our team verifies them.
+            {t(
+              "Travelled with us? Tell others how it went. Submitted reviews are held for approval and published once our team verifies them.",
+            )}
           </p>
           <div className="mt-8">
             <ReviewForm />

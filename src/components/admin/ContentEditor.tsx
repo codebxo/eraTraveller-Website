@@ -30,7 +30,9 @@ import { Switch } from "@/components/ui/switch";
 import { sectionSources } from "@/config/homepageSections";
 import { cleanupUnreferencedStorageAssets } from "@/services/storageCleanup";
 
-export type ContentView = "homepage" | "about" | "services" | "settings";
+import { ArabicContentEditor } from "@/components/admin/ArabicContentEditor";
+
+export type ContentView = "homepage" | "about" | "services" | "settings" | "arabic";
 
 function Field({
   label,
@@ -202,6 +204,10 @@ function VideoField({
 }
 
 const titles: Record<ContentView, { title: string; description: string }> = {
+  arabic: {
+    title: "Speak to your Arabic travellers.",
+    description: "Manage the Arabic wording used across your website.",
+  },
   homepage: {
     title: "Make a great first impression.",
     description:
@@ -415,6 +421,7 @@ export function ContentEditor({
               )
                 return;
               setDirty(false);
+              void queryClient.invalidateQueries({ queryKey: ["admin-arabic-sources"] });
               void query.refetch();
             }}
           >
@@ -450,6 +457,17 @@ export function ContentEditor({
         </div>
       </div>
 
+      {view === "arabic" && (
+        <ArabicContentEditor
+          content={draft}
+          onChange={(ar) =>
+            change((previous) => ({
+              ...previous,
+              translations: { ...previous.translations, ar },
+            }))
+          }
+        />
+      )}
       {view === "homepage" && (
         <div className="grid gap-5 xl:grid-cols-[15.625rem_1fr]">
           <div className="space-y-1 rounded-2xl border bg-card p-3">

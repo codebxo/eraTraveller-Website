@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import {
   absolutePageUrl,
   completePageHead,
@@ -22,24 +23,27 @@ import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Toaster } from "@/components/ui/sonner";
 import { BrandIntro } from "@/components/BrandIntro";
 import { finishStartupIntro } from "@/lib/startup";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 function NotFoundComponent() {
+  const { t } = useLanguage();
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">
-          Page not found
+          {t("Page not found")}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          {t("The page you're looking for doesn't exist or has been moved.")}
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="brand-gradient inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-primary-foreground transition hover:brightness-110"
           >
-            Go home
+            {t("Go home")}
           </Link>
         </div>
       </div>
@@ -48,6 +52,8 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  const { t } = useLanguage();
+
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -58,11 +64,12 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {t("This page didn't load")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back
-          home.
+          {t(
+            "Something went wrong on our end. You can try refreshing or head back home.",
+          )}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -72,13 +79,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="brand-gradient inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-primary-foreground transition hover:brightness-110"
           >
-            Try again
+            {t("Try again")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {t("Go home")}
           </a>
         </div>
       </div>
@@ -164,6 +171,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isAdmin = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/admin"),
+  });
+  return (
+    <QueryClientProvider client={queryClient}>
+      <LanguageProvider admin={isAdmin}>
+        <RootLayout />
+      </LanguageProvider>
+    </QueryClientProvider>
+  );
+}
+
+function RootLayout() {
+  const { t } = useLanguage();
   useEffect(() => {
     document.documentElement.dataset["scrollReady"] = "true";
     return () => {
@@ -186,10 +207,10 @@ function RootComponent() {
   }, [isAdmin]);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       {isNotFound ? (
         <>
-          <title>Page not found | eraTraveller</title>
+          <title>{t("Page not found | eraTraveller")}</title>
           <meta name="robots" content="noindex, follow" />
           <meta
             name="description"
@@ -208,6 +229,6 @@ function RootComponent() {
       {!isAdmin && <Footer />}
       {!isAdmin && <FloatingContact />}
       <Toaster position="top-center" richColors />
-    </QueryClientProvider>
+    </>
   );
 }

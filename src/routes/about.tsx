@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
@@ -34,45 +35,47 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
+  const { t } = useLanguage();
+
   const { content } = useSiteContent();
   const about = content.about;
   return (
     <>
       <PageHeader
         eyebrow="Our story"
-        title={about.title}
+        title={t(about.title)}
         intro="A thoughtful itinerary. A helpful conversation. A travel partner who takes care of the details."
       />
       <section className="section-y">
         <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:items-center">
-          <Reveal variant="left" className="relative pb-12 pr-10 sm:pr-16">
+          <Reveal variant="left" className="relative pb-12 pe-10 sm:pe-16">
             <ParallaxImage
               src={about.image || img.parallax}
-              alt="A traveller enjoying a mountain landscape"
+              alt={t("A traveller enjoying a mountain landscape")}
               width={1000}
               height={1200}
               className="aspect-[4/5] w-full rounded-[2rem]"
             />
             <img
               src={img.maldives}
-              alt="A quiet island escape"
+              alt={t("A quiet island escape")}
               loading="lazy"
               width={500}
               height={600}
-              className="absolute right-0 bottom-0 aspect-[4/5] w-[43%] rounded-[1.5rem] border-6 border-background object-cover"
+              className="absolute end-0 bottom-0 aspect-[4/5] w-[43%] rounded-[1.5rem] border-6 border-background object-cover"
             />
-            <span className="absolute bottom-16 left-5 inline-flex max-w-[56%] items-center gap-3 rounded-2xl bg-card px-4 py-4 text-primary shadow-lift">
+            <span className="absolute bottom-16 start-5 inline-flex max-w-[56%] items-center gap-3 rounded-2xl bg-card px-4 py-4 text-primary shadow-lift">
               <HeartHandshake className="size-7 shrink-0 text-accent" />
               <span className="text-sm font-bold leading-snug">
-                Your journey.
+                {t("Your journey.")}
                 <br />
-                Our care.
+                {t("Our care.")}
               </span>
             </span>
           </Reveal>
           <Reveal variant="right" delay={100}>
             <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
-              {about.eyebrow}
+              {t(about.eyebrow)}
             </p>
             <AnimatedHeading
               text="Good journeys begin with good people."
@@ -80,14 +83,15 @@ function AboutPage() {
             />
             <div className="mt-6 space-y-4 text-sm/relaxed text-muted-foreground sm:text-base/relaxed">
               {about.paragraphs.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <p key={i}>{t(paragraph)}</p>
               ))}
             </div>
             <Link
               to="/contact"
               className="brand-gradient mt-8 inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-xs font-semibold text-primary-foreground transition hover:brightness-110"
             >
-              Let's plan your next chapter <ArrowUpRight className="size-4" />
+              {t("Let's plan your next chapter ")}
+              <ArrowUpRight className="size-4" />
             </Link>
           </Reveal>
         </div>
@@ -96,7 +100,7 @@ function AboutPage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto mb-10 max-w-xl text-center">
             <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
-              Thoughtful from the start
+              {t("Thoughtful from the start")}
             </p>
             <AnimatedHeading
               text="A little easier. A lot more memorable."
@@ -134,14 +138,14 @@ function AboutPage() {
                   <div className="flex items-center justify-between">
                     <Icon className="size-6 text-accent" />
                     <span className="font-display text-3xl font-bold text-primary/10">
-                      {step}
+                      {t(step)}
                     </span>
                   </div>
                   <h3 className="mt-6 font-display text-lg font-bold text-primary">
-                    {title}
+                    {t(title)}
                   </h3>
                   <p className="mt-3 text-sm/relaxed text-muted-foreground">
-                    {text}
+                    {t(text)}
                   </p>
                 </div>
               </Reveal>

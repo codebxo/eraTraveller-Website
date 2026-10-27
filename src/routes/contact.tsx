@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { completePageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
@@ -37,6 +38,8 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const { t } = useLanguage();
+
   const { content } = useSiteContent();
   const { service } = Route.useSearch();
   const { contact } = content;
@@ -45,22 +48,24 @@ function ContactPage() {
     <>
       <PageHeader
         eyebrow="Let's talk travel"
-        title="Your next journey starts with hello."
+        title={t("Your next journey starts with hello.")}
         intro="A destination in mind or just a feeling? Tell us a little about your plans. We'll help you find your way."
       />
       <section className="section-y">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.25fr]">
           <Reveal>
             <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
-              A real team, a personal touch
+              {t("A real team, a personal touch")}
             </p>
             <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-primary-deep">
-              A little help.
-              <br />A world of possibilities.
+              {t("A little help.")}
+              <br />
+              {t("A world of possibilities.")}
             </h2>
             <p className="mt-4 max-w-sm text-sm/relaxed text-muted-foreground">
-              Reach out in the way that suits you. Our travel team can help with
-              packages, flights and the details in between.
+              {t(
+                "Reach out in the way that suits you. Our travel team can help with packages, flights and the details in between.",
+              )}
             </p>
             <div className="mt-8 space-y-3">
               {[
@@ -103,10 +108,10 @@ function ContactPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                      {label}
+                      {t(label)}
                     </span>
                     <span className="mt-1 block text-sm font-semibold break-words text-primary-deep">
-                      {value}
+                      {t(value)}
                     </span>
                   </span>
                   <ArrowUpRight className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -116,8 +121,9 @@ function ContactPage() {
             <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/50 p-5">
               <MessageCircle className="mt-0.5 size-5 shrink-0 text-accent" />
               <p className="text-xs/relaxed text-muted-foreground">
-                Every good journey starts with understanding you. Share your
-                travel style, dates and budget, and we'll take it from there.
+                {t(
+                  "Every good journey starts with understanding you. Share your travel style, dates and budget, and we'll take it from there.",
+                )}
               </p>
             </div>
           </Reveal>
@@ -126,18 +132,19 @@ function ContactPage() {
             className="rounded-[2rem] border border-border bg-card p-6 shadow-soft sm:p-9"
           >
             <p className="text-[10px] font-bold tracking-[0.2em] text-accent uppercase">
-              Made around you
+              {t("Made around you")}
             </p>
             <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-primary-deep sm:text-3xl">
-              Tell us about your plans
+              {t("Tell us about your plans")}
             </h2>
             {service && (
               <p className="mt-4 rounded-xl bg-secondary px-4 py-3 text-sm text-primary">
-                You're enquiring about <strong>{service}</strong>
+                {t("You're enquiring about ")}
+                <strong>{service}</strong>
               </p>
             )}
             <p className="mt-3 mb-7 text-sm/relaxed text-muted-foreground">
-              A few details now. The beginning of something wonderful.
+              {t("A few details now. The beginning of something wonderful.")}
             </p>
             <EnquiryForm
               type="contact"

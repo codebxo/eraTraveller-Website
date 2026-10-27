@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -43,6 +44,8 @@ export function PackageCollection({
   portrait?: boolean;
   className?: string;
 }) {
+  const { t, isRTL } = useLanguage();
+
   const track = useRef<HTMLDivElement>(null);
   const { paused, setPaused, reducedMotion } = useRailAutoplay(
     track,
@@ -55,8 +58,8 @@ export function PackageCollection({
     if (!el) return;
     const update = () =>
       setPosition({
-        prev: el.scrollLeft > 5,
-        next: el.scrollLeft + el.clientWidth < el.scrollWidth - 5,
+        prev: Math.abs(el.scrollLeft) > 5,
+        next: Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 5,
       });
     update();
     el.addEventListener("scroll", update, { passive: true });
@@ -66,10 +69,10 @@ export function PackageCollection({
       el.removeEventListener("scroll", update);
       observer.disconnect();
     };
-  }, [packages.length, loading, error]);
+  }, [packages.length, loading, error, isRTL]);
   const scroll = (direction: number) =>
     track.current?.scrollBy({
-      left: direction * track.current.clientWidth * 0.8,
+      left: direction * (isRTL ? -1 : 1) * track.current.clientWidth * 0.8,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -79,7 +82,7 @@ export function PackageCollection({
     <HomeSection
       id={id}
       eyebrow={eyebrow}
-      title={title}
+      title={t(title)}
       description={description}
       {...(className ? { className } : {})}
       actions={
@@ -89,7 +92,8 @@ export function PackageCollection({
             search={{ region }}
             className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
           >
-            Explore all <ArrowUpRight size={15} className="ml-1 inline" />
+            {t("Explore all ")}
+            <ArrowUpRight size={15} className="ms-1 inline" />
           </Link>
           <div className="flex gap-2">
             {packages.length > 1 &&
@@ -99,7 +103,9 @@ export function PackageCollection({
                   type="button"
                   onClick={() => setPaused(!paused)}
                   aria-pressed={paused}
-                  aria-label={`${paused ? "Play" : "Pause"} ${title} automatic scrolling`}
+                  aria-label={t(
+                    `${paused ? "Play" : "Pause"} ${title} automatic scrolling`,
+                  )}
                   className="rail-button"
                 >
                   {paused ? <Play size={14} /> : <Pause size={14} />}
@@ -110,7 +116,7 @@ export function PackageCollection({
               onClick={() => scroll(-1)}
               disabled={!position.prev}
               className="rail-button"
-              aria-label={`Previous ${title}`}
+              aria-label={t(`Previous ${title}`)}
             >
               <ArrowLeft size={17} />
             </button>
@@ -119,7 +125,7 @@ export function PackageCollection({
               onClick={() => scroll(1)}
               disabled={!position.next}
               className="rail-button"
-              aria-label={`Next ${title}`}
+              aria-label={t(`Next ${title}`)}
             >
               <ArrowRight size={17} />
             </button>
@@ -130,21 +136,21 @@ export function PackageCollection({
       {error ? (
         <div className="rounded-2xl border border-border bg-white p-8 text-center">
           <p className="text-muted-foreground">
-            We couldn't load these journeys.
+            {t("We couldn't load these journeys.")}
           </p>
           <button
             type="button"
             onClick={onRetry}
             className="mt-4 text-sm font-semibold text-primary underline"
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       ) : loading ? (
         <div
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
           aria-busy="true"
-          aria-label={`Loading ${title}`}
+          aria-label={t(`Loading ${title}`)}
         >
           {[0, 1, 2, 3].map((i) => (
             <div
@@ -157,16 +163,17 @@ export function PackageCollection({
         <div className="rounded-2xl border border-border bg-white px-6 py-12 text-center">
           <MapPin size={25} className="mx-auto text-accent" />
           <h3 className="mt-4 text-lg font-semibold">
-            Your next journey can start here.
+            {t("Your next journey can start here.")}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            Let our team put together an itinerary around you.
+            {t("Let our team put together an itinerary around you.")}
           </p>
           <Link
             to="/contact"
             className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary"
           >
-            Plan a tailor-made trip <ArrowRight size={15} />
+            {t("Plan a tailor-made trip ")}
+            <ArrowRight size={15} />
           </Link>
         </div>
       ) : (
@@ -177,7 +184,7 @@ export function PackageCollection({
           role="region"
           aria-roledescription="carousel"
           aria-live="off"
-          aria-label={title}
+          aria-label={t(title)}
         >
           {packages.map((pkg, index) => (
             <Reveal
@@ -200,6 +207,8 @@ export function PackageCollection({
 }
 
 function PortraitPackage({ pkg }: { pkg: TourPackage }) {
+  const { t } = useLanguage();
+
   return (
     <Link
       to="/tours/$slug"
@@ -208,32 +217,36 @@ function PortraitPackage({ pkg }: { pkg: TourPackage }) {
     >
       <img
         src={pkg.images[0]}
-        alt={pkg.title}
+        alt={t(pkg.title)}
         loading="lazy"
         width={640}
         height={880}
         className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-linear-to-t from-primary-deep/95 via-primary-deep/15 to-primary-deep/10" />
-      <span className="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-primary">
+      <span className="absolute top-5 start-5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-primary">
         <Clock3 size={12} />
-        {pkg.days <= 1
-          ? "Day experience"
-          : `${pkg.days} days · ${pkg.nights} nights`}
+        {t(
+          pkg.days <= 1
+            ? "Day experience"
+            : `${pkg.days} days · ${pkg.nights} nights`,
+        )}
       </span>
       <div className="portrait-package-copy relative p-6">
         <span className="inline-flex items-center gap-1.5 text-xs text-white/75">
           <MapPin size={12} />
-          {pkg.destination}
+          {t(pkg.destination)}
         </span>
-        <h3 className="mt-2 text-xl font-semibold leading-snug">{pkg.title}</h3>
+        <h3 className="mt-2 text-xl font-semibold leading-snug">
+          {t(pkg.title)}
+        </h3>
         <span className="mt-5 flex items-end justify-between gap-3 border-t border-white/20 pt-4">
           <span>
             <span className="block text-[10px] tracking-wider text-white/65 uppercase">
-              Starting from
+              {t("Starting from")}
             </span>
             <span className="mt-1 block text-lg font-semibold">
-              {formatPrice(pkg.discountPrice ?? pkg.price)}
+              {t(formatPrice(pkg.discountPrice ?? pkg.price))}
             </span>
           </span>
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform group-hover:-rotate-45">

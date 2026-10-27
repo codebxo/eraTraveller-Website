@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -9,6 +10,8 @@ interface CounterProps {
 }
 
 export function Counter({ value, suffix = "", duration = 1400 }: CounterProps) {
+  const { t } = useLanguage();
+
   const { ref, inView } = useInView<HTMLSpanElement>();
   const [display, setDisplay] = useState(0);
   const reducedMotion = useReducedMotion();
@@ -33,12 +36,12 @@ export function Counter({ value, suffix = "", duration = 1400 }: CounterProps) {
   return (
     <span ref={ref}>
       <span className="sr-only">
-        {value.toLocaleString("en-US")}
-        {suffix}
+        {t(value.toLocaleString("en-US"))}
+        {t(suffix)}
       </span>
       <span aria-hidden="true">
-        {(reducedMotion ? value : display).toLocaleString("en-US")}
-        {suffix}
+        {t((reducedMotion ? value : display).toLocaleString("en-US"))}
+        {t(suffix)}
       </span>
     </span>
   );

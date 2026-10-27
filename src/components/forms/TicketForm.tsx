@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -39,6 +40,8 @@ const airports = [
 ] as const;
 
 export function TicketForm() {
+  const { t } = useLanguage();
+
   const [v, setV] = useState({
     from: "",
     to: "",
@@ -65,7 +68,9 @@ export function TicketForm() {
         e.preventDefault();
         const parsed = schema.safeParse(v);
         if (!parsed.success) {
-          toast.error(parsed.error.issues[0]?.message ?? "Please check the form.");
+          toast.error(
+            t(parsed.error.issues[0]?.message ?? "Please check the form."),
+          );
           return;
         }
         setBusy(true);
@@ -76,10 +81,26 @@ export function TicketForm() {
             children: Number(v.children),
             infants: Number(v.infants),
           });
-          toast.success("Ticket request received — our team will send fare options shortly.");
-          setV({ ...v, from: "", to: "", departureDate: "", returnDate: "", specialRequest: "" });
+          toast.success(
+            t(
+              "Ticket request received — our team will send fare options shortly.",
+            ),
+          );
+          setV({
+            ...v,
+            from: "",
+            to: "",
+            departureDate: "",
+            returnDate: "",
+            specialRequest: "",
+          });
         } catch (error: any) {
-          toast.error(error?.message || "Unable to submit ticket request. Please try again.");
+          toast.error(
+            t(
+              error?.message ||
+                "Unable to submit ticket request. Please try again.",
+            ),
+          );
         } finally {
           setBusy(false);
         }
@@ -87,28 +108,70 @@ export function TicketForm() {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="tk-from" label="From">
-          <AirportInput id="tk-from" value={v.from} onChange={set("from")} placeholder="Riyadh (RUH)" />
+          <AirportInput
+            id="tk-from"
+            value={v.from}
+            onChange={set("from")}
+            placeholder={t("Riyadh (RUH)")}
+          />
         </Field>
         <Field id="tk-to" label="To">
-          <AirportInput id="tk-to" value={v.to} onChange={set("to")} placeholder="Calicut (CCJ)" />
+          <AirportInput
+            id="tk-to"
+            value={v.to}
+            onChange={set("to")}
+            placeholder={t("Calicut (CCJ)")}
+          />
         </Field>
         <Field id="tk-dep" label="Departure date">
-          <Input id="tk-dep" type="date" value={v.departureDate} onChange={set("departureDate")} required />
+          <Input
+            id="tk-dep"
+            type="date"
+            value={v.departureDate}
+            onChange={set("departureDate")}
+            required
+          />
         </Field>
         <Field id="tk-ret" label="Return date">
-          <Input id="tk-ret" type="date" value={v.returnDate} onChange={set("returnDate")} />
+          <Input
+            id="tk-ret"
+            type="date"
+            value={v.returnDate}
+            onChange={set("returnDate")}
+          />
         </Field>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4">
         <Field id="tk-adults" label="Adults">
-          <Input id="tk-adults" type="number" min={1} max={30} value={v.adults} onChange={set("adults")} />
+          <Input
+            id="tk-adults"
+            type="number"
+            min={1}
+            max={30}
+            value={v.adults}
+            onChange={set("adults")}
+          />
         </Field>
         <Field id="tk-children" label="Children">
-          <Input id="tk-children" type="number" min={0} max={20} value={v.children} onChange={set("children")} />
+          <Input
+            id="tk-children"
+            type="number"
+            min={0}
+            max={20}
+            value={v.children}
+            onChange={set("children")}
+          />
         </Field>
         <Field id="tk-infants" label="Infants">
-          <Input id="tk-infants" type="number" min={0} max={10} value={v.infants} onChange={set("infants")} />
+          <Input
+            id="tk-infants"
+            type="number"
+            min={0}
+            max={10}
+            value={v.infants}
+            onChange={set("infants")}
+          />
         </Field>
         <Field id="tk-trip" label="Trip type">
           <select
@@ -117,9 +180,9 @@ export function TicketForm() {
             onChange={set("tripType")}
             className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus:border-accent"
           >
-            {tripTypes.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {tripTypes.map((trip) => (
+              <option key={trip} value={trip}>
+                {t(trip)}
               </option>
             ))}
           </select>
@@ -128,13 +191,33 @@ export function TicketForm() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id="tk-name" label="Contact name">
-          <Input id="tk-name" value={v.name} onChange={set("name")} maxLength={80} required />
+          <Input
+            id="tk-name"
+            value={v.name}
+            onChange={set("name")}
+            maxLength={80}
+            required
+          />
         </Field>
         <Field id="tk-phone" label="Phone">
-          <Input id="tk-phone" type="tel" value={v.phone} onChange={set("phone")} maxLength={24} required />
+          <Input
+            id="tk-phone"
+            type="tel"
+            value={v.phone}
+            onChange={set("phone")}
+            maxLength={24}
+            required
+          />
         </Field>
         <Field id="tk-email" label="Email">
-          <Input id="tk-email" type="email" value={v.email} onChange={set("email")} maxLength={160} required />
+          <Input
+            id="tk-email"
+            type="email"
+            value={v.email}
+            onChange={set("email")}
+            maxLength={160}
+            required
+          />
         </Field>
       </div>
 
@@ -145,7 +228,7 @@ export function TicketForm() {
           maxLength={1000}
           value={v.specialRequest}
           onChange={set("specialRequest")}
-          placeholder="Baggage, seat preference, preferred airline…"
+          placeholder={t("Baggage, seat preference, preferred airline…")}
         />
       </Field>
 
@@ -154,11 +237,12 @@ export function TicketForm() {
         disabled={busy}
         className="h-12 brand-gradient text-primary-foreground transition-transform hover:scale-[1.01]"
       >
-        {busy ? "Sending…" : "Request Ticket"}
+        {t(busy ? "Sending…" : "Request Ticket")}
       </Button>
       <p className="text-xs text-muted-foreground">
-        This is a ticketing enquiry service. Our consultants compare live fares and send you the
-        best options — no automated booking engine, no hidden charges.
+        {t(
+          "This is a ticketing enquiry service. Our consultants compare live fares and send you the best options — no automated booking engine, no hidden charges.",
+        )}
       </p>
     </form>
   );
@@ -175,14 +259,23 @@ function AirportInput({
   onChange: (e: { target: { value: string } }) => void;
   placeholder: string;
 }) {
+  const { t } = useLanguage();
+
   const listId = `${id}-airports`;
 
   return (
     <>
-      <Input id={id} list={listId} value={value} onChange={onChange} placeholder={placeholder} required />
+      <Input
+        id={id}
+        list={listId}
+        value={value}
+        onChange={onChange}
+        placeholder={t(placeholder)}
+        required
+      />
       <datalist id={listId}>
         {airports.map((airport) => (
-          <option key={airport} value={airport} />
+          <option key={airport} value={t(airport)} />
         ))}
       </datalist>
     </>
@@ -198,9 +291,11 @@ function Field({
   label: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
+
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{t(label)}</Label>
       {children}
     </div>
   );
