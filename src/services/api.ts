@@ -19,6 +19,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const delay = <T>(value: T, ms = 180) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
 
+function featuredReviewsFirst(reviews: Review[]) {
+  return [...reviews].sort(
+    (a, b) =>
+      Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+      Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  );
+}
+
 type NotificationType = "quote" | "ticket";
 
 async function notifyAdmin(type: NotificationType, payload: Record<string, unknown>) {
@@ -68,7 +76,6 @@ export const packagesService = {
     }
     return delay(packages.filter((p) => p.published));
   },
-  featured: async () => (await packagesService.list()).filter((p) => p.featured),
   bySlug: async (slug: string) => {
     if (useRestApi) return request<TourPackage>(`/api/packages/${encodeURIComponent(slug)}`);
     if (useSupabase) {
@@ -106,13 +113,13 @@ export const galleryService = {
 
 export const reviewsService = {
   listApproved: async (): Promise<Review[]> => {
-    if (useRestApi) return (await request<Review[]>("/api/reviews")).filter((r) => r.status === "approved");
+    if (useRestApi) return featuredReviewsFirst((await request<Review[]>("/api/reviews")).filter((r) => r.status === "approved"));
     if (useSupabase) {
       const { data, error } = await supabase!.from("reviews").select("*").eq("status", "approved").order("created_at", { ascending: false });
       if (error) throw error;
-      return resolveMediaReferences((data ?? []).map((r: any) => ({ ...r, profilePhoto: r.profile_photo_url, packageName: r.package_name, travelDate: r.travel_date, createdAt: r.created_at })));
+      return featuredReviewsFirst(resolveMediaReferences((data ?? []).map((r: any) => ({ ...r, profilePhoto: r.profile_photo_url, packageName: r.package_name, travelDate: r.travel_date, createdAt: r.created_at }))));
     }
-    return delay(reviews.filter((r) => r.status === "approved"));
+    return delay(featuredReviewsFirst(reviews.filter((r) => r.status === "approved")));
   },
   submit: async (review: Omit<Review, "id" | "status" | "createdAt">): Promise<Review> => {
     if (useRestApi) return request("/api/reviews", { method: "POST", body: JSON.stringify(review) });

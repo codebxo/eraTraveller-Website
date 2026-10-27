@@ -94,6 +94,12 @@ function ReviewsPage() {
             <Reveal key={r.id} delay={(i % 3) * 80}>
               <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/70 bg-card transition duration-500 hover:-translate-y-1 hover:shadow-soft">
                 <div className="flex flex-1 flex-col p-6">
+                  {r.featured && (
+                    <span className="mb-3 inline-flex w-fit items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-primary">
+                      <Star className="size-3 fill-accent text-accent" />
+                      {t("Featured story")}
+                    </span>
+                  )}
                   <div className="flex gap-0.5">
                     {Array.from({ length: 5 }).map((_, n) => (
                       <Star

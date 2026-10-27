@@ -143,6 +143,12 @@ function ReviewCard({
           <GoogleMark />
         </span>
       </div>
+      {r.featured && (
+        <span className="mt-4 inline-flex w-fit items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-primary">
+          <Star className="size-3 fill-accent text-accent" />
+          {t("Featured story")}
+        </span>
+      )}
       <p className="review-card-quote mt-5 flex-1 text-base leading-7 text-foreground/80">
         “{t(r.text)}”
       </p>

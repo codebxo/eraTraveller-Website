@@ -22,6 +22,9 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   MapPin,
   Package,
   Pencil,
@@ -50,6 +53,7 @@ import {
   packages as starterPackages,
 } from "@/data/mock";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -159,6 +163,94 @@ function getSavedAdminTab() {
   }
 }
 
+function AdminSidebar({
+  collapsed,
+  onNavigate,
+  activeTab,
+  onToggle,
+}: {
+  collapsed: boolean;
+  onNavigate: (tab: string) => void;
+  activeTab: string;
+  onToggle?: () => void;
+}) {
+  return (
+    <aside
+      onClick={(event) => {
+        if (!onToggle || (event.target as HTMLElement).closest("button, a")) return;
+        onToggle();
+      }}
+      className={`flex h-full flex-col bg-primary py-6 text-primary-foreground ${collapsed ? "px-2" : "px-5"}`}
+    >
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle?.();
+        }}
+        aria-label={collapsed ? "Expand CMS sidebar" : "Collapse CMS sidebar"}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className={`flex w-full flex-col py-3 text-left ${collapsed ? "items-center justify-center" : "items-start px-3"}`}
+      >
+        <span className="font-display text-xl font-extrabold">
+          {collapsed ? "e" : <>era<span className="text-accent">Traveller</span></>}
+        </span>
+        {!collapsed && (
+          <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.23em] text-white/45">
+            Content studio
+          </span>
+        )}
+      </button>
+      <nav className="no-scrollbar mt-5 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1" aria-label="Admin navigation">
+        {adminNavigation.map((item, index) => (
+          <div key={item.id} className="shrink-0">
+            {item.group !== adminNavigation[index - 1]?.group && !collapsed && (
+              <p className="mb-2 mt-5 px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/35">
+                {item.group}
+              </p>
+            )}
+            <button
+              onClick={(event) => {
+                event.stopPropagation();
+                onNavigate(item.id);
+              }}
+              title={collapsed ? item.label : undefined}
+              aria-label={item.label}
+              aria-current={activeTab === item.id ? "page" : undefined}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-medium transition-colors ${collapsed ? "justify-center px-0" : ""} ${activeTab === item.id ? "bg-white text-primary shadow-sm" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
+            >
+              <item.icon className={`size-4 shrink-0 ${activeTab === item.id ? "text-accent" : ""}`} />
+              {!collapsed && <span>{item.label}</span>}
+            </button>
+          </div>
+        ))}
+      </nav>
+      <div className="mt-auto pt-8">
+        {!collapsed && (
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <p className="text-xs font-medium">A world worth sharing.</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-white/45">
+              Keep your stories fresh and your next adventure closer.
+            </p>
+          </div>
+        )}
+        <button
+          onClick={(event) => {
+            event.stopPropagation();
+            void supabase?.auth.signOut();
+          }}
+          aria-label="Sign out"
+          title={collapsed ? "Sign out" : undefined}
+          className={`mt-4 flex items-center gap-3 text-xs text-white/60 hover:text-white ${collapsed ? "w-full justify-center px-0" : "px-3"}`}
+        >
+          <LogOut className="size-4" />
+          {!collapsed && "Sign out"}
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 export function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
@@ -166,6 +258,8 @@ export function AdminPage() {
   const [password, setPassword] = useState("");
   const [signingIn, setSigningIn] = useState(false);
   const [tab, setTab] = useState(getSavedAdminTab);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contentDirty, setContentDirty] = useState(false);
   const [packageSection, setPackageSection] = useState("all");
   const [homepageSection, setHomepageSection] = useState("saudi");
@@ -187,6 +281,7 @@ export function AdminPage() {
     )
       return;
     setTab(next);
+    setMobileMenuOpen(false);
     try {
       window.sessionStorage.setItem("eraTraveller:admin:tab", next);
     } catch {
@@ -339,59 +434,39 @@ export function AdminPage() {
     );
   const active = adminNavigation.find((item) => item.id === tab);
   return (
-    <div className="min-h-screen bg-secondary/25 lg:grid lg:grid-cols-[15.625rem_1fr]">
-      <aside className="border-b border-border bg-primary px-5 py-6 text-primary-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0">
-        <Link to="/" className="block px-3 py-3">
-          <span className="font-display text-xl font-extrabold">
-            era<span className="text-accent">Traveller</span>
-          </span>
-          <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.23em] text-white/45">
-            Content studio
-          </span>
-        </Link>
-        <nav
-          className="no-scrollbar mt-5 flex min-h-0 flex-1 gap-2 overflow-x-auto lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1 lg:space-y-1"
-          aria-label="Admin navigation"
-        >
-          {adminNavigation.map((item, index) => (
-            <div key={item.id} className="shrink-0">
-              {item.group !== adminNavigation[index - 1]?.group && (
-                <p className="mb-2 mt-5 hidden px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/35 lg:block">
-                  {item.group}
-                </p>
-              )}
-              <button
-                onClick={() => navigate(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-medium transition-colors ${tab === item.id ? "bg-white text-primary shadow-sm" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
-                aria-current={tab === item.id ? "page" : undefined}
-              >
-                <item.icon
-                  className={`size-4 ${tab === item.id ? "text-accent" : ""}`}
-                />
-                {item.label}
-              </button>
-            </div>
-          ))}
-        </nav>
-        <div className="mt-auto hidden pt-10 lg:block">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <p className="text-xs font-medium">A world worth sharing.</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-white/45">
-              Keep your stories fresh and your next adventure closer.
-            </p>
-          </div>
-          <button
-            onClick={() => void supabase?.auth.signOut()}
-            className="mt-4 flex items-center gap-3 px-3 text-xs text-white/60 hover:text-white"
-          >
-            <LogOut className="size-4" />
-            Sign out
-          </button>
-        </div>
+    <div className={`min-h-screen bg-secondary/25 lg:grid ${sidebarExpanded ? "lg:grid-cols-[15.625rem_1fr]" : "lg:grid-cols-[4.5rem_1fr]"}`}>
+      <aside className="sticky top-0 hidden h-screen transition-[width] duration-200 lg:block">
+        <AdminSidebar collapsed={!sidebarExpanded} onNavigate={navigate} activeTab={tab} onToggle={() => setSidebarExpanded((expanded) => !expanded)} />
       </aside>
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="left" className="w-72 max-w-[calc(100vw-2rem)] border-0 bg-primary p-0 text-primary-foreground sm:max-w-none lg:hidden">
+          <SheetTitle className="sr-only">Content studio navigation</SheetTitle>
+          <SheetDescription className="sr-only">Choose a content studio section.</SheetDescription>
+          <AdminSidebar collapsed={false} onNavigate={navigate} activeTab={tab} />
+        </SheetContent>
+      </Sheet>
       <div className="min-w-0">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b bg-background px-5 py-5 sm:px-9">
           <div className="flex items-center gap-2 text-xs">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Toggle CMS sidebar"
+              aria-expanded={sidebarExpanded || mobileMenuOpen}
+              onClick={() => {
+                if (window.matchMedia("(min-width: 1024px)").matches) {
+                  setSidebarExpanded((expanded) => !expanded);
+                } else {
+                  setMobileMenuOpen(true);
+                }
+              }}
+              className="mr-1 shrink-0"
+            >
+              <span className="hidden lg:block">
+                {sidebarExpanded ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
+              </span>
+              <Menu className="size-4 lg:hidden" />
+            </Button>
             <LayoutDashboard className="size-4 text-muted-foreground" />
             <span className="text-muted-foreground">Studio</span>
             <span className="text-border">/</span>
@@ -989,8 +1064,11 @@ function ReviewsManager() {
                 checked={newReview.featured}
                 onChange={(event) => setNewReview({ ...newReview, featured: event.target.checked })}
               />
-              Featured review
+              Feature this review
             </label>
+            <p className="text-xs text-muted-foreground">
+              Featured approved reviews appear first in the homepage carousel and reviews page.
+            </p>
             <div className="flex gap-2">
               <Button onClick={() => void addReview()}>
                 Add to draft
@@ -1722,8 +1800,8 @@ function PackagesManager({
       ) : (
         <CmsCollectionActions dirty={dirty} saving={saving} onSaveDraft={() => void saveDraft()} onPublish={() => void publish()} />
       )}
-      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26.25rem]">
-        <Card className="min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26.25rem] lg:items-start">
+        <Card className="min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
           <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-3">
             <CardTitle>Packages</CardTitle>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
@@ -1962,8 +2040,8 @@ function PackageEditor({
   };
 
   return (
-    <Card ref={editorRef} data-package-editor className="min-w-0 scroll-mt-24">
-      <CardHeader className="sticky top-20 z-10 flex flex-wrap flex-row items-center justify-between gap-3 rounded-t-xl bg-card">
+    <Card ref={editorRef} data-package-editor className="min-w-0 scroll-mt-24 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+      <CardHeader className="sticky top-0 z-20 flex flex-wrap flex-row items-center justify-between gap-3 rounded-t-xl border-b bg-card shadow-sm">
         <CardTitle>{v.id ? "Edit package" : "New package"}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -2526,19 +2604,21 @@ function PackageEditor({
           />
         </label>
         <div className="flex gap-4 text-sm">
-          <label>
+          <label className="inline-flex items-center gap-2">
             <input
               type="checkbox"
               checked={!!v.featured}
               onChange={(e) => set("featured", e.target.checked)}
             />{" "}
-            Featured
+            Feature this package
           </label>
-          <p className="text-xs text-muted-foreground">
-            Save draft keeps edits private. Publish makes the package and its
-            section assignments visible on the website.
-          </p>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Save draft keeps this package private; Publish updates the website.
+          Featured packages appear first when visitors sort by Recommended and
+          show a Featured label on package cards. Homepage placement is still
+          controlled above.
+        </p>
         <div className="flex gap-2 pt-2">
           <Button
             onClick={() => void handleSave(false)}

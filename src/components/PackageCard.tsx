@@ -51,12 +51,20 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
           <p className="text-[10px] font-bold tracking-[0.15em] text-accent uppercase">
             {t(pkg.categories[0] ?? "Curated escape")}
           </p>
-          {pkg.rating > 0 && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold">
-              <Star className="size-3.5 fill-accent text-accent" />
-              {t(pkg.rating.toFixed(1))}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {pkg.featured && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-1 text-[10px] font-semibold text-primary">
+                <Star className="size-3 fill-accent text-accent" />
+                {t("Featured")}
+              </span>
+            )}
+            {pkg.rating > 0 && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold">
+                <Star className="size-3.5 fill-accent text-accent" />
+                {t(pkg.rating.toFixed(1))}
+              </span>
+            )}
+          </div>
         </div>
         <h3 className="font-display text-lg leading-snug font-bold tracking-tight text-primary-deep">
           <Link

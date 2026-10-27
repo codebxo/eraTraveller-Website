@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
@@ -255,6 +255,12 @@ export function ContentEditor({
   const [activeSection, setActiveSection] = useState(initialSection);
   useEffect(() => setActiveSection(initialSection), [initialSection]);
   const [activeService, setActiveService] = useState("umrah-journey");
+  const editorPanelRef = useRef<HTMLDivElement>(null);
+  function scrollToEditor() {
+    requestAnimationFrame(() => {
+      editorPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
   useEffect(() => {
     if (!initialServiceKind || !query.data) return;
     const selected = query.data.content.services.find(
@@ -473,7 +479,10 @@ export function ContentEditor({
           <div className="space-y-1 rounded-2xl border bg-card p-3">
             <button
               type="button"
-              onClick={() => setActiveSection("hero")}
+              onClick={() => {
+                setActiveSection("hero");
+                scrollToEditor();
+              }}
               className={`mb-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${activeSection === "hero" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
             >
               <PanelTop className="size-4" />
@@ -490,7 +499,10 @@ export function ContentEditor({
             {draft.sections.map((item, index) => (
               <button
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => {
+                  setActiveSection(item.id);
+                  scrollToEditor();
+                }}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${item.id === activeSection ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
               >
                 <span className="text-[10px] opacity-50">
@@ -516,7 +528,7 @@ export function ContentEditor({
             ))}
           </div>
           {activeSection === "hero" ? (
-          <div className="space-y-5 rounded-2xl border bg-card p-6">
+          <div ref={editorPanelRef} className="scroll-mt-6 space-y-5 rounded-2xl border bg-card p-6">
             <div className="flex items-center justify-between gap-4 border-b pb-5">
               <div>
                 <h3 className="font-semibold">Homepage hero</h3>
@@ -565,7 +577,7 @@ export function ContentEditor({
             </div>
           </div>
           ) : section && (
-          <div className="space-y-5 rounded-2xl border bg-card p-6">
+          <div ref={editorPanelRef} className="scroll-mt-6 space-y-5 rounded-2xl border bg-card p-6">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold capitalize">
@@ -971,7 +983,10 @@ export function ContentEditor({
               <button
                 key={item.id}
                 className={`w-full rounded-xl px-3 py-3 text-left ${item.id === service?.id ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
-                onClick={() => setActiveService(item.id)}
+                onClick={() => {
+                  setActiveService(item.id);
+                  scrollToEditor();
+                }}
               >
                 <span className="block text-[9px] font-bold uppercase tracking-widest opacity-60">
                   {item.kind}
@@ -1003,6 +1018,7 @@ export function ContentEditor({
                   ],
                 }));
                 setActiveService(id);
+                scrollToEditor();
               }}
             >
               <Plus className="size-4" />
@@ -1010,7 +1026,7 @@ export function ContentEditor({
             </Button>
           </div>
           {service ? (
-            <div className="space-y-5 rounded-2xl border bg-card p-6">
+            <div ref={editorPanelRef} className="scroll-mt-6 space-y-5 rounded-2xl border bg-card p-6">
               <div className="flex items-center justify-between gap-4">
                 <h3 className="font-semibold">Service details</h3>
                 <Button

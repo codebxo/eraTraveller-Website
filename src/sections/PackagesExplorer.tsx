@@ -95,7 +95,9 @@ export function PackagesExplorer({
     if (sort === "price-desc") return list.sort((a, b) => price(b) - price(a));
     if (sort === "newest")
       return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return list.sort((a, b) => b.popularity - a.popularity);
+    return list.sort(
+      (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || b.popularity - a.popularity,
+    );
   }, [packages, region, destination, query, category, sort, t]);
   const reset = () => {
     setRegion("all");
