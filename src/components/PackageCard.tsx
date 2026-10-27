@@ -47,7 +47,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
         </span>
       </Link>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-bold tracking-[0.15em] text-accent uppercase">
             {t(pkg.categories[0] ?? "Curated escape")}
           </p>
@@ -70,13 +70,13 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
         <p className="mt-2 mb-5 line-clamp-2 text-sm/relaxed text-muted-foreground">
           {t(pkg.shortDescription)}
         </p>
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-border/70 pt-4">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-border/70 pt-4">
           <div>
             <p className="mb-1 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
               {t("Starting from")}
             </p>
             <div className="flex flex-wrap items-baseline gap-2">
-              <span className="font-display text-xl font-bold tracking-tight text-primary">
+              <span className="whitespace-nowrap font-display text-xl font-bold tracking-tight text-primary">
                 {t(formatPrice(price))}
               </span>
               {pkg.discountPrice != null && (

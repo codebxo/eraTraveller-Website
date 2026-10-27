@@ -206,7 +206,7 @@ export function GalleryGrid({
           {active && (
             <>
               <div className="gallery-lightbox-toolbar flex items-center justify-between gap-3 pb-3 pe-9 text-xs text-muted-foreground">
-                <span>
+                <span dir="ltr">
                   {visible.findIndex((image) => image.id === active.id) + 1} /{" "}
                   {visible.length}
                 </span>
@@ -275,13 +275,13 @@ export function GalleryGrid({
                 </button>
               </div>
               <div className="flex items-center justify-between gap-4 px-2 py-3">
-                <div>
-                  <DialogTitle className="font-display text-lg font-bold text-primary">
+                <div className="min-w-0 flex-1">
+                  <DialogTitle className="break-words font-display text-lg font-bold text-primary">
                     {t(active.title)}
                   </DialogTitle>
-                  <DialogDescription className="mt-1 text-xs text-muted-foreground">
+                  <DialogDescription className="mt-1 break-words text-xs text-muted-foreground">
                     {t(active.destination)}
-                    {t(active.description ? ` · ${active.description}` : "")}
+                    {active.description && <> · {t(active.description)}</>}
                   </DialogDescription>
                 </div>
                 {visible.length > 1 && (

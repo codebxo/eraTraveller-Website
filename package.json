@@ -16,6 +16,7 @@
     "verify:placements": "node --experimental-strip-types scripts/homepage-placements.test.mjs",
     "verify:cms:browser": "node scripts/verify-cms-placement-browser.mjs",
     "verify:language:browser": "node scripts/verify-language-browser.mjs",
+    "verify:responsive:browser": "node scripts/verify-responsive-browser.mjs",
     "format": "prettier --write .",
     "start": "node scripts/serve.mjs"
   },

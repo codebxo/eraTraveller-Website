@@ -445,7 +445,11 @@ async function checkSiteInteractions(page, viewport) {
     await heroVideo.locator("source").getAttribute("src"),
     "/hero.mp4",
   );
-  assert.ok(await heroVideo.getAttribute("poster"));
+  assert.equal(
+    await heroVideo.getAttribute("poster"),
+    null,
+    "Normal playback uses the travel video directly, without a different poster flashing first",
+  );
   await page.waitForFunction(
     () => document.querySelector("#home video")?.paused === false,
     { timeout: 8000 },
@@ -504,14 +508,16 @@ try {
     { name: "wide-desktop", width: 1880, height: 1000 },
     { name: "desktop", width: 1440, height: 1000 },
     { name: "tablet", width: 768, height: 900 },
+    { name: "tablet-landscape", width: 1024, height: 768 },
     { name: "mobile", width: 390, height: 844 },
     { name: "small-mobile", width: 320, height: 740 },
   ]) {
     const mobile = viewport.width < 768;
+    const touch = viewport.width < 1280;
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       isMobile: mobile,
-      hasTouch: mobile,
+      hasTouch: touch,
     });
     const page = await context.newPage();
     const errors = [];
@@ -595,7 +601,7 @@ try {
       page,
       "international-packages",
       "international",
-      mobile,
+      touch,
       `${viewport.name}-international`,
     );
     const kerala = await checkScrollSection(
@@ -607,7 +613,7 @@ try {
       page,
       "kerala-packages",
       "kerala",
-      mobile,
+      touch,
       `${viewport.name}-kerala`,
     );
     const interactions = await checkSiteInteractions(page, viewport);

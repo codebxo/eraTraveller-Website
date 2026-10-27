@@ -1334,7 +1334,9 @@ html[dir="rtl"] .review-marquee-track {
 .travel-rail {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 84%);
+  /* A zero minimum lets Grid squeeze every card into the viewport. Keep each
+     phone card readable and let the remaining cards scroll horizontally. */
+  grid-auto-columns: min(100%, max(17rem, 84%));
   gap: 1.5rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -1469,6 +1471,9 @@ button:not(:disabled) {
     transform: none;
     will-change: auto;
   }
+}
+/* Tablet destinations need readable tiles without relying on mouse hover. */
+@media (max-width: 1023px) {
   .destination-showcase {
     display: grid;
     height: auto;
