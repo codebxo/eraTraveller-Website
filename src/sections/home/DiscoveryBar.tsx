@@ -99,7 +99,7 @@ export function DiscoveryBar() {
                 });
               }}
             >
-              <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-background px-4">
+              <label className="focusable-field-shell flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-background px-4">
                 <MapPin size={17} className="shrink-0 text-accent" />
                 <span className="sr-only">
                   {t("Destination or experience")}

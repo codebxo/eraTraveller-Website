@@ -134,7 +134,7 @@ export function PackagesExplorer({
           <div className="grid items-end gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5 md:grid-cols-[1.25fr_1fr_1fr_auto]">
             <label className="grid gap-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
               {t("Find your journey")}
-              <span className="flex items-center gap-2 rounded-xl bg-secondary/50 px-3">
+              <span className="focusable-field-shell flex items-center gap-2 rounded-xl border border-transparent bg-secondary/50 px-3">
                 <Search className="size-4 shrink-0 text-primary" />
                 <input
                   type="search"
