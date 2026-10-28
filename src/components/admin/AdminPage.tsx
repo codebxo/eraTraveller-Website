@@ -14,6 +14,8 @@ import {
   Building2,
   Check,
   Compass,
+  Eye,
+  EyeOff,
   FileText,
   Globe,
   Home,
@@ -256,6 +258,7 @@ export function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [tab, setTab] = useState(getSavedAdminTab);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
@@ -397,18 +400,35 @@ export function AdminPage() {
                   placeholder="you@eratraveller.com"
                 />
               </label>
-              <label className="block space-y-2 text-xs font-semibold">
-                Password
-                <Input
-                  autoComplete="current-password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  className="mt-2 h-12 rounded-xl bg-background"
-                  placeholder="Enter your password"
-                />
-              </label>
+              <div className="grid gap-2 text-xs font-semibold">
+                <label htmlFor="cms-password">Password</label>
+                <div className="relative">
+                  <Input
+                    id="cms-password"
+                    autoComplete="current-password"
+                    type={passwordVisible ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className="h-12 rounded-xl bg-background pe-12"
+                    placeholder="Enter your password"
+                  />
+                  <button
+                    type="button"
+                    aria-label={
+                      passwordVisible ? "Hide password" : "Show password"
+                    }
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                    className="absolute end-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {passwordVisible ? (
+                      <EyeOff className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
               <Button
                 type="submit"
                 disabled={signingIn}
