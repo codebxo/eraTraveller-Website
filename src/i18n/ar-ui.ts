@@ -24,6 +24,7 @@ export const arabicUI: Record<string, string> = {
   Transportation: "النقل والمواصلات",
   "Transport services": "خدمات النقل",
   "Wellness tourism": "السياحة الاستشفائية",
+  Visa: "التأشيرات",
   "Visa assistance": "المساعدة في التأشيرات",
   "Visa and flight assistance": "خدمات التأشيرات والطيران",
   "Discover the kingdom": "اكتشف المملكة",

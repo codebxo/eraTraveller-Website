@@ -14,9 +14,10 @@ import {
   Menu,
   Phone,
   Plane,
+  Stamp,
   UserRound,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,8 @@ const mainLinks = [
   { label: "Gallery", to: "/gallery", icon: ImageIcon },
   { label: "About us", to: "/about", icon: UserRound },
 ] as const;
+
+const visaUrl = "https://thevisaman.com/";
 
 const serviceLinks = [
   { label: "Umrah journeys", hash: "umrah" },
@@ -258,6 +261,10 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <a href={visaUrl} className={linkClass}>
+              <Stamp aria-hidden="true" className="size-4" />
+              {t("Visa")}
+            </a>
             {visibleServiceLinks.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -387,15 +394,25 @@ export function Navbar() {
                     ))}
                   </div>
                   {mainLinks.map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setOpen(false)}
-                      activeProps={{ className: "bg-secondary text-primary" }}
-                      className="rounded-xl px-3 py-3 text-sm font-semibold"
-                    >
-                      {t(item.label)}
-                    </Link>
+                    <Fragment key={item.to}>
+                      <Link
+                        to={item.to}
+                        onClick={() => setOpen(false)}
+                        activeProps={{ className: "bg-secondary text-primary" }}
+                        className="rounded-xl px-3 py-3 text-sm font-semibold"
+                      >
+                        {t(item.label)}
+                      </Link>
+                      {item.to === "/ticketing" && (
+                        <a
+                          href={visaUrl}
+                          onClick={() => setOpen(false)}
+                          className="rounded-xl px-3 py-3 text-sm font-semibold"
+                        >
+                          {t("Visa")}
+                        </a>
+                      )}
+                    </Fragment>
                   ))}
                   <Link
                     to="/contact"
