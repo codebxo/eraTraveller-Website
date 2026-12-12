@@ -261,7 +261,12 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <a href={visaUrl} className={linkClass}>
+            <a
+              href={visaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
               <Stamp aria-hidden="true" className="size-4" />
               {t("Visa")}
             </a>
@@ -406,6 +411,8 @@ export function Navbar() {
                       {item.to === "/ticketing" && (
                         <a
                           href={visaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={() => setOpen(false)}
                           className="rounded-xl px-3 py-3 text-sm font-semibold"
                         >
