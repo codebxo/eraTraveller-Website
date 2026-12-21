@@ -1378,6 +1378,30 @@ function ReviewAvatarField({
 
 const starterPlacements = starterPackagePlacements(starterPackages);
 
+const packageLineFields = [
+  "highlights",
+  "included",
+  "excluded",
+  "important_info",
+  "terms",
+  "cancellation_policy",
+  "images",
+  "categories",
+] as const;
+
+function normalizePackageLines<T extends Partial<PackageRow>>(value: T): T {
+  const normalized = { ...value } as Record<string, unknown>;
+  for (const field of packageLineFields) {
+    const lines = normalized[field];
+    if (Array.isArray(lines)) {
+      normalized[field] = lines
+        .map((line) => String(line).trim())
+        .filter(Boolean);
+    }
+  }
+  return normalized as T;
+}
+
 function PackagesManager({
   initialSection,
   onDirtyChange,
@@ -1716,12 +1740,12 @@ function PackagesManager({
     if (!current?.title?.trim() || !current.slug?.trim()) {
       throw new Error("Title and slug are required.");
     }
-    const payload = {
+    const payload = normalizePackageLines({
       ...current,
       homepage_placements: placementOf(current),
       id: current.id ?? crypto.randomUUID(),
       created_at: current.created_at ?? new Date().toISOString(),
-    } as PackageRow;
+    }) as PackageRow;
     const nextRows = applyPackagePlacementOrder(
       rows.map((row) => ({ ...row, homepage_placements: placementOf(row) })),
       payload,
@@ -1736,13 +1760,13 @@ function PackagesManager({
     if (!current?.title?.trim() || !current.slug?.trim()) {
       throw new Error("Title and slug are required.");
     }
-    const payload = {
+    const payload = normalizePackageLines({
       ...current,
       homepage_placements: placementOf(current),
       id: current.id ?? crypto.randomUUID(),
       created_at: current.created_at ?? new Date().toISOString(),
       published: visible,
-    } as PackageRow;
+    }) as PackageRow;
     const nextRows = applyPackagePlacementOrder(
       rows.map((row) => ({ ...row, homepage_placements: placementOf(row) })),
       payload,
@@ -2216,15 +2240,7 @@ function PackageEditor({
           <Textarea
             placeholder="Highlights — one per line"
             value={(v.highlights ?? []).join("\n")}
-            onChange={(e) =>
-              set(
-                "highlights",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
-            }
+            onChange={(e) => set("highlights", e.target.value.split("\n"))}
           />
         </label>
 
@@ -2235,15 +2251,7 @@ function PackageEditor({
               className="min-h-32"
               placeholder="Included — one item per line"
               value={(v.included ?? []).join("\n")}
-              onChange={(e) =>
-                set(
-                  "included",
-                  e.target.value
-                    .split("\n")
-                    .map((x: string) => x.trim())
-                    .filter(Boolean),
-                )
-              }
+              onChange={(e) => set("included", e.target.value.split("\n"))}
             />
           </label>
           <label className="block space-y-1.5 text-xs font-semibold">
@@ -2252,15 +2260,7 @@ function PackageEditor({
               className="min-h-32"
               placeholder="Excluded — one item per line"
               value={(v.excluded ?? []).join("\n")}
-              onChange={(e) =>
-                set(
-                  "excluded",
-                  e.target.value
-                    .split("\n")
-                    .map((x: string) => x.trim())
-                    .filter(Boolean),
-                )
-              }
+              onChange={(e) => set("excluded", e.target.value.split("\n"))}
             />
           </label>
         </div>
@@ -2271,13 +2271,7 @@ function PackageEditor({
             placeholder="Important information — one item per line"
             value={(v.important_info ?? []).join("\n")}
             onChange={(e) =>
-              set(
-                "important_info",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
+              set("important_info", e.target.value.split("\n"))
             }
           />
         </label>
@@ -2287,15 +2281,7 @@ function PackageEditor({
             className="min-h-28"
             placeholder="Terms & conditions — one item per line"
             value={(v.terms ?? []).join("\n")}
-            onChange={(e) =>
-              set(
-                "terms",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
-            }
+            onChange={(e) => set("terms", e.target.value.split("\n"))}
           />
         </label>
         <label className="block space-y-1.5 text-xs font-semibold">
@@ -2305,13 +2291,7 @@ function PackageEditor({
             placeholder="Cancellation policy — one item per line"
             value={(v.cancellation_policy ?? []).join("\n")}
             onChange={(e) =>
-              set(
-                "cancellation_policy",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
+              set("cancellation_policy", e.target.value.split("\n"))
             }
           />
         </label>
@@ -2596,15 +2576,7 @@ function PackageEditor({
           <Textarea
             placeholder="Image URLs — one per line (optional)"
             value={(v.images ?? []).join("\n")}
-            onChange={(e) =>
-              set(
-                "images",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
-            }
+            onChange={(e) => set("images", e.target.value.split("\n"))}
           />
         </label>
         <label className="block space-y-1.5 text-xs font-semibold">
@@ -2612,15 +2584,7 @@ function PackageEditor({
           <Textarea
             placeholder="Categories — one per line"
             value={(v.categories ?? []).join("\n")}
-            onChange={(e) =>
-              set(
-                "categories",
-                e.target.value
-                  .split("\n")
-                  .map((x: string) => x.trim())
-                  .filter(Boolean),
-              )
-            }
+            onChange={(e) => set("categories", e.target.value.split("\n"))}
           />
         </label>
         <div className="flex gap-4 text-sm">
